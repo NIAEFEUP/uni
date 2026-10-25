@@ -64,6 +64,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Todos os widgets disponíveis já foram adicionados à tua área pessoal!",
     ),
     "allow": MessageLookupByLibrary.simpleMessage("Permitir"),
+    "announcements": MessageLookupByLibrary.simpleMessage("Avisos"),
     "answer": MessageLookupByLibrary.simpleMessage("Responder"),
     "apply": MessageLookupByLibrary.simpleMessage("Aplicar"),
     "assessments": MessageLookupByLibrary.simpleMessage("Avaliações"),
@@ -334,6 +335,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "noInstructors": MessageLookupByLibrary.simpleMessage(
       "Não há docentes atribuídos",
+    ),
+    "no_announcements": MessageLookupByLibrary.simpleMessage(
+      "Não existem avisos para apresentar",
     ),
     "no_app": MessageLookupByLibrary.simpleMessage(
       "Nenhuma aplicação encontrada para abrir o ficheiro",

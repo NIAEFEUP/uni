@@ -603,5 +603,9 @@
   "welcome_title": "Welcome to university!",
   "@welcome_title": {},
   "welcome_message": "The UNI team welcomes you and wishes you the best of luck on your course!",
-  "@welcome_message": {}
+  "@welcome_message": {},
+  "announcements": "Announcements",
+  "@announcements": {},
+  "no_announcements": "There are no announcements to display",
+  "@no_announcements": {}
 }

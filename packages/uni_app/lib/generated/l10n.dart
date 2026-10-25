@@ -2515,6 +2515,26 @@ class S {
       args: [],
     );
   }
+
+  /// `Announcements`
+  String get announcements {
+    return Intl.message(
+      'Announcements',
+      name: 'announcements',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `There are no announcements to display`
+  String get no_announcements {
+    return Intl.message(
+      'There are no announcements to display',
+      name: 'no_announcements',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {
