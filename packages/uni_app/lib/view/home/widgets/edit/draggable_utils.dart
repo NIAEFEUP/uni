@@ -56,6 +56,14 @@ import 'package:uni_ui/icons.dart';
           color: Theme.of(context).colorScheme.onSecondary,
         ),
       );
+    case FavoriteWidgetType.announcements:
+      return (
+        S.of(context).announcements,
+        UniIcon(
+          UniIcons.warning,
+          color: Theme.of(context).colorScheme.onSecondary,
+        ),
+      );
     // case 'ucs':
     //   title = 'UCS';
     //   icon = const UniIcon(UniIcons.graduationCap);

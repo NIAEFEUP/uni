@@ -1,0 +1,73 @@
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:expandable_page_view/expandable_page_view.dart';
+import 'package:flutter/material.dart';
+import 'package:uni/generated/l10n.dart';
+import 'package:uni/model/entities/announcement.dart';
+import 'package:uni/model/providers/riverpod/announcements_provider.dart';
+import 'package:uni/model/providers/riverpod/default_consumer.dart';
+import 'package:uni/view/home/widgets/generic_home_card.dart';
+import 'package:uni/view/home/widgets/news/news_card_shimmer.dart';
+import 'package:uni/view/widgets/icon_label.dart';
+import 'package:uni_ui/cards/news_card.dart';
+import 'package:uni_ui/icons.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+class AnnouncementsHomeCard extends GenericHomecard {
+  const AnnouncementsHomeCard({super.key})
+    : super(titlePadding: const EdgeInsets.symmetric(horizontal: 20));
+
+  @override
+  String getTitle(BuildContext context) {
+    return S.of(context).announcements;
+  }
+
+  @override
+  Widget buildCardContent(BuildContext context) {
+    return DefaultConsumer<List<Announcement>>(
+      provider: announcementsProvider,
+      loadingWidget: const Center(
+        child: NewsCardShimmer(),
+      ), //mudar para announcements shimmer
+      nullContentWidget: Center(
+        child: IconLabel(
+          icon: const UniIcon(size: 45, UniIcons.warning),
+          label: S.of(context).no_announcements,
+          labelTextStyle: Theme.of(context).textTheme.bodyMedium,
+        ),
+      ),
+      hasContent: (announcementsList) => announcementsList.isNotEmpty,
+      builder: (context, ref, announcementsList) {
+        return ExpandablePageView.builder(
+          controller: PageController(viewportFraction: 0.9),
+          itemCount: announcementsList.length,
+          itemBuilder: (context, index) {
+            final announcement = announcementsList[index];
+            return NewsCard(
+              // mudar para um announcement card
+              title: announcement.title,
+              description: '',
+              image: announcement.image.isNotEmpty
+                  ? CachedNetworkImage(
+                      imageUrl: announcement.image,
+                      fit: BoxFit.cover,
+                      errorWidget: (_, _, _) => const SizedBox(height: 90),
+                    )
+                  : null,
+              openLink: () {
+                final uri = Uri.tryParse(announcement.link);
+                if (uri != null) {
+                  launchUrl(uri);
+                }
+              },
+            );
+          },
+        );
+      },
+    );
+  }
+
+  @override
+  void onCardClick(BuildContext context) {
+    // no action
+  }
+}

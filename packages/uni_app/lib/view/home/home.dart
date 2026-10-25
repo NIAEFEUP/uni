@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uni/controller/local_storage/preferences_controller.dart';
 import 'package:uni/generated/l10n.dart';
 import 'package:uni/model/entities/lecture.dart';
+import 'package:uni/model/providers/riverpod/announcements_provider.dart';
 import 'package:uni/model/providers/riverpod/cached_async_notifier.dart';
 import 'package:uni/model/providers/riverpod/connectivity_provider.dart';
 import 'package:uni/model/providers/riverpod/default_consumer.dart';
@@ -21,6 +22,7 @@ import 'package:uni/utils/favorite_widget_type.dart';
 import 'package:uni/utils/navigation_items.dart';
 import 'package:uni/utils/student_number_getter.dart';
 import 'package:uni/view/course_unit_info/course_unit_info.dart';
+import 'package:uni/view/home/widgets/announcements/announcements_home_card.dart';
 import 'package:uni/view/home/widgets/calendar/calendar_home_card.dart';
 import 'package:uni/view/home/widgets/connectivity_warning.dart';
 import 'package:uni/view/home/widgets/exams/exam_home_card.dart';
@@ -81,6 +83,7 @@ class HomePageViewState extends ConsumerState<HomePageView> {
     FavoriteWidgetType.library: libraryProvider,
     FavoriteWidgetType.restaurants: restaurantProvider,
     FavoriteWidgetType.news: newsProvider,
+    FavoriteWidgetType.announcements: announcementsProvider,
   };
 
   bool get isWelcomeWindow {
@@ -131,6 +134,7 @@ class HomePageViewState extends ConsumerState<HomePageView> {
       FavoriteWidgetType.restaurants: const RestaurantHomeCard(),
       FavoriteWidgetType.calendar: const CalendarHomeCard(),
       FavoriteWidgetType.news: const NewsHomeCard(),
+      FavoriteWidgetType.announcements: const AnnouncementsHomeCard(),
     };
 
     final session = ref.watch(sessionProvider).value;
