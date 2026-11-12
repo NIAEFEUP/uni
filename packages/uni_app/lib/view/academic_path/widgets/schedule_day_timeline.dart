@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:uni/model/entities/lecture.dart';
@@ -88,7 +89,27 @@ class ScheduleDayTimeline extends ConsumerWidget {
                         ? Image(image: FileImage(snapshot.data!))
                         : Image.asset('assets/images/profile_placeholder.png'),
                     onTap: onLectureTap != null
-                        ? () => onLectureTap!(lecture)
+                        ? () {
+                            onLectureTap!(lecture);
+                            Clipboard.setData(
+                              ClipboardData(text: lecture.room),
+                            );
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                behavior: SnackBarBehavior.floating,
+                                content: const Text('Sala copiada!'),
+                                margin: const EdgeInsets.fromLTRB(
+                                  20,
+                                  0,
+                                  20,
+                                  25,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                              ),
+                            );
+                          }
                         : null,
                   );
                 },
