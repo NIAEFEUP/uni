@@ -97,16 +97,26 @@ class ScheduleDayTimeline extends ConsumerWidget {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 behavior: SnackBarBehavior.floating,
-                                content: const Text('Sala copiada!'),
+                                content: const Text(
+                                  'Sala copiada!',
+                                  style: TextStyle(color: Colors.white),
+                                ),
                                 margin: const EdgeInsets.fromLTRB(
                                   20,
                                   0,
                                   20,
-                                  25,
+                                  30,
                                 ),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(10),
                                 ),
+                                backgroundColor: const Color(0xFF331112),
+                              ),
+                              snackBarAnimationStyle: const AnimationStyle(
+                                duration: Duration(milliseconds: 600),
+                                curve: Curves.easeOut,
+                                reverseDuration: Duration(milliseconds: 800),
+                                reverseCurve: Curves.easeIn,
                               ),
                             );
                           }
