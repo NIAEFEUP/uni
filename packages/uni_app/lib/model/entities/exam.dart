@@ -96,7 +96,7 @@ class Exam {
 
   @override
   String toString() {
-    return '''$id - $subjectAcronym - ${start.year} - $month - ${start.day}  -  $startTime-$finishTime - $examType - $rooms - $weekDay''';
+    return '''$id - $subjectAcronym - ${start.year} - ${start.month} - ${start.day}  -  $startTime-$finishTime - $examType - $rooms - ${start.weekday}''';
   }
 
   /// Prints the data in this exam to the [Logger] with an INFO level.
