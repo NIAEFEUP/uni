@@ -23,7 +23,7 @@ dev_dependencies:
   leancode_lint: ^19.0.1
   uni_lint:
     path: ../uni_lint
-  test: ^1.26.2
+ 
 
 flutter:
   assets:
