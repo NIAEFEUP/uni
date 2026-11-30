@@ -337,7 +337,7 @@ class LoginPageViewState extends ConsumerState<LoginPageView>
                   if (!_loggingIn)
                     Padding(
                       padding: EdgeInsets.symmetric(
-                        horizontal: MediaQuery.of(context).size.width / 14,
+                        horizontal: MediaQuery.sizeOf(context).width / 14,
                       ),
                       child: Align(
                         alignment: const Alignment(0, 0.35),

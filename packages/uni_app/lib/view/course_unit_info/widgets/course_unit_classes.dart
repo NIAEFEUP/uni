@@ -51,7 +51,7 @@ class _CourseUnitClassesViewState extends ConsumerState<CourseUnitClassesView> {
       return;
     }
 
-    final screenWidth = MediaQuery.of(context).size.width;
+    final screenWidth = MediaQuery.sizeOf(context).width;
     var offset =
         _edgeSpacing +
         (_itemWidth * selectedIndex!) -
