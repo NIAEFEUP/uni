@@ -22,7 +22,7 @@ class TermsAndConditions extends StatelessWidget {
         }
         return Padding(
           padding: const EdgeInsets.only(left: 20, right: 20, bottom: 30),
-          // migration solution 
+          // migration solution
           // ignore: deprecated_member_use
           child: MaterialUiCompatibilityBridge(
             child: MarkdownBody(
