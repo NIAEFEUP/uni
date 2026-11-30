@@ -13,7 +13,6 @@ Please note that to contribute effectively and explore all of the app's features
 - [Reporting Security Issues](#reporting-security-issues)
 - [Reporting Other Issues](#reporting-other-issues)
 - [How to Contribute to uni](#how-to-contribute-to-uni)
-- [Conventions](#conventions)
 - [Useful Commands](#useful-commands)
 - [uni Community Guidelines](#uni-community-guidelines)
 - [Coding Style](#coding-style)
@@ -63,21 +62,22 @@ The more information you give, the easier it is to fix the bug and make uni even
 
 ```bash
 # Dependencies
-flutter pub get
+fvm flutter pub get
 
 # Code quality (run in this order before committing)
-dart fix --apply && dart format . && dart analyze .
+fvm dart fix --apply && fvm dart format . && fvm dart analyze .
 
 # Tests
-flutter test
-flutter test test/path/to/test_file.dart   # single file
+cd packages/uni_app
+fvm flutter test
+fvm flutter test test/path/to/test_file.dart   # single file
 
 # Code generation (ObjectBox, JsonSerializable, Mockito)
-dart pub run build_runner build --delete-conflicting-outputs
+fvm dart pub run build_runner build --delete-conflicting-outputs
 
 # Localization — after editing .arb files in /l10n/
-dart pub global activate intl_utils 2.1.0
-dart pub global run intl_utils:generate
+fvm dart pub global activate intl_utils 2.1.0
+fvm dart pub global run intl_utils:generate
 ```
 
 Linter: `leancode_lint` + `custom_lint`. Generated files (`**.g.dart`, `**.mocks.dart`, `**/generated/**`) are excluded from analysis and must be committed.
