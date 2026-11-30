@@ -30,7 +30,7 @@ dependencies:
   expandable: ^5.0.1
   expandable_page_view: ^1.0.17
   expansion_tile_card: ^3.0.0
-  file_picker: ^12.2.0
+  file_picker: ^13.4.1
   flutter:
     sdk: flutter
   flutter_cache_manager: ^3.4.1
