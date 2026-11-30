@@ -93,10 +93,10 @@ packages:
     dependency: transitive
     description:
       name: app_settings
-      sha256: "59752c97a49aa35ba0020b52df616a8db2ee13e50edc1647516659f01c198d86"
+      sha256: "8490664b4539bd083334b6fdc240af301ee3a28d77d7c97a0ed03c930c69441a"
       url: "https://pub.dev"
     source: hosted
-    version: "9.0.1"
+    version: "9.1.0"
   archive:
     dependency: transitive
     description:
@@ -349,10 +349,10 @@ packages:
     dependency: transitive
     description:
       name: cupertino_icons
-      sha256: "41e005c33bd814be4d3096aff55b1908d419fde52ca656c8c47719ec745873cd"
+      sha256: b7cc2390aac296c083bea762859413eb1cf5b630c70e0c7e4d831018f762a8b2
       url: "https://pub.dev"
     source: hosted
-    version: "1.0.9"
+    version: "2.0.0"
   cupertino_ui:
     dependency: transitive
     description:
@@ -1538,10 +1538,10 @@ packages:
     dependency: transitive
     description:
       name: plausible_analytics
-      sha256: be9f0b467d23cd94861737f10101431ad8b7d280dc0c14f7251e0e24655b07fa
+      sha256: "1384e490672d1314067f6da09ffd7fdb6ca48b4a4a2535db618a47656b66d442"
       url: "https://pub.dev"
     source: hosted
-    version: "0.3.0"
+    version: "0.4.1"
   plugin_platform_interface:
     dependency: transitive
     description:
@@ -1951,10 +1951,10 @@ packages:
     dependency: transitive
     description:
       name: upgrader
-      sha256: "5e87c86daf6543c4165c20df53b44ef68c4cf35ab05af459a9601c83f07a7f24"
+      sha256: efff6df6aee6790984426a581a4c7be37063df0e47223aa7e01fdb2a0e0f1157
       url: "https://pub.dev"
     source: hosted
-    version: "13.8.0"
+    version: "14.0.0"
   upower:
     dependency: transitive
     description:

@@ -1,5 +1,5 @@
 import 'dart:io' show Platform;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:uni/utils/navbar_items.dart';
 import 'package:uni_ui/navbar/bottom_navbar.dart';
 import 'package:uni_ui/navbar/bottom_navbar_item.dart';

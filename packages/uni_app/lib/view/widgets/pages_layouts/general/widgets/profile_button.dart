@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:uni/utils/navigation_items.dart';
 import 'package:uni/view/widgets/profile_image.dart';
 

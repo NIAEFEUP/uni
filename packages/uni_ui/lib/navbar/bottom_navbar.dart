@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:uni_ui/navbar/bottom_navbar_item.dart';
 import 'package:uni_ui/common/generic_squircle.dart';
 

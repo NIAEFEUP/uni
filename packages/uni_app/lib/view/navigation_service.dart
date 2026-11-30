@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:uni/controller/cleanup.dart';
 import 'package:uni/main.dart';
 import 'package:uni/view/login/login.dart';

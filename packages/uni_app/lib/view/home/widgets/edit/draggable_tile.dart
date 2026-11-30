@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:uni/utils/favorite_widget_type.dart';
 import 'package:uni/view/home/widgets/edit/draggable_element.dart';
 import 'package:uni/view/home/widgets/edit/draggable_utils.dart';

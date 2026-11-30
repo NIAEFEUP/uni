@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:uni/model/entities/exam.dart';
 import 'package:uni/utils/date_time_formatter.dart';
 import 'package:uni/view/academic_path/widgets/exam_month_timeline.dart';
