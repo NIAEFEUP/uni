@@ -8,6 +8,7 @@ class FormTextField extends StatelessWidget {
     this.description = '',
     this.minLines = 1,
     this.maxLines = 1,
+    this.maxLength,
     this.labelText = '',
     this.hintText = '',
     this.bottomMargin = 0,
@@ -22,6 +23,7 @@ class FormTextField extends StatelessWidget {
   final String hintText;
   final int minLines;
   final int maxLines;
+  final int? maxLength;
   final double bottomMargin;
   final bool isOptional;
   final String? Function(String?)? formatValidator;
@@ -38,6 +40,7 @@ class FormTextField extends StatelessWidget {
         },
         minLines: minLines,
         maxLines: maxLines,
+        maxLength: maxLength,
         decoration: InputDecoration(
           labelText: labelText + (isOptional ? '' : ' *'),
           hintText: hintText,

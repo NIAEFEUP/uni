@@ -48,8 +48,8 @@ class CourseUnitStudentTile extends ConsumerWidget {
                   ),
                   image: DecorationImage(
                     fit: BoxFit.cover,
-                    image: snapshot.hasData && snapshot.data!.lengthSync() > 0
-                        ? FileImage(snapshot.data!) as ImageProvider
+                    image: snapshot.hasData && snapshot.data!.isNotEmpty
+                        ? MemoryImage(snapshot.data!) as ImageProvider
                         : const AssetImage(
                             'assets/images/profile_placeholder.png',
                           ),

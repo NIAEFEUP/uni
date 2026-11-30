@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -232,14 +232,14 @@ class _CourseUnitClassesViewState extends ConsumerState<CourseUnitClassesView> {
                   ),
                 ],
               ),
-              child: FutureBuilder<File?>(
+              child: FutureBuilder<Uint8List?>(
                 future: ProfileNotifier.fetchOrGetCachedProfilePicture(
                   session,
                   studentNumber: int.parse(professor.code),
                 ),
                 builder: (context, snapshot) {
                   final profileImage = snapshot.hasData && snapshot.data != null
-                      ? FileImage(snapshot.data!)
+                      ? MemoryImage(snapshot.data!)
                       : null;
 
                   return InstructorCard(

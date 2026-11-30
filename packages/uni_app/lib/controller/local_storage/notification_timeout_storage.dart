@@ -20,6 +20,9 @@ class NotificationTimeoutStorage {
 
   Map<String, dynamic> _readContentsFile(File file) {
     try {
+      if (!file.existsSync()) {
+        return <String, dynamic>{};
+      }
       return jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
     } on FormatException catch (_) {
       return <String, dynamic>{};
@@ -50,12 +53,6 @@ class NotificationTimeoutStorage {
   Future<File> _getTimeoutFile() async {
     final applicationDirectory =
         (await getApplicationDocumentsDirectory()).path;
-    if (!File('$applicationDirectory/notificationTimeout.json').existsSync()) {
-      // empty json
-      await File(
-        '$applicationDirectory/notificationTimeout.json',
-      ).writeAsString('{}');
-    }
     return File('$applicationDirectory/notificationTimeout.json');
   }
 }

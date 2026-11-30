@@ -74,9 +74,7 @@ class TermsAndConditionDialog {
                     userTermsDecision.complete(
                       TermsAndConditionsState.accepted,
                     );
-                    await PreferencesController.setTermsAndConditionsAcceptance(
-                      areAccepted: true,
-                    );
+                    await acceptTermsAndConditions();
                   },
                   style: TextButton.styleFrom(
                     backgroundColor: Theme.of(context).colorScheme.onSecondary,

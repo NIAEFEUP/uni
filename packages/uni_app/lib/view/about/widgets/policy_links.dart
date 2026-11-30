@@ -1,0 +1,75 @@
+import 'package:flutter/material.dart';
+import 'package:uni/controller/privacy/policy_configuration.dart';
+import 'package:uni/generated/l10n.dart';
+import 'package:uni/view/widgets/toast_message.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+class PolicyLinks extends StatelessWidget {
+  const PolicyLinks({super.key, this.showTerms = true});
+
+  final bool showTerms;
+
+  Future<void> _open(BuildContext context, String url) async {
+    try {
+      if (await launchUrl(
+        Uri.parse(url),
+        mode: LaunchMode.externalApplication,
+      )) {
+        return;
+      }
+    } catch (_) {
+      // Opening a policy is safe to retry once a browser is available.
+    }
+    if (context.mounted) {
+      await ToastMessage.error(context, S.of(context).policy_open_error);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = S.of(context);
+    final pending = (showTerms && uniTermsUrl.isEmpty) || uniPrivacyUrl.isEmpty;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Wrap(
+          alignment: WrapAlignment.center,
+          children: [
+            if (showTerms && uniTermsUrl.isNotEmpty)
+              TextButton(
+                onPressed: () => _open(context, uniTermsUrl),
+                child: Text(l10n.terms),
+              ),
+            if (uniPrivacyUrl.isNotEmpty)
+              TextButton(
+                onPressed: () => _open(context, uniPrivacyUrl),
+                child: Text(l10n.privacy_policy),
+              ),
+            if (pending)
+              TextButton(
+                onPressed: () => _open(context, nifeupWebsite),
+                child: Text(l10n.policy_pending),
+              ),
+            if (!showTerms && uniPrivacyContact.isNotEmpty)
+              TextButton(
+                onPressed: () => _open(context, 'mailto:$uniPrivacyContact'),
+                child: Text(l10n.privacy_contact),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class TelemetryDisclosure extends StatelessWidget {
+  const TelemetryDisclosure({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [Text(S.of(context).telemetry_disclosure), const PolicyLinks()],
+    );
+  }
+}

@@ -1,10 +1,8 @@
-import 'dart:async';
-
 import 'package:html/dom.dart' as html;
 import 'package:html/parser.dart' as html_parser;
 import 'package:http/http.dart' as http;
-import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:uni/http/utils.dart';
+import 'package:uni/observability/telemetry.dart';
 import 'package:uni/sigarra/endpoint.dart';
 import 'package:uni/sigarra/endpoints/html/authentication/login/response.dart';
 import 'package:uni/sigarra/options.dart';
@@ -17,7 +15,19 @@ class Login extends Endpoint<LoginResponse> {
   final FacultyRequestOptions? options;
 
   @override
-  Future<LoginResponse> call() async {
+  Future<LoginResponse> call() => Telemetry.measure(
+    Operation.sigarraLogin,
+    _call,
+    classifyResult: (response) => switch (response) {
+      LoginSuccessfulResponse() => Outcome.success,
+      LoginFailedResponse(reason: LoginFailureReason.serverError) =>
+        Outcome.upstream,
+      LoginFailedResponse(reason: LoginFailureReason.unknown) => Outcome.defect,
+      _ => Outcome.rejected,
+    },
+  );
+
+  Future<LoginResponse> _call() async {
     final options = this.options ?? FacultyRequestOptions();
 
     final loginUrl = options.baseUrl.resolve('vld_validacao.validacao');
@@ -32,6 +42,14 @@ class Login extends Endpoint<LoginResponse> {
 
   Future<LoginResponse> _parse(http.Response response) async {
     if (response.statusCode != 200) {
+      if (response.statusCode >= 500) {
+        Telemetry.report(
+          Operation.sigarraLogin,
+          StateError('SIGARRA returned a server error'),
+          StackTrace.current,
+          outcome: Outcome.upstream,
+        );
+      }
       return const LoginFailedResponse(reason: LoginFailureReason.serverError);
     }
 
@@ -56,40 +74,23 @@ class Login extends Endpoint<LoginResponse> {
   }
 
   LoginFailureReason _parseFailureReason(html.Document document) {
-    try {
-      final alert = document.body?.querySelector('p.aviso-invalidado')?.text;
-      if (alert != null) {
-        return _parseFailureReasonFromInvalidatedWarning(alert);
-      }
-
-      final error = document.body?.querySelector('p.erro-nota')?.text;
-      if (error != null) {
-        return _parseFailureReasonFromErrorNote(error);
-      }
-
-      throw Exception('Could not find failure reason');
-    } catch (err, st) {
-      unawaited(
-        Sentry.captureEvent(
-          SentryEvent(
-            throwable: err,
-            request: SentryRequest(data: document.outerHtml),
-          ),
-          stackTrace: st,
-        ),
+    final alert = document.body?.querySelector('p.aviso-invalidado')?.text;
+    final error = document.body?.querySelector('p.erro-nota')?.text;
+    final reason = alert != null
+        ? _parseFailureReasonFromInvalidatedWarning(alert)
+        : _parseFailureReasonFromErrorNote(error);
+    if (reason == LoginFailureReason.unknown) {
+      Telemetry.report(
+        Operation.sigarraLogin,
+        const FormatException('Unrecognized login page'),
+        StackTrace.current,
       );
-
-      return LoginFailureReason.unknown;
     }
+    return reason;
   }
 
   LoginFailureReason _parseFailureReasonFromInvalidatedWarning(String warning) {
     if (warning.contains('expirad')) {
-      unawaited(
-        Sentry.captureMessage(
-          'Invalidated warning: expired credentials -> "$warning"',
-        ),
-      );
       return LoginFailureReason.expiredCredentials;
     }
 
@@ -97,15 +98,16 @@ class Login extends Endpoint<LoginResponse> {
       'O conjunto utilizador/senha não é válido.' =>
         LoginFailureReason.wrongCredentials,
       'A sua conta encontra-se bloqueada.' => LoginFailureReason.blockedAccount,
-      _ => throw Exception('Unknown invalidated warning: "$warning"'),
+      _ => LoginFailureReason.unknown,
     };
   }
 
-  LoginFailureReason _parseFailureReasonFromErrorNote(String error) {
-    if (error.startsWith('Já se encontra autenticado com o utilizador')) {
+  LoginFailureReason _parseFailureReasonFromErrorNote(String? error) {
+    if (error?.startsWith('Já se encontra autenticado com o utilizador') ??
+        false) {
       return LoginFailureReason.alreadyLoggedIn;
     }
 
-    throw Exception('Unknown error note: "$error"');
+    return LoginFailureReason.unknown;
   }
 }

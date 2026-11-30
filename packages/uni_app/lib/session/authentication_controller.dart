@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:logger/logger.dart';
-import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:synchronized/synchronized.dart';
+import 'package:uni/observability/telemetry.dart';
 import 'package:uni/session/exception.dart';
 import 'package:uni/session/flows/base/session.dart';
 import 'package:uni/session/logout/logout_handler.dart';
@@ -93,7 +93,10 @@ class AuthenticationController {
 
     try {
       final request = currentSession.createRefreshRequest();
-      _currentSession = await request.perform();
+      _currentSession = await Telemetry.measure(
+        Operation.sessionRefresh,
+        () async => request.perform(),
+      );
 
       _snapshotsController.add(_createSnapshot(_currentSession));
 
@@ -112,7 +115,6 @@ class AuthenticationController {
         // Report the exception as it will not be thrown when
         // awaiting a snapshot.
         Logger().e('Failed to reauthenticate', error: err, stackTrace: st);
-        unawaited(Sentry.captureException(err, stackTrace: st));
         return;
       }
 

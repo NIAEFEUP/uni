@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:open_file/open_file.dart';
 import 'package:uni/controller/local_storage/file_offline_storage.dart';
+import 'package:uni/controller/local_storage/local_data_lifetime.dart';
+import 'package:uni/controller/local_storage/private_files.dart';
 import 'package:uni/generated/l10n.dart';
 import 'package:uni/model/entities/course_units/course_unit_directory.dart';
 import 'package:uni/model/entities/course_units/course_unit_file.dart';
@@ -117,27 +121,44 @@ class CourseUnitFilesView extends ConsumerWidget {
     String url,
     VoidCallback startAnimation,
     VoidCallback stopAnimation,
-  ) async {
-    final result = await loadFileFromStorageOrRetrieveNew(
-      fullname,
-      url,
-      session,
-      headers: {'pct_id': fileCode},
-    );
-
-    if (result?.path != null) {
-      final resultType = await OpenFile.open(result!.path);
-      if (context.mounted) {
-        handleFileOpening(resultType.type, context);
+  ) => LocalDataLifetime.track(() async {
+    try {
+      final bytes = await loadFileFromStorageOrRetrieveNew(
+        fullname,
+        url,
+        session,
+        headers: {'pct_id': fileCode},
+      );
+      final file = bytes == null
+          ? null
+          : await PrivateFiles().makeViewerCopy(fullname, bytes);
+      if (file == null) {
+        if (context.mounted) {
+          await ToastMessage.error(context, S.of(context).download_error);
+        }
+        return;
       }
-    } else {
+      Timer(const Duration(minutes: 15), () async {
+        try {
+          if (file.parent.existsSync()) {
+            await file.parent.delete(recursive: true);
+          }
+        } on Exception catch (_) {
+          // Remaining viewer files are removed on the next launch.
+        }
+      });
+      final result = await OpenFile.open(file.path);
+      if (context.mounted) {
+        handleFileOpening(result.type, context);
+      }
+    } on Exception catch (_) {
       if (context.mounted) {
         await ToastMessage.error(context, S.of(context).download_error);
       }
+    } finally {
+      stopAnimation();
     }
-
-    stopAnimation();
-  }
+  });
 
   void handleFileOpening(ResultType resultType, BuildContext context) {
     switch (resultType) {

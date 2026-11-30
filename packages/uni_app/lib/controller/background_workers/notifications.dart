@@ -8,6 +8,7 @@ import 'package:logger/logger.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uni/controller/background_workers/notifications/tuition_notification.dart';
+import 'package:uni/controller/local_storage/local_data_lifetime.dart';
 import 'package:uni/controller/local_storage/notification_timeout_storage.dart';
 import 'package:uni/controller/local_storage/preferences_controller.dart';
 import 'package:uni/session/flows/base/session.dart';
@@ -32,7 +33,7 @@ abstract class Notification {
 
   Future<bool> shouldDisplay(Session session);
 
-  void displayNotification(
+  Future<void> displayNotification(
     (String, String) content,
     FlutterLocalNotificationsPlugin localNotificationsPlugin,
   );
@@ -40,12 +41,14 @@ abstract class Notification {
   Future<void> displayNotificationIfPossible(
     Session session,
     FlutterLocalNotificationsPlugin localNotificationsPlugin,
+    Future<bool> Function() canDisplay,
   ) async {
     if (await shouldDisplay(session)) {
-      displayNotification(
-        await buildNotificationContent(session),
-        localNotificationsPlugin,
-      );
+      final content = await buildNotificationContent(session);
+      if (!await canDisplay()) {
+        return;
+      }
+      await displayNotification(content, localNotificationsPlugin);
     }
   }
 }
@@ -62,18 +65,34 @@ class NotificationManager {
   static final _localNotificationsPlugin = FlutterLocalNotificationsPlugin();
 
   static var _initialized = false;
+  static Timer? _timer;
 
   static const _notificationWorkerPeriod = Duration(hours: 1);
 
   Future<void> initializeNotifications() async {
     // guarantees that the execution is only done
     // once in the lifetime of the app.
-    if (_initialized) {
+    if (_initialized || !LocalDataLifetime.acceptsWrites) {
       return;
     }
     _initialized = true;
     await _initFlutterNotificationsPlugin();
-    await _buildNotificationWorker();
+    if (LocalDataLifetime.acceptsWrites) {
+      await _buildNotificationWorker();
+    }
+  }
+
+  Future<void> cancelLocalWork() async {
+    _timer?.cancel();
+    _timer = null;
+    _initialized = false;
+    if (Platform.isAndroid) {
+      await Workmanager().cancelByUniqueName(
+        'pt.up.fe.ni.uni.notificationworker',
+      );
+    }
+    await _initFlutterNotificationsPlugin();
+    await _localNotificationsPlugin.cancelAll();
   }
 
   Future<bool> requestPermission() async {
@@ -161,7 +180,7 @@ class NotificationManager {
       // so we just do it after login
       Logger().d('Running notification worker on main isolate...');
       await updateAndTriggerNotifications();
-      Timer.periodic(_notificationWorkerPeriod, (timer) {
+      _timer = Timer.periodic(_notificationWorkerPeriod, (timer) {
         Logger().d('Running notification worker on periodic timer...');
         updateAndTriggerNotifications();
       });
@@ -174,6 +193,14 @@ class NotificationManager {
 
   static Future<void> updateAndTriggerNotifications() async {
     PreferencesController.prefs = await SharedPreferences.getInstance();
+    final epoch = await PreferencesController.readLocalDataEpoch();
+    Future<bool> canDisplay() async =>
+        await PreferencesController.readLocalDataEpoch() == epoch &&
+        !PreferencesController.localDataResetPending;
+
+    if (PreferencesController.localDataResetPending) {
+      return;
+    }
     final savedSession = await PreferencesController.getSavedSession();
 
     if (savedSession == null) {
@@ -182,6 +209,10 @@ class NotificationManager {
 
     final request = savedSession.createRefreshRequest();
     final session = await request.perform();
+
+    if (!await canDisplay()) {
+      return;
+    }
 
     // Get the .json file that contains the last time that the
     // notification has ran
@@ -198,6 +229,7 @@ class NotificationManager {
           await notification.displayNotificationIfPossible(
             session,
             _localNotificationsPlugin,
+            canDisplay,
           );
         } catch (err, st) {
           Logger().e(
@@ -205,6 +237,10 @@ class NotificationManager {
             error: err,
             stackTrace: st,
           );
+        }
+        if (!await canDisplay()) {
+          await _localNotificationsPlugin.cancelAll();
+          return;
         }
         await notificationStorage.addLastTimeNotificationExecuted(
           notification.uniqueID,

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:uni/controller/local_storage/preferences_controller.dart';
+import 'package:uni/controller/privacy/policy_configuration.dart';
 
 /// Returns the content of the Terms and Conditions file for the given
 /// [languageCode] ('en' or 'pt'). Falls back to English if not found.
@@ -27,6 +28,10 @@ Future<String> _fetchAllTermsAndConditions() async {
 /// Returns the updated value.
 Future<bool> updateTermsAndConditionsAcceptancePreference() async {
   final hash = PreferencesController.getTermsAndConditionHash();
+  if (uniTermsVersion.isNotEmpty && uniTermsUrl.isNotEmpty) {
+    return hash == uniTermsVersion &&
+        PreferencesController.areTermsAndConditionsAccepted();
+  }
   final termsAndConditions = await _fetchAllTermsAndConditions();
   final currentHash = md5.convert(utf8.encode(termsAndConditions)).toString();
 
@@ -56,7 +61,11 @@ Future<bool> updateTermsAndConditionsAcceptancePreference() async {
 Future<void> acceptTermsAndConditions() async {
   final termsAndConditions = await _fetchAllTermsAndConditions();
   final currentHash = md5.convert(utf8.encode(termsAndConditions)).toString();
-  await PreferencesController.setTermsAndConditionHash(currentHash);
+  await PreferencesController.setTermsAndConditionHash(
+    uniTermsVersion.isNotEmpty && uniTermsUrl.isNotEmpty
+        ? uniTermsVersion
+        : currentHash,
+  );
   await PreferencesController.setTermsAndConditionsAcceptance(
     areAccepted: true,
   );

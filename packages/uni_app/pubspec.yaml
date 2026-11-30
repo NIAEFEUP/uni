@@ -68,14 +68,14 @@ dependencies:
   path_provider: ^2.1.5
   percent_indicator: ^4.2.5
   permission_handler: ^13.0.2
-  plausible_analytics: ^0.3.0
+  pointycastle: ^4.0.0
   sentry_flutter: ^10.0.0-alpha.4
   shared_preferences: ^2.5.3
   shimmer: ^4.0.0
   smooth_page_indicator: ^3.0.0
+  sqflite_sqlcipher: ^3.4.1
   synchronized: ^3.4.0
   timelines: ^0.1.0
-  ua_client_hints: ^1.4.1
   uni_ui: ^1.0.0
   up_menus: ^1.0.1
   upgrader: ^13.7.0
@@ -88,6 +88,8 @@ dev_dependencies:
   custom_lint: ^0.8.1
   flutter_launcher_icons: ^0.14.4
   flutter_test:
+    sdk: flutter
+  integration_test:
     sdk: flutter
   leancode_lint: ^19.0.1
   mockito: ^5.5.0

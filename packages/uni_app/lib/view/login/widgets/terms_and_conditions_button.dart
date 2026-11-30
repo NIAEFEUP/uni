@@ -1,7 +1,10 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:uni/controller/privacy/policy_configuration.dart';
 import 'package:uni/generated/l10n.dart';
+import 'package:uni/view/about/widgets/policy_links.dart';
 import 'package:uni/view/about/widgets/terms_and_conditions.dart';
+import 'package:uni/view/profile/widgets/privacy_data_settings.dart';
 
 class TermsAndConditionsButton extends StatelessWidget {
   const TermsAndConditionsButton({super.key});
@@ -51,7 +54,16 @@ class TermsAndConditionsButton extends StatelessWidget {
         return AlertDialog(
           title: Text(S.of(context).terms),
           backgroundColor: Theme.of(context).colorScheme.secondary,
-          content: const SingleChildScrollView(child: TermsAndConditions()),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const PolicyLinks(),
+                const PrivacyDataSettings(),
+                if (uniTermsUrl.isEmpty) const TermsAndConditions(),
+              ],
+            ),
+          ),
           actions: <Widget>[
             SimpleDialogOption(
               onPressed: () => Navigator.pop(context),

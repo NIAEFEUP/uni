@@ -81,7 +81,7 @@ class _SplashScreenViewState extends State<SplashScreenView> {
                   ),
                   const SizedBox(height: 20),
                   const Text(
-                    'by NIAEFEUP',
+                    'by NIFEUP',
                     style: TextStyle(
                       color: Color(0xFFFFF5F3),
                       fontFamily: 'Roboto',

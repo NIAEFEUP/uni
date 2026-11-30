@@ -329,10 +329,10 @@ class S {
     return Intl.message('Confirm', name: 'confirm', desc: '', args: []);
   }
 
-  /// `I consent to this information being reviewed by NIAEFEUP and may be deleted at my request.`
+  /// `I agree to send the content I select to Sentry for NIFEUP to review.`
   String get consent {
     return Intl.message(
-      'I consent to this information being reviewed by NIAEFEUP and may be deleted at my request.',
+      'I agree to send the content I select to Sentry for NIFEUP to review.',
       name: 'consent',
       desc: '',
       args: [],
@@ -1478,10 +1478,10 @@ class S {
     );
   }
 
-  /// `Collect usage statistics`
+  /// `Share diagnostics and usage statistics`
   String get collect_usage_stats {
     return Intl.message(
-      'Collect usage statistics',
+      'Share diagnostics and usage statistics',
       name: 'collect_usage_stats',
       desc: '',
       args: [],
@@ -2593,6 +2593,166 @@ class S {
       name: 'settings_app_version',
       desc: '',
       args: [version],
+    );
+  }
+
+  /// `Enable sharing`
+  String get enable_telemetry {
+    return Intl.message(
+      'Enable sharing',
+      name: 'enable_telemetry',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Optional. Sentry receives app errors and performance data. Plausible receives usage statistics. You can change this in Settings.`
+  String get telemetry_disclosure {
+    return Intl.message(
+      'Optional. Sentry receives app errors and performance data. Plausible receives usage statistics. You can change this in Settings.',
+      name: 'telemetry_disclosure',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Privacy Policy`
+  String get privacy_policy {
+    return Intl.message(
+      'Privacy Policy',
+      name: 'privacy_policy',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Contact for privacy requests`
+  String get privacy_contact {
+    return Intl.message(
+      'Contact for privacy requests',
+      name: 'privacy_contact',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Policies pending publication · NIFEUP website`
+  String get policy_pending {
+    return Intl.message(
+      'Policies pending publication · NIFEUP website',
+      name: 'policy_pending',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not open the link. Check your connection and try again.`
+  String get policy_open_error {
+    return Intl.message(
+      'Could not open the link. Check your connection and try again.',
+      name: 'policy_open_error',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not complete this action. Please try again.`
+  String get privacy_action_error {
+    return Intl.message(
+      'Could not complete this action. Please try again.',
+      name: 'privacy_action_error',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Review report`
+  String get review_feedback {
+    return Intl.message(
+      'Review report',
+      name: 'review_feedback',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Only the content shown here will be sent to Sentry for NIFEUP to review.`
+  String get feedback_review_details {
+    return Intl.message(
+      'Only the content shown here will be sent to Sentry for NIFEUP to review.',
+      name: 'feedback_review_details',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Include recent diagnostic logs`
+  String get feedback_include_diagnostics {
+    return Intl.message(
+      'Include recent diagnostic logs',
+      name: 'feedback_include_diagnostics',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Keep this reference to request access to or deletion of your report. Check NIFEUP’s privacy information for contact details.`
+  String get feedback_reference {
+    return Intl.message(
+      'Keep this reference to request access to or deletion of your report. Check NIFEUP’s privacy information for contact details.',
+      name: 'feedback_reference',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Privacy and data`
+  String get privacy_settings {
+    return Intl.message(
+      'Privacy and data',
+      name: 'privacy_settings',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Export my data (.json)`
+  String get privacy_export {
+    return Intl.message(
+      'Export my data (.json)',
+      name: 'privacy_export',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Clear all local data`
+  String get privacy_purge {
+    return Intl.message(
+      'Clear all local data',
+      name: 'privacy_purge',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This signs you out and removes your saved session, preferences, offline data, downloads and notifications on this device.`
+  String get privacy_purge_details {
+    return Intl.message(
+      'This signs you out and removes your saved session, preferences, offline data, downloads and notifications on this device.',
+      name: 'privacy_purge_details',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Official academic records come from SIGARRA. To correct them, contact the university. NIFEUP handles access and deletion requests for reports you send.`
+  String get privacy_boundary {
+    return Intl.message(
+      'Official academic records come from SIGARRA. To correct them, contact the university. NIFEUP handles access and deletion requests for reports you send.',
+      name: 'privacy_boundary',
+      desc: '',
+      args: [],
     );
   }
 }

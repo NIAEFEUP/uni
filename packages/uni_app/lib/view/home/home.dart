@@ -29,7 +29,6 @@ import 'package:uni/view/home/widgets/news/news_home_card.dart';
 import 'package:uni/view/home/widgets/pedagogical_surveys_info.dart';
 import 'package:uni/view/home/widgets/restaurants/restaurant_home_card.dart';
 import 'package:uni/view/home/widgets/schedule/schedule_home_card.dart';
-import 'package:uni/view/home/widgets/tracking_banner.dart';
 import 'package:uni/view/home/widgets/uni_logo.dart';
 import 'package:uni/view/home/widgets/welcome_new_students.dart';
 import 'package:uni/view/widgets/general_error_view.dart';
@@ -67,8 +66,6 @@ class HomePageViewState extends ConsumerState<HomePageView> {
   List<FavoriteWidgetType> favoriteCards =
       PreferencesController.getFavoriteCards();
 
-  var _isBannerViewed = true;
-
   double appBarSize = 150;
 
   static Map<
@@ -89,12 +86,6 @@ class HomePageViewState extends ConsumerState<HomePageView> {
         now.isBefore(DateTime(now.year, 9, 30));
   }
 
-  @override
-  void initState() {
-    super.initState();
-    checkBannerViewed();
-  }
-
   Future<void> refreshPage(BuildContext context) async {
     final futures = <Future<void>>[];
     for (final card in favoriteCards) {
@@ -109,17 +100,6 @@ class HomePageViewState extends ConsumerState<HomePageView> {
     if (mounted) {
       setState(() {});
     }
-  }
-
-  Future<void> checkBannerViewed() async {
-    setState(() {
-      _isBannerViewed = PreferencesController.isDataCollectionBannerViewed();
-    });
-  }
-
-  Future<void> setBannerViewed() async {
-    await PreferencesController.setDataCollectionBannerViewed(isViewed: true);
-    await checkBannerViewed();
   }
 
   @override
@@ -161,15 +141,10 @@ class HomePageViewState extends ConsumerState<HomePageView> {
                 color: Theme.of(context).colorScheme.onSecondary,
                 backgroundColor: Theme.of(context).colorScheme.secondary,
                 child: ListView.separated(
-                  itemCount: favoriteCards.length + 2,
+                  itemCount: favoriteCards.length + 1,
                   separatorBuilder: (_, _) => const SizedBox(height: 10),
                   itemBuilder: (_, index) {
-                    if (index == 0) {
-                      return Visibility(
-                        visible: !_isBannerViewed,
-                        child: TrackingBanner(setBannerViewed),
-                      );
-                    } else if (index == favoriteCards.length + 1) {
+                    if (index == favoriteCards.length) {
                       return Center(
                         child: TextButton.icon(
                           style: TextButton.styleFrom(
@@ -204,7 +179,7 @@ class HomePageViewState extends ConsumerState<HomePageView> {
                         ),
                       );
                     } else {
-                      return typeToCard[favoriteCards[index - 1]];
+                      return typeToCard[favoriteCards[index]];
                     }
                   },
                 ),

@@ -6,11 +6,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:logger/logger.dart';
-import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:uni/app_links/uni_app_links.dart';
 import 'package:uni/controller/networking/url_launcher.dart';
 import 'package:uni/generated/l10n.dart';
 import 'package:uni/model/providers/riverpod/session_provider.dart';
+import 'package:uni/observability/telemetry.dart';
 import 'package:uni/session/exception.dart';
 import 'package:uni/session/flows/credentials/initiator.dart';
 import 'package:uni/session/flows/federated/initiator.dart';
@@ -132,7 +132,6 @@ class LoginPageViewState extends ConsumerState<LoginPageView>
               );
             default:
               Logger().e(err, stackTrace: st);
-              unawaited(Sentry.captureException(err, stackTrace: st));
               unawaited(
                 ToastMessage.error(context, S.of(context).failed_login),
               );
@@ -140,7 +139,6 @@ class LoginPageViewState extends ConsumerState<LoginPageView>
         } else {
           // Not mounted: log and capture the error but avoid UI calls
           Logger().e(err, stackTrace: st);
-          unawaited(Sentry.captureException(err, stackTrace: st));
         }
       }
       // Handles other unexpected exceptions
@@ -150,12 +148,10 @@ class LoginPageViewState extends ConsumerState<LoginPageView>
             _loggingIn = false;
           });
           Logger().e(err, stackTrace: st);
-          unawaited(Sentry.captureException(err, stackTrace: st));
           unawaited(ToastMessage.error(context, S.of(context).failed_login));
         } else {
           // Not mounted: log and capture, avoid UI calls
           Logger().e(err, stackTrace: st);
-          unawaited(Sentry.captureException(err, stackTrace: st));
         }
       }
     }
@@ -178,22 +174,25 @@ class LoginPageViewState extends ConsumerState<LoginPageView>
 
       final appLinks = UniAppLinks();
 
-      await sessionNotifier.login(
-        FederatedSessionInitiator(
-          clientId: clientId,
-          realm: Uri.parse(realm),
-          performAuthentication: (flow) async {
-            final data = await appLinks.login.intercept((redirectUri) async {
-              flow.redirectUri = redirectUri;
-              await launchUrl(flow.authenticationUri);
-            });
+      await Telemetry.measure(
+        Operation.federatedLogin,
+        () => sessionNotifier.login(
+          FederatedSessionInitiator(
+            clientId: clientId,
+            realm: Uri.parse(realm),
+            performAuthentication: (flow) async {
+              final data = await appLinks.login.intercept((redirectUri) async {
+                flow.redirectUri = redirectUri;
+                await launchUrl(flow.authenticationUri);
+              });
 
-            await closeInAppWebView();
+              await closeInAppWebView();
 
-            return data;
-          },
+              return data;
+            },
+          ),
+          persistentSession: _keepSignedIn,
         ),
-        persistentSession: _keepSignedIn,
       );
 
       if (mounted) {
@@ -223,7 +222,6 @@ class LoginPageViewState extends ConsumerState<LoginPageView>
         });
       }
     } catch (err, st) {
-      await Sentry.captureException(err, stackTrace: st);
       await closeInAppWebView();
       if (mounted) {
         setState(() {

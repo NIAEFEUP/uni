@@ -5,6 +5,7 @@ import 'package:uni/controller/local_storage/database/database.dart';
 import 'package:uni/model/entities/lecture.dart';
 import 'package:uni/model/providers/riverpod/cached_async_notifier.dart';
 import 'package:uni/model/providers/riverpod/session_provider.dart';
+import 'package:uni/observability/telemetry.dart';
 import 'package:uni/session/flows/base/session.dart';
 
 final lectureProvider = AsyncNotifierProvider<LectureNotifier, List<Lecture>?>(
@@ -12,6 +13,9 @@ final lectureProvider = AsyncNotifierProvider<LectureNotifier, List<Lecture>?>(
 );
 
 class LectureNotifier extends CachedAsyncNotifier<List<Lecture>> {
+  @override
+  Operation get refreshOperation => Operation.scheduleRefresh;
+
   @override
   Duration? get cacheDuration => const Duration(hours: 6);
 
@@ -31,7 +35,10 @@ class LectureNotifier extends CachedAsyncNotifier<List<Lecture>> {
     final lectures = (await _getLectures(session)).toSet().toList();
 
     try {
-      await Database().saveLectures(lectures);
+      await Telemetry.measure(
+        Operation.scheduleWrite,
+        () => Database().saveLectures(lectures),
+      );
     } catch (err, st) {
       Logger().e(
         'Failed to save lectures to local database',
