@@ -67,14 +67,14 @@ class XyzNotifier extends CachedAsyncNotifier<Xyz?> {
     final session = await ref.read(sessionProvider.future); // read, not watch
     if (session == null) return null;
     final data = await XyzFetcher().fetch(session);
-    Database().saveEntity(data);
+    await Database().saveXyz(data);
     return data;
   }
 }
 ```
 
-- Pull-to-refresh → `refreshRemote()`. Discard local data (e.g. on logout) → `invalidate()`.
-- After any `await`, check `ref.mounted` before touching `state`, or use the base class's `_updateState`/`_updateError`.
+- Pull-to-refresh → `refreshRemote()`. Discard local data (e.g. on logout) → `cleanupStoredData()` in `controller/cleanup.dart` (`invalidate()` alone only resets memory, so data reloads from storage). New providers must be added to its invalidate list.
+- After any `await`, check `ref.mounted` before touching `state`, or use the base class's `updateState`.
 
 ### Storage: pick the right layer
 
@@ -84,9 +84,12 @@ class XyzNotifier extends CachedAsyncNotifier<Xyz?> {
 | Preferences, filters, cache timestamps | SharedPreferences via `PreferencesController` |
 | Session / credentials / tokens | `FlutterSecureStorage` via `PreferencesController` (never ObjectBox/SharedPreferences) |
 
-Changing an `@Entity` or a stored preference format means you must:
-1. Run `build_runner` and commit `objectbox.g.dart` + `objectbox-model.json`.
-2. Add a migration in `controller/local_storage/migrations/migrations.dart`, add a `case` in `MigrationController`, and **increment `currentPreferencesVersion`**. If you skip the increment, existing users never run the migration.
+Changing an `@Entity`:
+1. Run `build_runner` and commit `objectbox.g.dart` + `objectbox-model.json`. ObjectBox handles added/removed fields on its own, so no migration is needed.
+
+Changing a stored preference format:
+1. Add a migration in `controller/local_storage/migrations/migrations.dart`, add a `case` in `MigrationController`, and **increment `currentPreferencesVersion`**. If you skip the increment, existing users never run the migration.
+2. Migrations run in `main()` **before** `Database().init()`, so they must not use `Database()`. Only touch preferences.
 
 Fields that must not be persisted need `@Transient()`.
 

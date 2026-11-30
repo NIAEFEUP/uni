@@ -20,7 +20,8 @@ Other top-level folders: `.github/` (CI, PR template, CONTRIBUTING), `whatsnew/`
 
 ## Toolchain
 
-- Flutter version is pinned in `.fvmrc`. Use `fvm flutter …` (or the Nix dev shell from `flake.nix` / `.envrc`) so you don't build with a different SDK.
+- Flutter version is pinned in `.fvmrc`. Use `fvm flutter …` so you don't build with a different SDK.
+- For Nix users: Use the Nix dev shell from `flake.nix` / `.envrc`. The Flutter version is the one provided by the locked nix packages.
 - Install the format hook once: `sh pre-commit-hook.sh` (runs `dart format` on staged files).
 
 ## Checks (same order as CI, `.github/workflows/format_lint_test.yaml`)
@@ -28,10 +29,10 @@ Other top-level folders: `.github/` (CI, PR template, CONTRIBUTING), `whatsnew/`
 Run them from the repo root unless stated otherwise:
 
 ```bash
-flutter pub get
-dart format $(find . -type f -name "*.dart" -not -name "*.g.dart" -not -name "*.mocks.dart") --set-exit-if-changed
-flutter analyze .
-cd packages/uni_app && flutter test      # CI only runs tests for uni_app
+fvm flutter pub get
+fvm dart format $(find . -type f -name "*.dart" -not -name "*.g.dart" -not -name "*.mocks.dart") --set-exit-if-changed
+fvm flutter analyze .
+cd packages/uni_app && fvm flutter test      # CI only runs tests for uni_app
 ```
 
 A change is done only when all three pass.
