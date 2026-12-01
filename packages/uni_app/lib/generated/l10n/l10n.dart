@@ -1117,6 +1117,12 @@ abstract class S {
   /// **'Search here'**
   String get search_here;
 
+  /// No description provided for @clear_search.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clear_search;
+
   /// No description provided for @confirm_logout.
   ///
   /// In en, this message translates to:

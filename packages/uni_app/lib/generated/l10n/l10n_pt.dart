@@ -558,6 +558,9 @@ class SPt extends S {
   String get search_here => 'Pesquisar aqui';
 
   @override
+  String get clear_search => 'Limpar pesquisa';
+
+  @override
   String get confirm_logout =>
       'Tens a certeza de que queres terminar sessão? Os teus dados locais serão apagados e terás de iniciar sessão novamente.';
 

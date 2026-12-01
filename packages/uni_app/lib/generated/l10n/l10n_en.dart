@@ -557,6 +557,9 @@ class SEn extends S {
   String get search_here => 'Search here';
 
   @override
+  String get clear_search => 'Clear search';
+
+  @override
   String get confirm_logout =>
       'Do you really want to log out? Your local data will be deleted and you will have to log in again.';
 
