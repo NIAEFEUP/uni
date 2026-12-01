@@ -1,6 +1,8 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uni/controller/fetchers/academics/course_units/course_units_info_fetcher.dart';
+import 'package:uni/controller/networking/network_router.dart';
 import 'package:uni/generated/l10n.dart';
 import 'package:uni/model/entities/course_units/course_unit.dart';
 import 'package:uni/model/entities/exam.dart';
@@ -390,10 +392,16 @@ class CourseUnitDetailPageViewState
         color: Theme.of(context).colorScheme.onSecondary,
       ),
       onPressed: () async {
-        // If the course unit isn't from FEUP, sigarra redirects to the correct page
+        final session = await ref.read(sessionProvider.future);
+        final occurrId = widget.courseUnit.occurrId;
+
+        if (session == null || occurrId == null) return;
+
         final url = Uri.parse(
-          'https://sigarra.up.pt/feup/pt/ucurr_geral.ficha_uc_view?pv_ocorrencia_id=${widget.courseUnit.occurrId}',
+          '${NetworkRouter.getBaseUrl(session.mainFaculty)}'
+          'ucurr_geral.ficha_uc_view?pv_ocorrencia_id=$occurrId',
         );
+
         if (await canLaunchUrl(url)) {
           await launchUrl(url);
         }

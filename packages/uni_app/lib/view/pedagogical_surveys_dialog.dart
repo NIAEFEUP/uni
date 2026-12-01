@@ -1,9 +1,13 @@
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uni/controller/local_storage/preferences_controller.dart';
+import 'package:uni/controller/networking/network_router.dart';
 import 'package:uni/generated/l10n.dart';
+import 'package:uni/model/providers/riverpod/session_provider.dart';
 import 'package:uni_ui/icons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -47,6 +51,8 @@ class PedagogicalSurveysDialog {
     BuildContext context,
     Completer<PedagogicalSurveysState> userSurveySeen,
   ) {
+    final container = ProviderScope.containerOf(context);
+
     return showDialog(
       context: context,
       barrierDismissible: false,
@@ -144,13 +150,21 @@ class PedagogicalSurveysDialog {
                 ),
                 TextButton(
                   onPressed: () async {
+                    final session = await container.read(
+                      sessionProvider.future,
+                    );
+
                     Navigator.of(context).pop();
                     userSurveySeen.complete(PedagogicalSurveysState.seen);
-                    await launchUrl(
-                      Uri.parse(
-                        'https://sigarra.up.pt/feup/pt/IPUP2016_GERAL.IPUP_INICIO',
-                      ),
+
+                    if (session == null) return;
+
+                    final url = Uri.parse(
+                      '${NetworkRouter.getBaseUrl(session.mainFaculty)}'
+                      'IPUP2016_GERAL.IPUP_INICIO',
                     );
+
+                    await launchUrl(url);
                   },
                   style: TextButton.styleFrom(
                     backgroundColor: Theme.of(context).colorScheme.onSecondary,
