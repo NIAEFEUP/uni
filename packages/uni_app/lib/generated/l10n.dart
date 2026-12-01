@@ -2586,7 +2586,6 @@ class S {
     );
   }
 
-
   /// `Announcements`
   String get announcements {
     return Intl.message(
