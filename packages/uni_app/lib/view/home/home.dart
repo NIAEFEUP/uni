@@ -55,9 +55,12 @@ class HomePageViewState extends ConsumerState<HomePageView> {
     final locale = Localizations.localeOf(context);
     if (_lastLocale != locale) {
       _lastLocale = locale;
-      Future.microtask(() {
-        ref.read(profileProvider.notifier).refreshRemote();
-        ref.read(examProvider.notifier).refreshRemote();
+      Future.microtask(() async {
+        await ref.read(profileProvider.notifier).refreshRemote();
+        if (!mounted) {
+          return;
+        }
+        await ref.read(examProvider.notifier).refreshRemote();
         if (mounted) {
           setState(() {});
         }
