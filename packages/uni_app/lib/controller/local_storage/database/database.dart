@@ -281,20 +281,11 @@ class Database {
     if (Directory(directory).existsSync()) {
       obx.Store.removeDbFiles(directory);
     }
-    // A prior draft may have written these. Only remove them on explicit reset.
-    final support = await getApplicationSupportDirectory();
-    for (final suffix in ['', '-wal', '-shm', '-journal']) {
-      final file = File(path.join(support.path, 'uni-cache-v1.sqlite$suffix'));
-      if (file.existsSync()) {
-        await file.delete();
-      }
-    }
     final oldPath = await _legacyPath();
     if (Directory(oldPath).existsSync()) {
       obx.Store.removeDbFiles(oldPath);
     }
     await PrivateKeys.erase(PrivateKeys.databaseKey);
-    await PrivateKeys.erase(PrivateKeys.draftDatabaseKey);
   });
 
   Future<String> _encryptedPath() async {
