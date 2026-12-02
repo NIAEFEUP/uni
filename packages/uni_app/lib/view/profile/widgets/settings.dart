@@ -61,23 +61,14 @@ class Settings extends StatelessWidget {
               ],
             ),
           ),
+          Text(
+            S.of(context).privacy_settings,
+            style: Theme.of(context).textTheme.headlineLarge,
+          ),
           GenericCard(
             tooltip: S.of(context).privacy_settings,
             margin: const EdgeInsets.symmetric(vertical: 8),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 8,
-                children: [
-                  Text(
-                    S.of(context).privacy_settings,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const PrivacyDataSettings(),
-                ],
-              ),
-            ),
+            child: const PrivacyDataSettings(),
           ),
           GenericCard(
             tooltip: S.of(context).leave_feedback,

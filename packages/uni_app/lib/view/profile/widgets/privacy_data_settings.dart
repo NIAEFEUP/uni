@@ -92,9 +92,16 @@ class _PrivacyDataSettingsState extends State<PrivacyDataSettings> {
           title: l10n.privacy_purge,
           onTap: _busy ? null : _confirmPurge,
         ),
-        const SizedBox(height: 8),
-        Text(l10n.privacy_boundary, style: theme.textTheme.bodyMedium),
-        const PolicyLinks(showTerms: false),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.privacy_boundary, style: theme.textTheme.bodyMedium),
+              const PolicyLinks(showTerms: false),
+            ],
+          ),
+        ),
       ],
     );
   }
