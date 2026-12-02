@@ -22,6 +22,7 @@ import 'package:uni/view/login/widgets/f_login_button.dart';
 import 'package:uni/view/login/widgets/inputs.dart';
 import 'package:uni/view/login/widgets/remember_me_checkbox.dart';
 import 'package:uni/view/login/widgets/terms_and_conditions_button.dart';
+import 'package:uni/view/terms_and_condition_dialog.dart';
 import 'package:uni/view/widgets/toast_message.dart';
 import 'package:uni_ui/modal/modal.dart';
 import 'package:uni_ui/theme.dart';
@@ -35,39 +36,33 @@ class LoginPageView extends ConsumerStatefulWidget {
 }
 
 /// Manages the 'login section' view.
-class LoginPageViewState extends ConsumerState<LoginPageView>
-    with WidgetsBindingObserver {
-  static final usernameFocus = FocusNode();
-  static final passwordFocus = FocusNode();
+class LoginPageViewState extends ConsumerState<LoginPageView> {
+  final usernameFocus = FocusNode();
+  final passwordFocus = FocusNode();
 
-  static final usernameController = TextEditingController();
-  static final passwordController = TextEditingController();
+  final usernameController = TextEditingController();
+  final passwordController = TextEditingController();
 
   final _formKey = GlobalKey<FormState>();
   var _keepSignedIn = true;
   var _obscurePasswordInput = true;
   var _loggingIn = false;
-  var _intercepting = false;
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && !_intercepting) {
-      if (mounted) {
-        setState(() => _loggingIn = false);
-      }
-    }
-  }
+  final _appLinks = UniAppLinks();
+  bool _waitingForRedirect = false;
 
   @override
   void initState() {
     super.initState();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-    WidgetsBinding.instance.addObserver(this);
   }
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
+    unawaited(_appLinks.login.cancel());
+    usernameController.dispose();
+    passwordController.dispose();
+    usernameFocus.dispose();
+    passwordFocus.dispose();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     super.dispose();
   }
@@ -84,6 +79,14 @@ class LoginPageViewState extends ConsumerState<LoginPageView>
           _loggingIn = true;
         });
 
+        if (await TermsAndConditionDialog.buildIfTermsChanged(context) !=
+                TermsAndConditionsState.accepted ||
+            !mounted) {
+          if (mounted) {
+            setState(() => _loggingIn = false);
+          }
+          return;
+        }
         final initiator = CredentialsSessionInitiator(
           username: user,
           password: pass,
@@ -93,10 +96,9 @@ class LoginPageViewState extends ConsumerState<LoginPageView>
           persistentSession: _keepSignedIn,
         );
 
-        usernameController.clear();
-        passwordController.clear();
-
         if (mounted) {
+          usernameController.clear();
+          passwordController.clear();
           await Navigator.pushReplacementNamed(
             context,
             '/${NavigationItem.navIntroduction.route}',
@@ -131,14 +133,14 @@ class LoginPageViewState extends ConsumerState<LoginPageView>
                 ),
               );
             default:
-              Logger().e(err, stackTrace: st);
+              Logger().e('Sign-in failed', stackTrace: st);
               unawaited(
                 ToastMessage.error(context, S.of(context).failed_login),
               );
           }
         } else {
           // Not mounted: log and capture the error but avoid UI calls
-          Logger().e(err, stackTrace: st);
+          Logger().e('Sign-in failed', stackTrace: st);
         }
       }
       // Handles other unexpected exceptions
@@ -147,11 +149,11 @@ class LoginPageViewState extends ConsumerState<LoginPageView>
           setState(() {
             _loggingIn = false;
           });
-          Logger().e(err, stackTrace: st);
+          Logger().e('Sign-in failed', stackTrace: st);
           unawaited(ToastMessage.error(context, S.of(context).failed_login));
         } else {
           // Not mounted: log and capture, avoid UI calls
-          Logger().e(err, stackTrace: st);
+          Logger().e('Sign-in failed', stackTrace: st);
         }
       }
     }
@@ -160,20 +162,16 @@ class LoginPageViewState extends ConsumerState<LoginPageView>
   Future<void> _falogin() async {
     final sessionNotifier = ref.read(sessionProvider.notifier);
 
+    if (_loggingIn) {
+      return;
+    }
+    setState(() => _loggingIn = true);
     try {
-      if (mounted) {
-        setState(() {
-          _loggingIn = true;
-        });
+      if (await TermsAndConditionDialog.buildIfTermsChanged(context) !=
+              TermsAndConditionsState.accepted ||
+          !mounted) {
+        return;
       }
-      if (mounted) {
-        setState(() {
-          _loggingIn = true;
-        });
-      }
-
-      final appLinks = UniAppLinks();
-
       await Telemetry.measure(
         Operation.federatedLogin,
         () => sessionNotifier.login(
@@ -181,11 +179,20 @@ class LoginPageViewState extends ConsumerState<LoginPageView>
             clientId: clientId,
             realm: Uri.parse(realm),
             performAuthentication: (flow) async {
-              final data = await appLinks.login.intercept((redirectUri) async {
+              if (!mounted) {
+                throw const SignInCancelled();
+              }
+              setState(() => _waitingForRedirect = true);
+              final data = await _appLinks.login.intercept((redirectUri) async {
                 flow.redirectUri = redirectUri;
-                await launchUrl(flow.authenticationUri);
+                if (!await launchUrl(flow.authenticationUri)) {
+                  throw StateError('Could not open sign-in');
+                }
               });
 
+              if (mounted) {
+                setState(() => _waitingForRedirect = false);
+              }
               await closeInAppWebView();
 
               return data;
@@ -196,45 +203,29 @@ class LoginPageViewState extends ConsumerState<LoginPageView>
       );
 
       if (mounted) {
-        setState(() {
-          _intercepting = true;
-          _loggingIn = true;
-        });
-      }
-      if (mounted) {
-        setState(() {
-          _intercepting = true;
-          _loggingIn = true;
-        });
-      }
-
-      if (mounted) {
         await Navigator.pushReplacementNamed(
           context,
           '/${NavigationItem.navIntroduction.route}',
         );
       }
-
-      if (mounted) {
-        setState(() {
-          _loggingIn = true;
-          _intercepting = false;
-        });
-      }
+    } on SignInCancelled {
+      await closeInAppWebView();
     } catch (err, st) {
       await closeInAppWebView();
-      if (mounted) {
-        setState(() {
-          _loggingIn = false;
-        });
-      }
       if (mounted) {
         Logger().e(S.of(context).fail_to_authenticate);
         unawaited(
           ToastMessage.error(context, S.of(context).fail_to_authenticate),
         );
       } else {
-        Logger().e(err, stackTrace: st);
+        Logger().e('Sign-in failed', stackTrace: st);
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _waitingForRedirect = false;
+          _loggingIn = false;
+        });
       }
     }
   }
@@ -332,6 +323,14 @@ class LoginPageViewState extends ConsumerState<LoginPageView>
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
+                  if (_waitingForRedirect)
+                    Align(
+                      alignment: const Alignment(0, 0.51),
+                      child: TextButton(
+                        onPressed: _appLinks.login.cancel,
+                        child: Text(S.of(context).cancel),
+                      ),
+                    ),
                   if (!_loggingIn)
                     Padding(
                       padding: EdgeInsets.symmetric(
@@ -366,7 +365,7 @@ class LoginPageViewState extends ConsumerState<LoginPageView>
                         textStart: S.of(context).try_different_login,
                         textEnd: S.of(context).login_with_credentials,
                         recognizer: TapGestureRecognizer()
-                          ..onTap = _showAlternativeLogin,
+                          ..onTap = _loggingIn ? null : _showAlternativeLogin,
                       ),
                     ),
                   ),

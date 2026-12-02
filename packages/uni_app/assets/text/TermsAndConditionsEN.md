@@ -1,13 +1,11 @@
 
-# App developed by NIAEFEUP.
+# App developed by NIFEUP.
 
 ## From students, for students.
 
 ### Terms and Conditions  
 
-These terms and conditions ("Terms", "Agreement") are an agreement between NIAEFEUP ("us", "we" or "
-our"), Núcleo de Informática da Associação de Estudantes da Universidade do Porto, and you ("
-User", "you" or "your"). This Agreement sets forth the general terms and conditions of your use of
+These terms and conditions ("Terms", "Agreement") are an agreement between Núcleo de Estudantes de Engenharia Informática da Faculdade de Engenharia da Universidade do Porto (NIFEUP, "we", "us" or "our") and you ("User", "you" or "your"). This Agreement sets forth the general terms and conditions of your use of
 the Uni Mobile Application and any of its products or services (collectively, "Mobile Application"
 or "Services").
 
@@ -64,9 +62,8 @@ license to use analytics tools, advertising networks, third-party SDKs, or other
 whose code we have added to the Uni Mobile Application, to collect information such as user ID,
 device ID, or profiles with Third-Party Data for the purpose of accessing necessary data to
 implement
-the Services we provide. We anonymously track page visits and widget clicks, which is shared with
-our self-hosted instance of [plausible analytics](https://plausible.niaefeup.pt/).
-we do not have the license to sell or share sensitive data collected with the purpose of
+the Services we provide. With your permission, Uni sends automatic app diagnostics to Sentry.
+We do not have the license to sell or share sensitive data collected with the purpose of
 facilitating sales.
 
 
@@ -90,7 +87,7 @@ Although this Mobile Application may link to other mobile applications, we are n
 indirectly, implying any approval, association, sponsorship, endorsement, or affiliation with any
 linked mobile application, unless specifically stated herein. Some of the links in the Mobile
 Application may be "affiliate links". This means if you click on the link and purchase an item,
-NIAEFEUP will receive an affiliate commission. We are not responsible for examining or evaluating,
+NIFEUP will receive an affiliate commission. We are not responsible for examining or evaluating,
 and we do not warrant the offerings of, any businesses or individuals or the content of their mobile
 applications. We do not assume any responsibility or liability for the actions, products, Services,
 and Content of any other Third-Parties. You should carefully review the legal statements and other
@@ -100,17 +97,17 @@ Application. Your linking to any other off-site Mobile Applications is at your o
 
 ### Limitation of Liability
 
-To the fullest extent permitted by applicable law, in no event will NIAEFEUP, its affiliates,
+To the fullest extent permitted by applicable law, in no event will NIFEUP, its affiliates,
 officers, directors, employees, agents, suppliers or licensors be liable to any person for (a): any
 indirect, incidental, special, punitive, cover or consequential damages (including, without
 limitation, damages for lost profits, revenue, sales, goodwill, use of content, impact on business,
 business interruption, loss of anticipated savings, loss of business opportunity) however caused,
 under any theory of liability, including, without limitation, contract, tort, warranty, breach of
-statutory duty, negligence or otherwise, even if NIAEFEUP has been advised as to the possibility of
+statutory duty, negligence or otherwise, even if NIFEUP has been advised as to the possibility of
 such damages or could have foreseen such damages. To the maximum extent permitted by applicable law,
-the aggregate liability of NIAEFEUP and its affiliates, officers, employees, agents, suppliers and
+the aggregate liability of NIFEUP and its affiliates, officers, employees, agents, suppliers and
 licensors, relating to the services will be limited to an amount greater of one dollar or any
-amounts actually paid in cash by you to NIAEFEUP for the prior one month period prior to the first
+amounts actually paid in cash by you to NIFEUP for the prior one month period prior to the first
 event or occurrence giving rise to such liability. The limitations and exclusions also apply if this
 remedy does not fully compensate you for any losses or fails of its essential purpose.
 
@@ -136,7 +133,7 @@ Application and its Services.
 ### Contacting Us
 
 If you would like to contact us to understand more about this Agreement or wish to contact us
-concerning any matter relating to it, you may send an email to [ni@aefeup.pt](mailto:ni@aefeup.pt).
+concerning any matter relating to it, use the [NIFEUP contact page](https://nifeup.com/contacts).
 
 
 This document was last updated on October 18, 2025.

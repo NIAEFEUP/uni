@@ -31,6 +31,8 @@ import 'package:uni/view/home/widgets/restaurants/restaurant_home_card.dart';
 import 'package:uni/view/home/widgets/schedule/schedule_home_card.dart';
 import 'package:uni/view/home/widgets/uni_logo.dart';
 import 'package:uni/view/home/widgets/welcome_new_students.dart';
+import 'package:uni/view/navigation_service.dart';
+import 'package:uni/view/terms_and_condition_dialog.dart';
 import 'package:uni/view/widgets/general_error_view.dart';
 import 'package:uni/view/widgets/pages_layouts/general/widgets/bottom_navigation_bar.dart';
 import 'package:uni/view/widgets/pages_layouts/general/widgets/profile_button.dart';
@@ -47,6 +49,19 @@ class HomePageView extends ConsumerStatefulWidget {
 
 class HomePageViewState extends ConsumerState<HomePageView> {
   static Locale? _lastLocale;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (mounted &&
+          await TermsAndConditionDialog.buildIfTermsChanged(context) ==
+              TermsAndConditionsState.rejected &&
+          mounted) {
+        await NavigationService.logoutAndPopHistory();
+      }
+    });
+  }
 
   @override
   void didChangeDependencies() {

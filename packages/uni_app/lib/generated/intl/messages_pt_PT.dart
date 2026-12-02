@@ -130,7 +130,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "close": MessageLookupByLibrary.simpleMessage("Fechar"),
     "coffee_machine": MessageLookupByLibrary.simpleMessage("Máquina de café"),
     "collect_usage_stats": MessageLookupByLibrary.simpleMessage(
-      "Partilhar diagnósticos e estatísticas de utilização",
+      "Partilhar diagnósticos automáticos",
     ),
     "college": MessageLookupByLibrary.simpleMessage("Faculdade: "),
     "college_select": MessageLookupByLibrary.simpleMessage(
@@ -253,10 +253,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "Privacidade e Consentimento",
     ),
     "feedback_reference": MessageLookupByLibrary.simpleMessage(
-      "Guarda esta referência para pedir acesso ao relatório ou a sua eliminação. Consulta a informação de privacidade do NIFEUP para obter o contacto.",
+      "A app não permite retirar um relatório enviado. Guarda esta referência para pedir acesso ao relatório ou a sua eliminação. Consulta a informação de privacidade do NIFEUP para obter o contacto.",
     ),
     "feedback_review_details": MessageLookupByLibrary.simpleMessage(
-      "Só o conteúdo apresentado aqui será enviado para o Sentry para ser analisado pelo NIFEUP.",
+      "Corta ou oculta dados privados nas imagens antes de as enviares. Só o conteúdo apresentado aqui será enviado para o Sentry para ser analisado pelo NIFEUP.",
     ),
     "feedback_type_description_section": MessageLookupByLibrary.simpleMessage(
       "Escolhe a categoria que melhor descreve o teu feedback para nos ajudar a processá-lo de forma eficiente.",
@@ -542,7 +542,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Não foi possível concluir esta ação. Tenta novamente.",
     ),
     "privacy_boundary": MessageLookupByLibrary.simpleMessage(
-      "Os dados académicos oficiais vêm do SIGARRA. Para os corrigir, contacta a universidade. O NIFEUP trata dos pedidos de acesso e eliminação dos relatórios que enviares.",
+      "A exportação cria uma cópia legível dos dados disponíveis na Uni. Gere as cópias no local onde as guardares. Os dados académicos oficiais vêm do SIGARRA. Para os corrigir, contacta a universidade. O NIFEUP trata dos pedidos de acesso e eliminação dos relatórios que enviares.",
     ),
     "privacy_contact": MessageLookupByLibrary.simpleMessage(
       "Contacto para pedidos de privacidade",
@@ -643,7 +643,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Atendimento presencial e telefónico",
     ),
     "telemetry_disclosure": MessageLookupByLibrary.simpleMessage(
-      "Opcional. O Sentry recebe erros e dados de desempenho da aplicação. O Plausible recebe estatísticas de utilização. Podes alterar esta opção nas Definições.",
+      "Opcional. O Sentry recebe erros e dados de desempenho da aplicação. Podes alterar esta opção nas Definições.",
     ),
     "telephone": MessageLookupByLibrary.simpleMessage("Telefone"),
     "terms": MessageLookupByLibrary.simpleMessage("Termos e Condições"),

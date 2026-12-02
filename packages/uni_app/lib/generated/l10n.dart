@@ -1478,10 +1478,10 @@ class S {
     );
   }
 
-  /// `Share diagnostics and usage statistics`
+  /// `Share automatic diagnostics`
   String get collect_usage_stats {
     return Intl.message(
-      'Share diagnostics and usage statistics',
+      'Share automatic diagnostics',
       name: 'collect_usage_stats',
       desc: '',
       args: [],
@@ -2606,10 +2606,10 @@ class S {
     );
   }
 
-  /// `Optional. Sentry receives app errors and performance data. Plausible receives usage statistics. You can change this in Settings.`
+  /// `Optional. Sentry receives app errors and performance data. You can change this in Settings.`
   String get telemetry_disclosure {
     return Intl.message(
-      'Optional. Sentry receives app errors and performance data. Plausible receives usage statistics. You can change this in Settings.',
+      'Optional. Sentry receives app errors and performance data. You can change this in Settings.',
       name: 'telemetry_disclosure',
       desc: '',
       args: [],
@@ -2676,10 +2676,10 @@ class S {
     );
   }
 
-  /// `Only the content shown here will be sent to Sentry for NIFEUP to review.`
+  /// `Crop or cover private details in images before sending. Only the content shown here will be sent to Sentry for NIFEUP to review.`
   String get feedback_review_details {
     return Intl.message(
-      'Only the content shown here will be sent to Sentry for NIFEUP to review.',
+      'Crop or cover private details in images before sending. Only the content shown here will be sent to Sentry for NIFEUP to review.',
       name: 'feedback_review_details',
       desc: '',
       args: [],
@@ -2696,10 +2696,10 @@ class S {
     );
   }
 
-  /// `Keep this reference to request access to or deletion of your report. Check NIFEUP’s privacy information for contact details.`
+  /// `You cannot recall a sent report in Uni. Keep this reference to request access to or deletion of your report. Check NIFEUP’s privacy information for contact details.`
   String get feedback_reference {
     return Intl.message(
-      'Keep this reference to request access to or deletion of your report. Check NIFEUP’s privacy information for contact details.',
+      'You cannot recall a sent report in Uni. Keep this reference to request access to or deletion of your report. Check NIFEUP’s privacy information for contact details.',
       name: 'feedback_reference',
       desc: '',
       args: [],
@@ -2746,10 +2746,10 @@ class S {
     );
   }
 
-  /// `Official academic records come from SIGARRA. To correct them, contact the university. NIFEUP handles access and deletion requests for reports you send.`
+  /// `The export is a readable copy of data currently available to Uni. Manage copies where you save them. Official academic records come from SIGARRA. To correct them, contact the university. NIFEUP handles access and deletion requests for reports you send.`
   String get privacy_boundary {
     return Intl.message(
-      'Official academic records come from SIGARRA. To correct them, contact the university. NIFEUP handles access and deletion requests for reports you send.',
+      'The export is a readable copy of data currently available to Uni. Manage copies where you save them. Official academic records come from SIGARRA. To correct them, contact the university. NIFEUP handles access and deletion requests for reports you send.',
       name: 'privacy_boundary',
       desc: '',
       args: [],

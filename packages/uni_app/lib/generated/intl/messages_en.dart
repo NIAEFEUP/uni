@@ -122,7 +122,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "close": MessageLookupByLibrary.simpleMessage("Close"),
     "coffee_machine": MessageLookupByLibrary.simpleMessage("Coffee Machine"),
     "collect_usage_stats": MessageLookupByLibrary.simpleMessage(
-      "Share diagnostics and usage statistics",
+      "Share automatic diagnostics",
     ),
     "college": MessageLookupByLibrary.simpleMessage("College: "),
     "college_select": MessageLookupByLibrary.simpleMessage(
@@ -243,10 +243,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "Privacy and Consent",
     ),
     "feedback_reference": MessageLookupByLibrary.simpleMessage(
-      "Keep this reference to request access to or deletion of your report. Check NIFEUP’s privacy information for contact details.",
+      "You cannot recall a sent report in Uni. Keep this reference to request access to or deletion of your report. Check NIFEUP’s privacy information for contact details.",
     ),
     "feedback_review_details": MessageLookupByLibrary.simpleMessage(
-      "Only the content shown here will be sent to Sentry for NIFEUP to review.",
+      "Crop or cover private details in images before sending. Only the content shown here will be sent to Sentry for NIFEUP to review.",
     ),
     "feedback_type_description_section": MessageLookupByLibrary.simpleMessage(
       "Please choose the category that best describes your feedback to help us address it effectively.",
@@ -526,7 +526,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Could not complete this action. Please try again.",
     ),
     "privacy_boundary": MessageLookupByLibrary.simpleMessage(
-      "Official academic records come from SIGARRA. To correct them, contact the university. NIFEUP handles access and deletion requests for reports you send.",
+      "The export is a readable copy of data currently available to Uni. Manage copies where you save them. Official academic records come from SIGARRA. To correct them, contact the university. NIFEUP handles access and deletion requests for reports you send.",
     ),
     "privacy_contact": MessageLookupByLibrary.simpleMessage(
       "Contact for privacy requests",
@@ -621,7 +621,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Face-to-face and telephone assistance",
     ),
     "telemetry_disclosure": MessageLookupByLibrary.simpleMessage(
-      "Optional. Sentry receives app errors and performance data. Plausible receives usage statistics. You can change this in Settings.",
+      "Optional. Sentry receives app errors and performance data. You can change this in Settings.",
     ),
     "telephone": MessageLookupByLibrary.simpleMessage("Telephone"),
     "terms": MessageLookupByLibrary.simpleMessage("Terms and Conditions"),

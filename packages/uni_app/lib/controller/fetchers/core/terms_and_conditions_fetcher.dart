@@ -35,26 +35,8 @@ Future<bool> updateTermsAndConditionsAcceptancePreference() async {
   final termsAndConditions = await _fetchAllTermsAndConditions();
   final currentHash = md5.convert(utf8.encode(termsAndConditions)).toString();
 
-  if (hash == null) {
-    await PreferencesController.setTermsAndConditionsAcceptance(
-      areAccepted: true,
-    );
-    await PreferencesController.setTermsAndConditionHash(currentHash);
-    return true;
-  }
-
-  if (currentHash != hash) {
-    await PreferencesController.setTermsAndConditionsAcceptance(
-      areAccepted: false,
-    );
-    await PreferencesController.setTermsAndConditionHash(currentHash);
-    return false;
-  }
-
-  await PreferencesController.setTermsAndConditionsAcceptance(
-    areAccepted: true,
-  );
-  return true;
+  return hash == currentHash &&
+      PreferencesController.areTermsAndConditionsAccepted();
 }
 
 /// Accepts the current Terms and Conditions.

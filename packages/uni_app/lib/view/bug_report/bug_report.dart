@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:email_validator/email_validator.dart';
@@ -7,6 +8,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:path/path.dart' as path;
+import 'package:path_provider/path_provider.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:uni/generated/l10n.dart';
 import 'package:uni/observability/feedback.dart';
@@ -397,13 +400,25 @@ class BugReportPageViewState extends SecondaryPageViewState<BugReportPageView> {
         return;
       }
       final sanitized = <Uint8List>[];
-      for (final file in files.take(FeedbackSubmission.maxImages)) {
-        sanitized.add(
-          await compute(
-            FeedbackSubmission.sanitizeImage,
-            await file.readAsBytes(),
-          ),
-        );
+      final temporary = await getTemporaryDirectory();
+      try {
+        for (final file in files.take(FeedbackSubmission.maxImages)) {
+          sanitized.add(
+            await compute(
+              FeedbackSubmission.sanitizeImage,
+              await file.readAsBytes(),
+            ),
+          );
+        }
+      } finally {
+        for (final picked in files) {
+          final file = File(picked.path);
+          if ((path.isWithin(temporary.path, file.path) ||
+                  path.isWithin(Directory.systemTemp.path, file.path)) &&
+              file.existsSync()) {
+            await file.delete();
+          }
+        }
       }
       if (!mounted) {
         return;
