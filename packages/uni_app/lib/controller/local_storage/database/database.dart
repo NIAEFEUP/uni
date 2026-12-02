@@ -1,11 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
-import 'package:sqflite_sqlcipher/sqflite.dart' as sql;
+import 'package:pointycastle/export.dart';
 import 'package:synchronized/synchronized.dart';
 import 'package:uni/controller/local_storage/database/cache_codec.dart';
+import 'package:uni/controller/local_storage/database/encrypted_record.dart';
 import 'package:uni/controller/local_storage/local_data_lifetime.dart';
 import 'package:uni/controller/local_storage/preferences_controller.dart';
 import 'package:uni/controller/local_storage/private_keys.dart';
@@ -21,18 +23,17 @@ import 'package:uni/model/entities/profile.dart';
 import 'package:uni/model/entities/profile_info.dart';
 import 'package:uni/model/entities/reference.dart';
 import 'package:uni/model/entities/restaurant.dart';
-import 'package:uni/objectbox.g.dart' as legacy;
+import 'package:uni/objectbox.g.dart' as obx;
 
 class Database {
   factory Database() => _instance;
   Database._();
 
   static final _instance = Database._();
-  static const _table = 'cache';
-  static const _migration = '_objectbox_import';
   final _lock = Lock();
   final _records = <String, String>{};
-  sql.Database? _store;
+  obx.Store? _store;
+  Uint8List? _key;
 
   static final _exams = _Cache<Exam>(
     'exams',
@@ -160,105 +161,109 @@ class Database {
           return;
         }
         final payload = group.encode(items);
-        await database.insert(_table, {
-          'name': group.name,
-          'document': payload,
-        }, conflictAlgorithm: sql.ConflictAlgorithm.replace);
+        _put(database.box<EncryptedRecord>(), group.name, payload);
         _records[group.name] = payload;
       });
 
   Future<void> init() => _lock.synchronized(_open);
 
-  Future<sql.Database> _open() async {
+  Future<obx.Store> _open() async {
     final existing = _store;
     if (existing != null) {
       return existing;
     }
-    final encryptedPath = await _encryptedPath();
-    final password = await PrivateKeys.load(
-      PrivateKeys.databaseKey,
-      allowNew: !File(encryptedPath).existsSync(),
-    );
-    final store = await sql.openDatabase(
-      encryptedPath,
-      password: password,
-      version: 1,
-      onConfigure: (db) async {
-        final cipher = await db.rawQuery('PRAGMA cipher_version');
-        if (cipher.isEmpty || cipher.first.values.firstOrNull == null) {
-          throw StateError('SQLCipher is unavailable');
-        }
-        await db.execute('PRAGMA secure_delete = ON');
-      },
-      onCreate: (db, _) => db.execute(
-        'CREATE TABLE cache (name TEXT PRIMARY KEY, document TEXT NOT NULL)',
+    final directory = await _encryptedPath();
+    _key = base64Url.decode(
+      await PrivateKeys.load(
+        PrivateKeys.databaseKey,
+        allowNew: !File(path.join(directory, 'data.mdb')).existsSync(),
       ),
     );
+    final store = await obx.openStore(directory: directory);
     try {
-      await _importLegacy(store);
-      final rows = await store.query(_table);
+      final box = store.box<EncryptedRecord>();
+      final oldPath = await _legacyPath();
+      if (File(path.join(oldPath, 'data.mdb')).existsSync()) {
+        final source = await obx.openStore(directory: oldPath);
+        try {
+          final snapshot = {
+            for (final group in _groups) group.name: group.readLegacy(source),
+          };
+          store.runInTransaction(obx.TxMode.write, () {
+            for (final entry in snapshot.entries) {
+              _put(box, entry.key, entry.value);
+            }
+          });
+          final verified = _load(box);
+          for (final group in _groups) {
+            if (verified[group.name] != snapshot[group.name]) {
+              throw StateError('Encrypted cache verification failed');
+            }
+            group.decode(verified[group.name]!);
+          }
+        } finally {
+          source.close();
+        }
+        // Until this point the original is authoritative on every retry.
+        obx.Store.removeDbFiles(oldPath);
+      }
       _records
         ..clear()
-        ..addEntries(
-          rows
-              .where((row) => row['name'] != _migration)
-              .map(
-                (row) => MapEntry(
-                  row['name']! as String,
-                  row['document']! as String,
-                ),
-              ),
-        );
+        ..addAll(_load(box));
       _store = store;
       return store;
     } catch (_) {
-      await store.close();
+      store.close();
+      _key = null;
       rethrow;
     }
   }
 
-  Future<void> _importLegacy(sql.Database store) async {
-    final oldPath = await _legacyPath();
-    if (!File(path.join(oldPath, 'data.mdb')).existsSync()) {
-      return;
-    }
-    final marker = await store.query(
-      _table,
-      columns: ['name'],
-      where: 'name = ?',
-      whereArgs: [_migration],
-      limit: 1,
+  GCMBlockCipher _cipher(
+    String category,
+    Uint8List nonce, {
+    required bool encrypt,
+  }) => GCMBlockCipher(AESEngine())
+    ..init(
+      encrypt,
+      AEADParameters(
+        KeyParameter(_key!),
+        128,
+        nonce,
+        utf8.encode('uni-record-v1:$category'),
+      ),
     );
-    if (marker.isEmpty) {
-      final plaintext = await legacy.openStore(directory: oldPath);
-      try {
-        final snapshot = {
-          for (final group in _groups) group.name: group.readLegacy(plaintext),
-        };
-        await store.transaction((txn) async {
-          for (final entry in snapshot.entries) {
-            await txn.insert(_table, {
-              'name': entry.key,
-              'document': entry.value,
-            });
-          }
-          final imported = {
-            for (final row in await txn.query(_table))
-              row['name']: row['document'],
-          };
-          if (snapshot.entries.any(
-            (entry) => imported[entry.key] != entry.value,
-          )) {
-            throw StateError('Encrypted cache migration could not be verified');
-          }
-          await txn.insert(_table, {'name': _migration, 'document': 'true'});
-        });
-      } finally {
-        plaintext.close();
-      }
+
+  void _put(obx.Box<EncryptedRecord> box, String category, String document) {
+    final nonce = PrivateKeys.randomBytes(12);
+    final ciphertext = _cipher(
+      category,
+      nonce,
+      encrypt: true,
+    ).process(utf8.encode(document));
+    final query = box
+        .query(obx.EncryptedRecord_.category.equals(category))
+        .build();
+    try {
+      box.put(
+        EncryptedRecord(category, Uint8List.fromList([...nonce, ...ciphertext]))
+          ..id = query.findFirst()?.id ?? 0,
+      );
+    } finally {
+      query.close();
     }
-    legacy.Store.removeDbFiles(oldPath);
   }
+
+  Map<String, String> _load(obx.Box<EncryptedRecord> box) => {
+    for (final record in box.getAll())
+      record.category: utf8.decode(
+        _cipher(
+          record.category,
+          Uint8List.sublistView(record.payload, 0, 12),
+          encrypt: false,
+        ).process(Uint8List.sublistView(record.payload, 12)),
+      ),
+  };
 
   Map<String, Object?> exportSnapshot() => {
     for (final group in _groups)
@@ -268,21 +273,34 @@ class Database {
   };
 
   Future<void> erase() => _lock.synchronized(() async {
-    await _store?.close();
+    _store?.close();
+    _key = null;
     _store = null;
     _records.clear();
-    await sql.deleteDatabase(await _encryptedPath());
+    final directory = await _encryptedPath();
+    if (Directory(directory).existsSync()) {
+      obx.Store.removeDbFiles(directory);
+    }
+    // A prior draft may have written these. Only remove them on explicit reset.
+    final support = await getApplicationSupportDirectory();
+    for (final suffix in ['', '-wal', '-shm', '-journal']) {
+      final file = File(path.join(support.path, 'uni-cache-v1.sqlite$suffix'));
+      if (file.existsSync()) {
+        await file.delete();
+      }
+    }
     final oldPath = await _legacyPath();
     if (Directory(oldPath).existsSync()) {
-      legacy.Store.removeDbFiles(oldPath);
+      obx.Store.removeDbFiles(oldPath);
     }
     await PrivateKeys.erase(PrivateKeys.databaseKey);
+    await PrivateKeys.erase(PrivateKeys.draftDatabaseKey);
   });
 
   Future<String> _encryptedPath() async {
     final dir = await getApplicationSupportDirectory();
     await dir.create(recursive: true);
-    return path.join(dir.path, 'uni-cache-v1.sqlite');
+    return path.join(dir.path, 'uni-private-objectbox-v1');
   }
 
   Future<String> _legacyPath() async =>
@@ -303,5 +321,5 @@ class _Cache<T> {
       .map(fromJson)
       .toList();
 
-  String readLegacy(legacy.Store store) => encode(store.box<T>().getAll());
+  String readLegacy(obx.Store store) => encode(store.box<T>().getAll());
 }

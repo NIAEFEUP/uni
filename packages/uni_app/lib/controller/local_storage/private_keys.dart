@@ -13,7 +13,8 @@ abstract final class PrivateKeys {
   );
   static final _lock = Lock();
 
-  static const databaseKey = 'uni_database_key_v1';
+  static const databaseKey = 'uni_objectbox_key_v1';
+  static const draftDatabaseKey = 'uni_database_key_v1';
   static const filesKey = 'uni_download_key_v1';
 
   static Uint8List randomBytes(int size) {

@@ -598,10 +598,36 @@
         }
       ],
       "relations": []
+    },
+    {
+      "id": "13:6953594523816046341",
+      "lastPropertyId": "3:6464351487528505034",
+      "name": "EncryptedRecord",
+      "properties": [
+        {
+          "id": "1:8829176028842972468",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:4378006574937332495",
+          "name": "category",
+          "indexId": "2:682433311911766792",
+          "type": 9,
+          "flags": 2080
+        },
+        {
+          "id": "3:6464351487528505034",
+          "name": "payload",
+          "type": 23
+        }
+      ],
+      "relations": []
     }
   ],
-  "lastEntityId": "12:5587795271338633280",
-  "lastIndexId": "1:8876662590373252145",
+  "lastEntityId": "13:6953594523816046341",
+  "lastIndexId": "2:682433311911766792",
   "lastRelationId": "0:0",
   "lastSequenceId": "0:0",
   "modelVersion": 5,

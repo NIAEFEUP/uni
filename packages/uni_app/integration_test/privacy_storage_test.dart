@@ -6,11 +6,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:uni/controller/cleanup.dart';
 import 'package:uni/controller/local_storage/database/database.dart';
+import 'package:uni/controller/local_storage/preferences_controller.dart';
 import 'package:uni/controller/local_storage/private_files.dart';
 import 'package:uni/model/entities/course.dart';
 import 'package:uni/model/entities/profile.dart';
 import 'package:uni/objectbox.g.dart' as legacy;
+import 'package:uni/session/flows/credentials/session.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -22,7 +26,9 @@ void main() {
     final support = await getApplicationSupportDirectory();
     final oldPath = path.join(docs.path, 'database');
     final oldFile = File(path.join(docs.path, 'synthetic-course-material.txt'));
-    final encrypted = File(path.join(support.path, 'uni-cache-v1.sqlite'));
+    final encrypted = File(
+      path.join(support.path, 'uni-private-objectbox-v1', 'data.mdb'),
+    );
     expect(
       [
         File(path.join(oldPath, 'data.mdb')),
@@ -69,10 +75,35 @@ void main() {
     );
     expect(decrypted?.bytes, Uint8List.fromList(utf8.encode(material)));
 
-    await Database().erase();
-    await PrivateFiles().erase();
+    final viewer = await PrivateFiles().makeViewerCopy(
+      'material.txt',
+      decrypted!.bytes,
+    );
+    expect(await viewer!.readAsString(), material);
+    await PrivateFiles().clearViewerCopies();
+    expect(viewer.existsSync(), isFalse);
+
+    PreferencesController.prefs = await SharedPreferences.getInstance();
+    await PreferencesController.saveSession(
+      CredentialsSession(
+        username: 'up209999999',
+        password: 'synthetic',
+        faculties: ['feup'],
+        cookies: [],
+      ),
+    );
+    await Database().saveProfile(Profile(name: 'Second synthetic student'));
+    expect(Database().profile?.name, 'Second synthetic student');
+    await PreferencesController.beginLocalDataReset();
+    expect(PreferencesController.localDataResetPending, isTrue);
+    await eraseLocalData();
+    expect(PreferencesController.localDataResetPending, isFalse);
+    expect(await PreferencesController.getSavedSession(), isNull);
     expect(Database().profile, isNull);
     expect(encrypted.existsSync(), isFalse);
     expect(cachedFiles.existsSync(), isFalse);
+    await Database().init();
+    expect(Database().profile, isNull);
+    await Database().erase();
   });
 }

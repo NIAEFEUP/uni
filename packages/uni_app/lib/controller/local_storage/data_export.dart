@@ -24,7 +24,16 @@ import 'package:uni/model/providers/riverpod/restaurant_provider.dart';
 abstract final class DataExport {
   static Future<Uri?> save(ProviderContainer container) async {
     final files = await PrivateFiles().exportSnapshot();
-    final document = snapshot(container, files);
+    final session = await PreferencesController.getSavedSession();
+    final ownNumber = session?.username.replaceFirst(RegExp('^up'), '');
+    final document = snapshot(
+      container,
+      files.where((file) {
+        final name = file['name']! as String;
+        return !name.endsWith('_profile_picture') ||
+            name == '${ownNumber}_profile_picture';
+      }).toList(),
+    );
     return FilePicker.saveFile(
       fileName: 'uni-data.json',
       bytes: Uint8List.fromList(utf8.encode(jsonEncode(document))),
@@ -141,14 +150,7 @@ abstract final class DataExport {
             for (final courseClass in entry.value)
               {
                 'name': courseClass.className,
-                'students': [
-                  for (final student in courseClass.students)
-                    {
-                      'name': student.name,
-                      'number': student.number,
-                      'email': student.mail,
-                    },
-                ],
+                'studentCount': courseClass.students.length,
               },
           ],
         },

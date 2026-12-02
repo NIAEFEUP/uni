@@ -224,9 +224,9 @@ class PreferencesController {
   }
 
   static DateTime getLastCleanUpDate() {
-    final date =
-        prefs.getString(_lastCacheCleanUpDate) ?? DateTime.now().toString();
-    return DateTime.parse(date);
+    final date = prefs.getString(_lastCacheCleanUpDate);
+    return DateTime.tryParse(date ?? '') ??
+        DateTime.fromMillisecondsSinceEpoch(0);
   }
 
   static Future<void> removeSavedSession() =>
@@ -242,8 +242,8 @@ class PreferencesController {
 
   static Future<void> beginLocalDataReset() async {
     final epoch = await readLocalDataEpoch();
-    if (!await prefs.setInt(_localDataEpoch, epoch + 1) ||
-        !await prefs.setBool(_resetPending, true)) {
+    if (!await prefs.setBool(_resetPending, true) ||
+        !await prefs.setInt(_localDataEpoch, epoch + 1)) {
       throw StateError('Could not record data reset');
     }
   }
@@ -395,12 +395,22 @@ class PreferencesController {
         (prefs.getBool(_telemetryConsentKey) ?? false);
   }
 
+  static int get telemetryGrant => prefs.getInt('telemetry_grant') ?? 0;
+
   static Future<bool> reloadTelemetryConsent() async {
     await prefs.reload();
     return getUsageStatsToggle();
   }
 
   static Future<void> setUsageStatsToggle({required bool value}) async {
+    if (value &&
+        !getUsageStatsToggle() &&
+        !await prefs.setInt(
+          'telemetry_grant',
+          DateTime.now().microsecondsSinceEpoch,
+        )) {
+      throw StateError('Could not save telemetry grant');
+    }
     if (!await prefs.setBool(_telemetryConsentKey, value)) {
       throw StateError('Could not save telemetry consent');
     }

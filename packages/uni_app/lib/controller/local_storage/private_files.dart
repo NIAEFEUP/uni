@@ -97,7 +97,11 @@ class PrivateFiles {
     final key = await _key(target);
     await for (final entry in source.list(followLinks: false)) {
       if (entry is! File ||
-          path.basename(entry.path) == 'notificationTimeout.json') {
+          path.basename(entry.path) == 'notificationTimeout.json' ||
+          (Platform.isAndroid &&
+              RegExp(
+                r'^res_timestamp-[0-9]+-[0-9]+$',
+              ).hasMatch(path.basename(entry.path)))) {
         continue;
       }
       final name = path.basename(entry.path);

@@ -30,13 +30,21 @@ Future<Uint8List?> loadFileFromStorageOrRetrieveNew(
       DateTime.now().difference(cached.savedAt).inDays < staleDays) {
     return cached.bytes;
   }
-  final connectivity = await Connectivity().checkConnectivity();
-  if (connectivity.contains(ConnectivityResult.none)) {
-    return LocalDataLifetime.acceptsWrites ? cached?.bytes : null;
+  final http.Response response;
+  try {
+    final connectivity = await Connectivity().checkConnectivity();
+    if (connectivity.contains(ConnectivityResult.none)) {
+      return LocalDataLifetime.acceptsWrites ? cached?.bytes : null;
+    }
+    response = session == null
+        ? await http.get(url.toUri(), headers: headers)
+        : await NetworkRouter.getWithCookies(url, headers ?? {}, session);
+  } on Exception {
+    if (cached == null) {
+      rethrow;
+    }
+    return LocalDataLifetime.acceptsWrites ? cached.bytes : null;
   }
-  final response = session == null
-      ? await http.get(url.toUri(), headers: headers)
-      : await NetworkRouter.getWithCookies(url, headers ?? {}, session);
   if (!LocalDataLifetime.acceptsWrites) {
     return null;
   }

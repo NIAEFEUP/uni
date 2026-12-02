@@ -19,7 +19,3 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
-
-# SQLCipher uses JNI to open the encrypted cache.
--keep class net.sqlcipher.** { *; }
--keep class net.zetetic.database.sqlcipher.** { *; }
