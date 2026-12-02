@@ -23,8 +23,8 @@ import 'package:workmanager/workmanager.dart';
 /// (due to background worker limitations).
 ///
 Map<Type, Notification Function()> notificationMap = {
-  // DEBUG: remove before merging this PR.
-  ScheduledTestNotification: ScheduledTestNotification.new,
+  // DEBUG: the test type must never be polled in release builds.
+  if (kDebugMode) ScheduledTestNotification: ScheduledTestNotification.new,
 };
 
 /// Every notification type the app can send, in registration order.
@@ -356,6 +356,13 @@ class NotificationManager {
     await _localNotificationsPlugin.cancel(id: notification.id);
   }
 
+  /// Whether [id] still has a scheduled notification waiting to fire.
+  static Future<bool> _hasPendingSchedule(int id) async {
+    final pending = await _localNotificationsPlugin
+        .pendingNotificationRequests();
+    return pending.any((request) => request.id == id);
+  }
+
   /// Shows [notification] immediately, ignoring its trigger, throttle and the
   /// settings toggle. Only for debugging the notification pipeline.
   // DEBUG: remove before merging this PR.
@@ -530,7 +537,12 @@ class NotificationManager {
         await _ensureTimeZonesInitialized();
         final fireTime = await nextFireTime(session);
         if (fireTime == null || fireTime.isBefore(now)) {
-          await _localNotificationsPlugin.cancel(id: notification.id);
+          // Only an invalid pending schedule should be removed. A notification
+          // that already fired must survive this poll, especially when it has
+          // no TTL and is meant to stay until the user dismisses it.
+          if (await _hasPendingSchedule(notification.id)) {
+            await _localNotificationsPlugin.cancel(id: notification.id);
+          }
           return;
         }
 

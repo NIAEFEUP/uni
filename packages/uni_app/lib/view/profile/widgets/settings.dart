@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:uni/controller/networking/network_router.dart';
 import 'package:uni/controller/networking/url_launcher.dart';
@@ -56,12 +57,12 @@ class Settings extends StatelessWidget {
               margin: const EdgeInsets.symmetric(vertical: 8),
               child: const NotificationRows(),
             ),
-          // DEBUG: remove before merging this PR.
-          GenericCard(
-            tooltip: S.of(context).notifications,
-            margin: const EdgeInsets.symmetric(vertical: 8),
-            child: const TestNotificationDebugButton(),
-          ),
+          if (kDebugMode)
+            GenericCard(
+              tooltip: S.of(context).notifications,
+              margin: const EdgeInsets.symmetric(vertical: 8),
+              child: const TestNotificationDebugButton(),
+            ),
           GenericCard(
             tooltip: S.of(context).leave_feedback,
             margin: const EdgeInsets.symmetric(vertical: 8),

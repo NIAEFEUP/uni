@@ -1,9 +1,11 @@
 // `Notification` is hidden because Flutter has one of its own, from
 // `NotificationListener`.
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart' hide Notification;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:logger/logger.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:uni/controller/background_workers/notifications.dart';
 import 'package:uni/controller/background_workers/notifications/test_notification.dart';
 import 'package:uni/controller/local_storage/preferences_controller.dart';
@@ -13,13 +15,12 @@ import 'package:uni_ui/icons.dart';
 
 /// Notification types listed in the settings.
 ///
-/// The registered types plus the debug one. The debug type isn't in
-/// `notificationMap`, so the worker never sends it; it's only here so it can
-/// be configured while the debug tools exist.
-// DEBUG: remove before merging this PR.
+/// The registered types plus the debug one in debug builds. The debug type
+/// isn't in `notificationMap`, so the worker never sends it; it's only here so
+/// it can be configured while the debug tools exist.
 List<Notification> get settingsNotifications => [
   ...registeredNotifications,
-  TestNotification(),
+  if (kDebugMode) TestNotification(),
 ];
 
 /// The toggle state of every notification type, keyed by
@@ -66,8 +67,16 @@ class NotificationSettingsNotifier
   /// Turns every notification type on or off, including the master switch.
   ///
   /// Turning them off also cancels anything already shown, so reminders don't
-  /// linger after the user disables them.
-  Future<void> setAll(bool enabled) async {
+  /// linger after the user disables them. Returns `false` without saving
+  /// anything when notification permission is missing and cannot be obtained.
+  Future<bool> setAll(bool enabled) async {
+    if (enabled) {
+      final hasPermission = await _requestNotificationPermissionIfNeeded();
+      if (!hasPermission) {
+        return false;
+      }
+    }
+
     final notifications = settingsNotifications;
     final values = <String, bool>{};
     for (final notification in notifications) {
@@ -88,6 +97,25 @@ class NotificationSettingsNotifier
       for (final notification in notifications) {
         await _requestExactAlarmsIfNeeded(notification);
       }
+    }
+    return true;
+  }
+
+  /// Requests notification permission before the master switch is enabled.
+  static Future<bool> _requestNotificationPermissionIfNeeded() async {
+    try {
+      final manager = NotificationManager();
+      if (await manager.hasNotificationPermission()) {
+        return true;
+      }
+      return await manager.requestPermission();
+    } catch (err, st) {
+      Logger().e(
+        'Error while requesting notification permission',
+        error: err,
+        stackTrace: st,
+      );
+      return false;
     }
   }
 
@@ -147,6 +175,35 @@ final notificationSettingsProvider =
       NotificationSettingsState
     >((ref) => NotificationSettingsNotifier());
 
+/// Applies the master switch and offers a recovery action when the OS denied
+/// notification permission.
+Future<void> _setAllNotifications(
+  BuildContext context,
+  WidgetRef ref,
+  bool enabled,
+) async {
+  final success = await ref
+      .read(notificationSettingsProvider.notifier)
+      .setAll(enabled);
+  if (success || !context.mounted) {
+    return;
+  }
+
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(S.of(context).notifications_permission_denied),
+        action: SnackBarAction(
+          label: S.of(context).open_app_settings,
+          onPressed: () async {
+            await openAppSettings();
+          },
+        ),
+      ),
+    );
+}
+
 /// Switch shared by every notification row, so the styling lives in one place.
 class _NotificationSwitch extends StatelessWidget {
   const _NotificationSwitch({required this.value, required this.onChanged});
@@ -180,8 +237,7 @@ class NotificationMasterSwitch extends ConsumerWidget {
 
     return _NotificationSwitch(
       value: settings.masterEnabled,
-      onChanged: (value) =>
-          ref.read(notificationSettingsProvider.notifier).setAll(value),
+      onChanged: (value) => _setAllNotifications(context, ref, value),
     );
   }
 }
@@ -220,9 +276,8 @@ class NotificationRows extends ConsumerWidget {
           icon: UniIcons.notification,
           title: S.of(context).enable_notifications,
           trailing: const NotificationMasterSwitch(),
-          onTap: () => ref
-              .read(notificationSettingsProvider.notifier)
-              .setAll(!settings.masterEnabled),
+          onTap: () =>
+              _setAllNotifications(context, ref, !settings.masterEnabled),
         ),
         for (final notification in notifications)
           ProfileListTile(

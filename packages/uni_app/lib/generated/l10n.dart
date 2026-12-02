@@ -109,6 +109,26 @@ class S {
     );
   }
 
+  /// `Notifications must be allowed in your device settings.`
+  String get notifications_permission_denied {
+    return Intl.message(
+      'Notifications must be allowed in your device settings.',
+      name: 'notifications_permission_denied',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Open settings`
+  String get open_app_settings {
+    return Intl.message(
+      'Open settings',
+      name: 'open_app_settings',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Academic services`
   String get academic_services {
     return Intl.message(
@@ -1966,10 +1986,10 @@ class S {
     );
   }
 
-  /// `Would you like to receive notifications regarding important updates and alerts, including fee deadlines?`
+  /// `Would you like to receive notifications regarding important updates and alerts?`
   String get notifications_intro_message {
     return Intl.message(
-      'Would you like to receive notifications regarding important updates and alerts, including fee deadlines?',
+      'Would you like to receive notifications regarding important updates and alerts?',
       name: 'notifications_intro_message',
       desc: '',
       args: [],

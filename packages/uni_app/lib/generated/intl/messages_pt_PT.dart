@@ -479,13 +479,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "not_evaluated": MessageLookupByLibrary.simpleMessage("Não avaliados"),
     "notifications": MessageLookupByLibrary.simpleMessage("Notificações"),
     "notifications_intro_message": MessageLookupByLibrary.simpleMessage(
-      "Queres receber alertas de eventos e informações importantes, incluindo o prazo limite de propinas?",
+      "Queres receber alertas de eventos e informações importantes?",
+    ),
+    "notifications_permission_denied": MessageLookupByLibrary.simpleMessage(
+      "É necessário permitir notificações nas definições do dispositivo.",
     ),
     "now": MessageLookupByLibrary.simpleMessage("Agora"),
     "occurrence_type": MessageLookupByLibrary.simpleMessage(
       "Tipo de ocorrência",
     ),
     "of_month": MessageLookupByLibrary.simpleMessage("de"),
+    "open_app_settings": MessageLookupByLibrary.simpleMessage(
+      "Abrir definições",
+    ),
     "open_error": MessageLookupByLibrary.simpleMessage(
       "Erro ao abrir o ficheiro",
     ),
