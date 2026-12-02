@@ -29,34 +29,37 @@ class PolicyLinks extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = S.of(context);
     final pending = (showTerms && uniTermsUrl.isEmpty) || uniPrivacyUrl.isEmpty;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
+    final theme = Theme.of(context);
+    final style = TextButton.styleFrom(
+      foregroundColor: theme.colorScheme.onSecondary,
+      textStyle: theme.textTheme.bodyLarge,
+    );
+    return Wrap(
       children: [
-        Wrap(
-          alignment: WrapAlignment.center,
-          children: [
-            if (showTerms && uniTermsUrl.isNotEmpty)
-              TextButton(
-                onPressed: () => _open(context, uniTermsUrl),
-                child: Text(l10n.terms),
-              ),
-            if (uniPrivacyUrl.isNotEmpty)
-              TextButton(
-                onPressed: () => _open(context, uniPrivacyUrl),
-                child: Text(l10n.privacy_policy),
-              ),
-            if (pending)
-              TextButton(
-                onPressed: () => _open(context, nifeupWebsite),
-                child: Text(l10n.policy_pending),
-              ),
-            if (!showTerms && uniPrivacyContact.isNotEmpty)
-              TextButton(
-                onPressed: () => _open(context, 'mailto:$uniPrivacyContact'),
-                child: Text(l10n.privacy_contact),
-              ),
-          ],
-        ),
+        if (showTerms && uniTermsUrl.isNotEmpty)
+          TextButton(
+            style: style,
+            onPressed: () => _open(context, uniTermsUrl),
+            child: Text(l10n.terms),
+          ),
+        if (uniPrivacyUrl.isNotEmpty)
+          TextButton(
+            style: style,
+            onPressed: () => _open(context, uniPrivacyUrl),
+            child: Text(l10n.privacy_policy),
+          ),
+        if (pending)
+          TextButton(
+            style: style,
+            onPressed: () => _open(context, nifeupWebsite),
+            child: Text(l10n.policy_pending),
+          ),
+        if (!showTerms && uniPrivacyContact.isNotEmpty)
+          TextButton(
+            style: style,
+            onPressed: () => _open(context, 'mailto:$uniPrivacyContact'),
+            child: Text(l10n.privacy_contact),
+          ),
       ],
     );
   }
@@ -69,7 +72,12 @@ class TelemetryDisclosure extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       mainAxisSize: MainAxisSize.min,
-      children: [Text(S.of(context).telemetry_disclosure), const PolicyLinks()],
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 4,
+      children: [
+        Text(S.of(context).telemetry_disclosure),
+        const PolicyLinks(showTerms: false),
+      ],
     );
   }
 }

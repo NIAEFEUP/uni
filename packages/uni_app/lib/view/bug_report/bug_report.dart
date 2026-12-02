@@ -19,6 +19,7 @@ import 'package:uni/view/about/widgets/policy_links.dart';
 import 'package:uni/view/bug_report/widgets/text_field.dart';
 import 'package:uni/view/widgets/pages_layouts/secondary/secondary.dart';
 import 'package:uni/view/widgets/toast_message.dart';
+import 'package:uni/view/widgets/uni_action_dialog.dart';
 import 'package:uni_ui/cards/generic_card.dart';
 import 'package:uni_ui/icons.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -449,28 +450,51 @@ class BugReportPageViewState extends SecondaryPageViewState<BugReportPageView> {
       final approved = await showDialog<bool>(
         context: context,
         builder: (context) => StatefulBuilder(
-          builder: (context, update) => AlertDialog(
-            title: Text(S.of(context).review_feedback),
-            content: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 12,
-                children: [
+          builder: (context, update) => UniActionDialog(
+            title: S.of(context).review_feedback,
+            content: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 12,
+              children: [
+                GenericCard(
+                  tooltip: S.of(context).description,
+                  margin: EdgeInsets.zero,
+                  color: Theme.of(context).colorScheme.onSecondaryFixed,
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 6,
+                    children: [
+                      Text(
+                        titleController.text.trim(),
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      Text(descriptionController.text.trim()),
+                      if (email.isNotEmpty) Text(email),
+                    ],
+                  ),
+                ),
+                if (images.isNotEmpty)
                   Text(S.of(context).feedback_review_details),
-                  Text(message),
-                  if (email.isNotEmpty) Text(email),
-                  for (final bytes in images) Image.memory(bytes, height: 100),
-                  if (diagnostics.isNotEmpty)
-                    CheckboxListTile(
-                      contentPadding: EdgeInsets.zero,
-                      value: attachDiagnostics,
-                      onChanged: (value) =>
-                          update(() => attachDiagnostics = value ?? false),
-                      title: Text(S.of(context).feedback_include_diagnostics),
+                for (final bytes in images) Image.memory(bytes, height: 100),
+                if (diagnostics.isNotEmpty)
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: attachDiagnostics,
+                    onChanged: (value) =>
+                        update(() => attachDiagnostics = value ?? false),
+                    activeColor: Theme.of(context).colorScheme.onSecondary,
+                    checkColor: Theme.of(context).colorScheme.secondary,
+                    side: BorderSide(
+                      color: Theme.of(context).colorScheme.onSecondary,
                     ),
-                  if (attachDiagnostics) SelectableText(diagnostics),
-                ],
-              ),
+                    title: Text(
+                      S.of(context).feedback_include_diagnostics,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+                if (attachDiagnostics) SelectableText(diagnostics),
+              ],
             ),
             actions: [
               TextButton(
@@ -516,13 +540,14 @@ class BugReportPageViewState extends SecondaryPageViewState<BugReportPageView> {
       clearForm();
       await showDialog<void>(
         context: context,
-        builder: (context) => AlertDialog(
-          title: Text(S.of(context).success),
+        builder: (context) => UniActionDialog(
+          title: S.of(context).success,
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(S.of(context).feedback_reference),
+              const SizedBox(height: 8),
               SelectableText(reference.toString()),
               const PolicyLinks(showTerms: false),
             ],

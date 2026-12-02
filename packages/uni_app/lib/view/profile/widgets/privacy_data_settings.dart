@@ -6,6 +6,9 @@ import 'package:uni/generated/l10n.dart';
 import 'package:uni/utils/navigation_items.dart';
 import 'package:uni/view/about/widgets/policy_links.dart';
 import 'package:uni/view/widgets/toast_message.dart';
+import 'package:uni/view/widgets/uni_action_dialog.dart';
+import 'package:uni_ui/cards/profile_list_tile.dart';
+import 'package:uni_ui/icons.dart';
 
 class PrivacyDataSettings extends StatefulWidget {
   const PrivacyDataSettings({super.key});
@@ -25,8 +28,8 @@ class _PrivacyDataSettingsState extends State<PrivacyDataSettings> {
   Future<void> _confirmPurge() => _run(() async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(S.of(context).privacy_purge),
+      builder: (context) => UniActionDialog(
+        title: S.of(context).privacy_purge,
         content: Text(S.of(context).privacy_purge_details),
         actions: [
           TextButton(
@@ -35,7 +38,7 @@ class _PrivacyDataSettingsState extends State<PrivacyDataSettings> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text(S.of(context).privacy_purge),
+            child: Text(S.of(context).privacy_clear_action),
           ),
         ],
       ),
@@ -71,22 +74,28 @@ class _PrivacyDataSettingsState extends State<PrivacyDataSettings> {
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Text(S.of(context).privacy_boundary),
-      TextButton.icon(
-        onPressed: _busy ? null : _export,
-        icon: const Icon(Icons.download_outlined),
-        label: Text(S.of(context).privacy_export),
-      ),
-      TextButton.icon(
-        onPressed: _busy ? null : _confirmPurge,
-        icon: const Icon(Icons.delete_outline),
-        label: Text(S.of(context).privacy_purge),
-      ),
-      const PolicyLinks(showTerms: false),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final l10n = S.of(context);
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ProfileListTile(
+          icon: UniIcons.file,
+          title: l10n.privacy_export,
+          subtitle: l10n.privacy_export_details,
+          onTap: _busy ? null : _export,
+        ),
+        ProfileListTile(
+          icon: UniIcons.trash,
+          title: l10n.privacy_purge,
+          onTap: _busy ? null : _confirmPurge,
+        ),
+        const SizedBox(height: 8),
+        Text(l10n.privacy_boundary, style: theme.textTheme.bodyMedium),
+        const PolicyLinks(showTerms: false),
+      ],
+    );
+  }
 }

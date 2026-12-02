@@ -130,7 +130,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "close": MessageLookupByLibrary.simpleMessage("Fechar"),
     "coffee_machine": MessageLookupByLibrary.simpleMessage("Máquina de café"),
     "collect_usage_stats": MessageLookupByLibrary.simpleMessage(
-      "Partilhar diagnósticos automáticos",
+      "Partilhar erros da app",
     ),
     "college": MessageLookupByLibrary.simpleMessage("Faculdade: "),
     "college_select": MessageLookupByLibrary.simpleMessage(
@@ -142,7 +142,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Tens a certeza de que queres terminar sessão? Os teus dados locais serão apagados e terás de iniciar sessão novamente.",
     ),
     "consent": MessageLookupByLibrary.simpleMessage(
-      "Concordo em enviar o conteúdo que selecionei para o Sentry para ser analisado pelo NIFEUP.",
+      "Concordo em enviar este relato à equipa da Uni.",
     ),
     "contact": MessageLookupByLibrary.simpleMessage("Contacto (opcional)"),
     "contacts": MessageLookupByLibrary.simpleMessage("Contactos Gerais"),
@@ -193,7 +193,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "empty_text": MessageLookupByLibrary.simpleMessage(
       "Por favor preenche este campo",
     ),
-    "enable_telemetry": MessageLookupByLibrary.simpleMessage("Ativar partilha"),
+    "enable_telemetry": MessageLookupByLibrary.simpleMessage("Partilhar erros"),
     "enrolled": MessageLookupByLibrary.simpleMessage("Total Inscritos"),
     "evaluation": MessageLookupByLibrary.simpleMessage("Avaliação"),
     "exams": MessageLookupByLibrary.simpleMessage("Exames"),
@@ -226,7 +226,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Data limite de propina",
     ),
     "feedback_consent_title": MessageLookupByLibrary.simpleMessage(
-      "Consentimento para recolha de dados",
+      "Permissão para enviar o relato",
     ),
     "feedback_description": MessageLookupByLibrary.simpleMessage(
       "Reporta um problema ou sugere uma melhoria",
@@ -244,19 +244,19 @@ class MessageLookup extends MessageLookupByLibrary {
       "Anexar imagens",
     ),
     "feedback_include_diagnostics": MessageLookupByLibrary.simpleMessage(
-      "Incluir registos de diagnóstico recentes",
+      "Incluir atividade recente da app",
     ),
     "feedback_privacy_description_section": MessageLookupByLibrary.simpleMessage(
-      "A tua privacidade é importante para nós. Concordas com a recolha e utilização do teu feedback e de quaisquer imagens anexadas para o propósito de melhorar a nossa app. Podes optar por fornecer o teu email para acompanhamento, mas não é obrigatório.",
+      "A equipa da Uni usa o teu relato para resolver problemas. Deixa o teu email se quiseres uma resposta.",
     ),
     "feedback_privacy_section": MessageLookupByLibrary.simpleMessage(
       "Privacidade e Consentimento",
     ),
     "feedback_reference": MessageLookupByLibrary.simpleMessage(
-      "A app não permite retirar um relatório enviado. Guarda esta referência para pedir acesso ao relatório ou a sua eliminação. Consulta a informação de privacidade do NIFEUP para obter o contacto.",
+      "Guarda este código. Envia-o à equipa da Uni se quiseres consultar ou apagar o teu relato.",
     ),
     "feedback_review_details": MessageLookupByLibrary.simpleMessage(
-      "Corta ou oculta dados privados nas imagens antes de as enviares. Só o conteúdo apresentado aqui será enviado para o Sentry para ser analisado pelo NIFEUP.",
+      "Tapa ou corta os dados privados antes de enviares imagens.",
     ),
     "feedback_type_description_section": MessageLookupByLibrary.simpleMessage(
       "Escolhe a categoria que melhor descreve o teu feedback para nos ajudar a processá-lo de forma eficiente.",
@@ -525,9 +525,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "policy_open_error": MessageLookupByLibrary.simpleMessage(
       "Não foi possível abrir o link. Verifica a ligação e tenta novamente.",
     ),
-    "policy_pending": MessageLookupByLibrary.simpleMessage(
-      "Políticas por publicar · Site do NIFEUP",
-    ),
+    "policy_pending": MessageLookupByLibrary.simpleMessage("Site do NIFEUP"),
     "press_again": MessageLookupByLibrary.simpleMessage(
       "Pressione novamente para sair",
     ),
@@ -542,22 +540,28 @@ class MessageLookup extends MessageLookupByLibrary {
       "Não foi possível concluir esta ação. Tenta novamente.",
     ),
     "privacy_boundary": MessageLookupByLibrary.simpleMessage(
-      "A exportação cria uma cópia legível dos dados disponíveis na Uni. Gere as cópias no local onde as guardares. Os dados académicos oficiais vêm do SIGARRA. Para os corrigir, contacta a universidade. O NIFEUP trata dos pedidos de acesso e eliminação dos relatórios que enviares.",
+      "Pede à universidade para corrigir os teus dados académicos. Para saber mais sobre um relato que enviaste, contacta a equipa da Uni.",
     ),
     "privacy_contact": MessageLookupByLibrary.simpleMessage(
-      "Contacto para pedidos de privacidade",
+      "Contactar a equipa da Uni",
     ),
     "privacy_export": MessageLookupByLibrary.simpleMessage(
-      "Exportar os meus dados (.json)",
+      "Guardar uma cópia dos meus dados",
     ),
     "privacy_policy": MessageLookupByLibrary.simpleMessage(
       "Política de Privacidade",
     ),
+    "privacy_export_details": MessageLookupByLibrary.simpleMessage(
+      "Guarda um ficheiro legível com os teus dados disponíveis na Uni. Gere a cópia no local onde a guardares.",
+    ),
+    "privacy_clear_action": MessageLookupByLibrary.simpleMessage(
+      "Apagar dados",
+    ),
     "privacy_purge": MessageLookupByLibrary.simpleMessage(
-      "Apagar todos os dados locais",
+      "Apagar dados deste dispositivo",
     ),
     "privacy_purge_details": MessageLookupByLibrary.simpleMessage(
-      "Esta ação termina a sessão e remove a sessão guardada, as preferências, os dados offline, os ficheiros e as notificações deste dispositivo.",
+      "Termina a sessão e apaga os teus dados guardados, ficheiros e lembretes deste dispositivo.",
     ),
     "privacy_settings": MessageLookupByLibrary.simpleMessage(
       "Privacidade e dados",
@@ -643,7 +647,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Atendimento presencial e telefónico",
     ),
     "telemetry_disclosure": MessageLookupByLibrary.simpleMessage(
-      "Opcional. O Sentry recebe erros e dados de desempenho da aplicação. Podes alterar esta opção nas Definições.",
+      "Ajuda a equipa da Uni a resolver problemas partilhando quando a app falha ou fica lenta. Podes desativar esta opção nas Definições.",
     ),
     "telephone": MessageLookupByLibrary.simpleMessage("Telefone"),
     "terms": MessageLookupByLibrary.simpleMessage("Termos e Condições"),

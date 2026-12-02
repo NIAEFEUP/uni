@@ -13,6 +13,7 @@ import 'package:uni/view/introduction/widgets/restaurants_intro_page.dart';
 import 'package:uni/view/introduction/widgets/schedule_intro_page.dart';
 import 'package:uni/view/introduction/widgets/services_intro_page.dart';
 import 'package:uni/view/widgets/toast_message.dart';
+import 'package:uni/view/widgets/uni_action_dialog.dart';
 
 class IntroductionScreenView extends StatefulWidget {
   const IntroductionScreenView({super.key});
@@ -91,9 +92,9 @@ class _IntroductionScreenViewState extends State<IntroductionScreenView>
     _finishing = true;
     final optedIn = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(S.of(context).collect_usage_stats),
-        content: const SingleChildScrollView(child: TelemetryDisclosure()),
+      builder: (context) => UniActionDialog(
+        title: S.of(context).collect_usage_stats,
+        content: const TelemetryDisclosure(),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),

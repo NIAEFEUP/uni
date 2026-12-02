@@ -62,7 +62,7 @@ license to use analytics tools, advertising networks, third-party SDKs, or other
 whose code we have added to the Uni Mobile Application, to collect information such as user ID,
 device ID, or profiles with Third-Party Data for the purpose of accessing necessary data to
 implement
-the Services we provide. With your permission, Uni sends automatic app diagnostics to Sentry.
+the Services we provide. If you choose to share app errors, the Uni team receives information about app failures and slowdowns.
 We do not have the license to sell or share sensitive data collected with the purpose of
 facilitating sales.
 
