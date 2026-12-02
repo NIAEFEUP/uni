@@ -17,6 +17,7 @@ To keep our documentation fresh and accessible, our technical guides are at the 
 * **New to the project?** Start with the **[Development Setup](https://github.com/niaefeup/uni/wiki/Development-Setup)** guide.
 * **Need to run the app?** Check out **[Running the App](https://github.com/niaefeup/uni/wiki/Running-the-App)**.
 * **Want to understand the code?** Read the **[Architecture Overview](https://github.com/niaefeup/uni/wiki/Architecture-Overview)**.
+* **Need the right Flutter version?** The repository pins it in [`.fvmrc`](../.fvmrc) and uses **[FVM](https://fvm.app/)**. Run `fvm install` once, then run Flutter commands as `fvm flutter ...` so you build with the same version as CI.
 
 ---
 
@@ -24,7 +25,7 @@ To keep our documentation fresh and accessible, our technical guides are at the 
 
 1.  **Find an Issue**: Browse our [open issues](https://github.com/niaefeup/uni/issues). If you have a new idea, open an issue first to discuss it with the team.
 2.  **Fork & Branch**: Create a feature branch from `develop` using our [Conventional Branching](https://github.com/niaefeup/uni/wiki/Branching-&-Commits) rules (e.g., `feat/add-new-widget`).
-3.  **Code & Lint**: Write your code and ensure it passes our linting checks. We use a [pre-commit hook](https://github.com/niaefeup/uni/wiki/Code-Formatting-&-Linting) to maintain code quality.
+3.  **Code & Lint**: Write your code and ensure it passes our linting checks (`fvm flutter analyze`). We use a [pre-commit hook](https://github.com/niaefeup/uni/wiki/Code-Formatting-&-Linting) to maintain code quality.
 4.  **Submit a Pull Request**: Open a PR against the `develop` branch. Ensure you fill out the PR template provided.
 
 ### Pull Request Checklist
