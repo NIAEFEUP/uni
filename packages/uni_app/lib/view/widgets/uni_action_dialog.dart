@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:uni_ui/modal/modal.dart';
+import 'package:uni_ui/modal/widgets/header_info.dart';
 
 class UniActionDialog extends StatelessWidget {
   const UniActionDialog({
@@ -19,17 +20,13 @@ class UniActionDialog extends StatelessWidget {
     final colors = theme.colorScheme;
     return ModalDialog(
       children: [
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: Text(title, style: theme.textTheme.headlineLarge),
-        ),
-        const SizedBox(height: 12),
+        ModalHeader(name: title),
         Flexible(
           child: SingleChildScrollView(
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               child: DefaultTextStyle(
-                style: theme.textTheme.titleMedium!.copyWith(
+                style: theme.textTheme.bodyMedium!.copyWith(
                   color: colors.onSecondary,
                 ),
                 child: content,
@@ -37,7 +34,7 @@ class UniActionDialog extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
         TextButtonTheme(
           data: TextButtonThemeData(
             style: TextButton.styleFrom(

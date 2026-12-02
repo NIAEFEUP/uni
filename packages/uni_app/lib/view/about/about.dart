@@ -33,7 +33,10 @@ class AboutPageViewState extends SecondaryPageViewState<AboutPageView> {
             height: queryData.size.height / 7,
           ),
         ),
-        const PolicyLinks(),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 20),
+          child: PolicyLinks(showFallback: true),
+        ),
         if (uniTermsUrl.isEmpty) const Center(child: TermsAndConditions()),
       ],
     );

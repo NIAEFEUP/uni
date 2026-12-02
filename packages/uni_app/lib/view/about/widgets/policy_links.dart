@@ -5,9 +5,14 @@ import 'package:uni/view/widgets/toast_message.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class PolicyLinks extends StatelessWidget {
-  const PolicyLinks({super.key, this.showTerms = true});
+  const PolicyLinks({
+    super.key,
+    this.showTerms = true,
+    this.showFallback = false,
+  });
 
   final bool showTerms;
+  final bool showFallback;
 
   Future<void> _open(BuildContext context, String url) async {
     try {
@@ -32,9 +37,15 @@ class PolicyLinks extends StatelessWidget {
     final theme = Theme.of(context);
     final style = TextButton.styleFrom(
       foregroundColor: theme.colorScheme.onSecondary,
-      textStyle: theme.textTheme.bodyLarge,
+      textStyle: theme.textTheme.bodyLarge?.copyWith(
+        decoration: TextDecoration.underline,
+      ),
+      padding: EdgeInsets.zero,
+      minimumSize: const Size(0, 40),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
     );
     return Wrap(
+      spacing: 16,
       children: [
         if (showTerms && uniTermsUrl.isNotEmpty)
           TextButton(
@@ -48,7 +59,7 @@ class PolicyLinks extends StatelessWidget {
             onPressed: () => _open(context, uniPrivacyUrl),
             child: Text(l10n.privacy_policy),
           ),
-        if (pending)
+        if (pending && showFallback)
           TextButton(
             style: style,
             onPressed: () => _open(context, nifeupWebsite),
@@ -76,7 +87,7 @@ class TelemetryDisclosure extends StatelessWidget {
       spacing: 4,
       children: [
         Text(S.of(context).telemetry_disclosure),
-        const PolicyLinks(showTerms: false),
+        if (uniPrivacyUrl.isNotEmpty) const PolicyLinks(showTerms: false),
       ],
     );
   }

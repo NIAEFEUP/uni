@@ -456,13 +456,24 @@ class BugReportPageViewState extends SecondaryPageViewState<BugReportPageView> {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 12,
               children: [
-                GenericCard(
-                  tooltip: S.of(context).description,
-                  margin: EdgeInsets.zero,
-                  color: Theme.of(context).colorScheme.onSecondaryFixed,
-                  padding: const EdgeInsets.all(12),
+                Container(
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    border: Border(
+                      top: BorderSide(
+                        color: Theme.of(context).colorScheme.onSecondaryFixed,
+                      ),
+                      bottom: BorderSide(
+                        color: Theme.of(context).colorScheme.onSecondaryFixed,
+                      ),
+                    ),
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 12,
+                  ),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: 6,
                     children: [
                       Text(
