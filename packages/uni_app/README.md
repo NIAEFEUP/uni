@@ -11,11 +11,12 @@ fvm install
 fvm flutter pub get
 ```
 
-From then on, run Flutter and Dart commands through `fvm`, so you use the pinned version instead of whatever `flutter` resolves to on your machine:
+From then on, run Flutter and Dart commands through `fvm`, so you use the pinned version instead of whatever `flutter` resolves to on your machine. Formatting runs from the root of the repository, the same way CI does it, and the app's tests run from the app package:
 
 ```sh
-fvm flutter test
 fvm dart format .
+cd packages/uni_app
+fvm flutter test
 ```
 
 > The Nix flake (`.envrc` and `flake.nix`) provides its own Flutter in the dev shell. CI builds and tests with the version in `.fvmrc`, so keep an eye on it when you switch between the two.
@@ -124,7 +125,7 @@ adb forward tcp:8090 tcp:8090
 
 The project follows formatting rules and so, you must commit formatted files.
 You can manually format files using `fvm dart format` or by enabling _formatting on save_ using your IDE ([VSCode or IntelliJ](https://docs.flutter.dev/tools/formatting)).
-Alternatively, you can install the git pre-commit hook that formats your changed files when you make a commit.
+Alternatively, you can install the git pre-commit hook that formats your changed files when you make a commit. The hook runs the `dart` on your `PATH`, not the version FVM pins, so if the two differ, run `fvm dart format` on your changes before you commit.
 Install the hook by writing the following command at the **root directory of the repository**:
 
 ``` bash
