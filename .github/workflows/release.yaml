@@ -5,6 +5,12 @@ on:
     branches: [master, develop]
   workflow_dispatch:
 
+env:
+  UNI_TERMS_URL: ${{ vars.UNI_TERMS_URL }}
+  UNI_PRIVACY_URL: ${{ vars.UNI_PRIVACY_URL }}
+  UNI_TERMS_VERSION: ${{ vars.UNI_TERMS_VERSION }}
+  UNI_PRIVACY_CONTACT: ${{ vars.UNI_PRIVACY_CONTACT }}
+
 concurrency:
   group: ${{ github.workflow }}-version-allocation
   cancel-in-progress: false
@@ -186,7 +192,11 @@ jobs:
       - name: Build Android App Bundle
         run: |
           flutter pub get
-          flutter build appbundle
+          flutter build appbundle \
+            "--dart-define=UNI_TERMS_URL=${UNI_TERMS_URL:?Set the release repository variable}" \
+            "--dart-define=UNI_PRIVACY_URL=${UNI_PRIVACY_URL:?Set the release repository variable}" \
+            "--dart-define=UNI_TERMS_VERSION=${UNI_TERMS_VERSION:?Set the release repository variable}" \
+            "--dart-define=UNI_PRIVACY_CONTACT=${UNI_PRIVACY_CONTACT:?Set the release repository variable}"
 
       - name: Upload to Play Store (Beta)
         if: github.ref == 'refs/heads/develop'
@@ -305,7 +315,11 @@ jobs:
           </plist>
           EOF
           
-          flutter build ipa --export-options-plist=ios/ExportOptions.plist
+          flutter build ipa --export-options-plist=ios/ExportOptions.plist \
+            "--dart-define=UNI_TERMS_URL=${UNI_TERMS_URL:?Set the release repository variable}" \
+            "--dart-define=UNI_PRIVACY_URL=${UNI_PRIVACY_URL:?Set the release repository variable}" \
+            "--dart-define=UNI_TERMS_VERSION=${UNI_TERMS_VERSION:?Set the release repository variable}" \
+            "--dart-define=UNI_PRIVACY_CONTACT=${UNI_PRIVACY_CONTACT:?Set the release repository variable}"
 
       - name: Find IPA path
         id: find_ipa

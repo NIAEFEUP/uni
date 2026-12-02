@@ -1,15 +1,12 @@
-import 'dart:async';
-
 import 'package:http/http.dart' as http;
 import 'package:openid_client/openid_client.dart';
-import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:uni/controller/fetchers/academics/faculties_fetcher.dart';
+import 'package:uni/observability/telemetry.dart';
 import 'package:uni/session/exception.dart';
 import 'package:uni/session/flows/base/request.dart';
 import 'package:uni/session/flows/federated/client.dart';
 import 'package:uni/session/flows/federated/session.dart';
 import 'package:uni/sigarra/endpoints/oidc/oidc.dart';
-import 'package:uni/sigarra/endpoints/oidc/token/response.dart';
 import 'package:uni/sigarra/options.dart';
 
 class FederatedSessionUserInfo {
@@ -78,14 +75,6 @@ class FederatedSessionRequest extends SessionRequest {
 
   final Credential credential;
 
-  TokenFailedResponse _reportExceptionAndFail<E extends Object>(
-    E error,
-    StackTrace st,
-  ) {
-    unawaited(Sentry.captureException(error, stackTrace: st));
-    return const TokenFailedResponse();
-  }
-
   @override
   Future<FederatedSession> perform([http.Client? httpClient]) async {
     httpClient ??= FederatedDefaultClient();
@@ -93,14 +82,21 @@ class FederatedSessionRequest extends SessionRequest {
     final authorizedClient = credential.createHttpClient(httpClient);
 
     final oidc = SigarraOidc();
-    final response = await oidc
-        .token(options: SigarraRequestOptions(client: authorizedClient))
-        .call()
-        .onError<OpenIdException>(_reportExceptionAndFail)
-        .onError<HttpRequestException>(_reportExceptionAndFail);
+    final response = await Telemetry.measure(
+      Operation.oidcExchange,
+      () => oidc
+          .token(options: SigarraRequestOptions(client: authorizedClient))
+          .call(),
+      classifyResult: (response) =>
+          response.success ? Outcome.success : Outcome.upstream,
+    );
 
     if (!response.success) {
-      throw const AuthenticationException('Failed to get OIDC token');
+      throw const AuthenticationException(
+        'Failed to get OIDC token',
+        AuthenticationExceptionType.other,
+        SigarraExchangeFailure(),
+      );
     }
 
     final userInfo = FederatedSessionUserInfo(await credential.getUserInfo());

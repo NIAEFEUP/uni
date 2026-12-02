@@ -1,9 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uni/controller/background_workers/notifications.dart';
-import 'package:uni/controller/fetchers/core/terms_and_conditions_fetcher.dart';
+import 'package:uni/controller/local_storage/local_data_lifetime.dart';
 import 'package:uni/controller/local_storage/preferences_controller.dart';
 import 'package:uni/controller/networking/network_router.dart';
 import 'package:uni/model/providers/riverpod/cached_async_notifier.dart';
+import 'package:uni/observability/telemetry.dart';
 import 'package:uni/session/authentication_controller.dart';
 import 'package:uni/session/flows/base/initiator.dart';
 import 'package:uni/session/flows/base/session.dart';
@@ -30,11 +31,11 @@ class SessionNotifier extends CachedAsyncNotifier<Session?> {
   @override
   Future<Session?> loadFromStorage() async {
     final session = await PreferencesController.getSavedSession();
-    if (session != null) {
+    if (session != null && LocalDataLifetime.acceptsWrites) {
       _initController(session);
     }
 
-    return session;
+    return LocalDataLifetime.acceptsWrites ? session : null;
   }
 
   @override
@@ -56,7 +57,7 @@ class SessionNotifier extends CachedAsyncNotifier<Session?> {
     return newSession;
   }
 
-  Future<Session?> refreshSilently() async {
+  Future<Session?> refreshSilently() => LocalDataLifetime.track(() async {
     if (state.value == null) {
       return null;
     }
@@ -72,28 +73,34 @@ class SessionNotifier extends CachedAsyncNotifier<Session?> {
     }
 
     updateState(newSession);
-    return newSession;
-  }
+    return LocalDataLifetime.acceptsWrites ? newSession : null;
+  });
 
   Future<void> login(
     SessionInitiator initiator, {
     required bool persistentSession,
-  }) async {
-    final request = await initiator.initiate();
-    final session = await request.perform();
+  }) => LocalDataLifetime.track(
+    () => Telemetry.measure(Operation.signIn, () async {
+      final request = await initiator.initiate();
+      final session = await request.perform();
+      if (!LocalDataLifetime.acceptsWrites || !ref.mounted) {
+        return;
+      }
 
-    _initController(session);
-    updateState(session);
+      _initController(session);
+      updateState(session);
 
-    if (persistentSession) {
-      await PreferencesController.saveSession(session);
-    }
+      if (persistentSession) {
+        await PreferencesController.saveSession(session);
+      }
 
-    Future.delayed(
-      const Duration(seconds: 20),
-      () => {NotificationManager().initializeNotifications()},
-    );
-
-    await acceptTermsAndConditions();
-  }
+      if (LocalDataLifetime.acceptsWrites) {
+        Future<void>.delayed(const Duration(seconds: 20), () async {
+          if (LocalDataLifetime.acceptsWrites) {
+            await NotificationManager().initializeNotifications();
+          }
+        });
+      }
+    }),
+  );
 }

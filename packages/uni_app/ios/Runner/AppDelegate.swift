@@ -9,6 +9,19 @@ import flutter_local_notifications
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    // Offline records and their legacy plaintext source are device-local.
+    for location in [FileManager.SearchPathDirectory.documentDirectory, .applicationSupportDirectory] {
+      do {
+        var url = try FileManager.default.url(for: location, in: .userDomainMask,
+                                              appropriateFor: nil, create: true)
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try url.setResourceValues(values)
+      } catch {
+        NSLog("Uni could not exclude offline storage from backup")
+      }
+    }
+
     // Notifications
     WorkmanagerPlugin.registerPeriodicTask(withIdentifier: "pt.up.fe.ni.uni.notificationworker")
     UIApplication.shared.setMinimumBackgroundFetchInterval(TimeInterval(60*15))

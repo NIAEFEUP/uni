@@ -118,10 +118,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "class_registration": MessageLookupByLibrary.simpleMessage(
       "Class Registration",
     ),
+    "clear_search": MessageLookupByLibrary.simpleMessage("Clear search"),
     "close": MessageLookupByLibrary.simpleMessage("Close"),
     "coffee_machine": MessageLookupByLibrary.simpleMessage("Coffee Machine"),
     "collect_usage_stats": MessageLookupByLibrary.simpleMessage(
-      "Collect usage statistics",
+      "Share app errors",
     ),
     "college": MessageLookupByLibrary.simpleMessage("College: "),
     "college_select": MessageLookupByLibrary.simpleMessage(
@@ -133,7 +134,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Do you really want to log out? Your local data will be deleted and you will have to log in again.",
     ),
     "consent": MessageLookupByLibrary.simpleMessage(
-      "I consent to this information being reviewed by NIAEFEUP and may be deleted at my request.",
+      "I agree to send this report to the Uni team.",
     ),
     "contact": MessageLookupByLibrary.simpleMessage("Contact (optional)"),
     "contacts": MessageLookupByLibrary.simpleMessage("Contacts"),
@@ -186,6 +187,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "empty_text": MessageLookupByLibrary.simpleMessage(
       "Please fill in this field",
     ),
+    "enable_telemetry": MessageLookupByLibrary.simpleMessage("Share errors"),
     "enrolled": MessageLookupByLibrary.simpleMessage("Total Enrolled"),
     "evaluation": MessageLookupByLibrary.simpleMessage("Evaluation"),
     "exams": MessageLookupByLibrary.simpleMessage("Exams"),
@@ -214,7 +216,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "fee_notification": MessageLookupByLibrary.simpleMessage("Fee deadline"),
     "feedback_consent_title": MessageLookupByLibrary.simpleMessage(
-      "Consent to data collection",
+      "Permission to send this report",
     ),
     "feedback_description": MessageLookupByLibrary.simpleMessage(
       "Report an issue or suggest an improvement",
@@ -231,11 +233,20 @@ class MessageLookup extends MessageLookupByLibrary {
     "feedback_images_title_section": MessageLookupByLibrary.simpleMessage(
       "Attach images",
     ),
+    "feedback_include_diagnostics": MessageLookupByLibrary.simpleMessage(
+      "Include recent app activity",
+    ),
     "feedback_privacy_description_section": MessageLookupByLibrary.simpleMessage(
-      "Your privacy is important to us. You consent to the collection and use of your feedback and any attached images for the purpose of improving our app. You can choose to provide your email for follow-up, but it is not required.",
+      "The Uni team uses your report to fix problems. Leave your email if you’d like a reply.",
     ),
     "feedback_privacy_section": MessageLookupByLibrary.simpleMessage(
       "Privacy and Consent",
+    ),
+    "feedback_reference": MessageLookupByLibrary.simpleMessage(
+      "Save this code. Give it to the Uni team if you want to see or delete your report.",
+    ),
+    "feedback_review_details": MessageLookupByLibrary.simpleMessage(
+      "Cover or crop out private details before sending images.",
     ),
     "feedback_type_description_section": MessageLookupByLibrary.simpleMessage(
       "Please choose the category that best describes your feedback to help us address it effectively.",
@@ -497,6 +508,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "personal_assistance": MessageLookupByLibrary.simpleMessage(
       "Face-to-face assistance",
     ),
+    "policy_open_error": MessageLookupByLibrary.simpleMessage(
+      "Could not open the link. Check your connection and try again.",
+    ),
+    "policy_pending": MessageLookupByLibrary.simpleMessage("NIFEUP website"),
     "press_again": MessageLookupByLibrary.simpleMessage("Press again to exit"),
     "print": MessageLookupByLibrary.simpleMessage("Print"),
     "print_balance": MessageLookupByLibrary.simpleMessage("Print balance"),
@@ -505,6 +520,32 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "printer": MessageLookupByLibrary.simpleMessage("Printer"),
     "prints": MessageLookupByLibrary.simpleMessage("Prints"),
+    "privacy_action_error": MessageLookupByLibrary.simpleMessage(
+      "Could not complete this action. Please try again.",
+    ),
+    "privacy_boundary": MessageLookupByLibrary.simpleMessage(
+      "Ask the university to correct your academic records. Contact the Uni team about a report you sent.",
+    ),
+    "privacy_contact": MessageLookupByLibrary.simpleMessage(
+      "Contact the Uni team",
+    ),
+    "privacy_export": MessageLookupByLibrary.simpleMessage(
+      "Save a copy of my data",
+    ),
+    "privacy_policy": MessageLookupByLibrary.simpleMessage("Privacy Policy"),
+    "privacy_export_details": MessageLookupByLibrary.simpleMessage(
+      "Save a readable file with the data Uni has here. Manage the file where you save it.",
+    ),
+    "privacy_clear_action": MessageLookupByLibrary.simpleMessage("Clear data"),
+    "privacy_purge": MessageLookupByLibrary.simpleMessage(
+      "Clear data on this device",
+    ),
+    "privacy_purge_details": MessageLookupByLibrary.simpleMessage(
+      "This signs you out and clears your saved data, downloads and reminders from this device.",
+    ),
+    "privacy_settings": MessageLookupByLibrary.simpleMessage(
+      "Privacy and data",
+    ),
     "problem_id": MessageLookupByLibrary.simpleMessage(
       "Brief identification of the problem",
     ),
@@ -530,13 +571,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "restaurants_intro_message": MessageLookupByLibrary.simpleMessage(
       "Discover campus dining options and menus",
     ),
+    "review_feedback": MessageLookupByLibrary.simpleMessage("Review report"),
     "room": MessageLookupByLibrary.simpleMessage("Room"),
     "save": MessageLookupByLibrary.simpleMessage("Save"),
     "schedule": MessageLookupByLibrary.simpleMessage("Schedule"),
     "schedule_intro_message": MessageLookupByLibrary.simpleMessage(
       "Keep track of your daily classes and activities",
     ),
-    "clear_search": MessageLookupByLibrary.simpleMessage("Clear search"),
     "school_calendar": MessageLookupByLibrary.simpleMessage("School Calendar"),
     "search_here": MessageLookupByLibrary.simpleMessage("Search here"),
     "see_more": MessageLookupByLibrary.simpleMessage("See more"),
@@ -580,6 +621,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "tele_personal_assistance": MessageLookupByLibrary.simpleMessage(
       "Face-to-face and telephone assistance",
+    ),
+    "telemetry_disclosure": MessageLookupByLibrary.simpleMessage(
+      "Help the Uni team fix problems by sharing when the app fails or runs slowly. You can turn this off in Settings.",
     ),
     "telephone": MessageLookupByLibrary.simpleMessage("Telephone"),
     "terms": MessageLookupByLibrary.simpleMessage("Terms and Conditions"),

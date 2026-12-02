@@ -1,11 +1,11 @@
 
-# App desenvolvida pelo NIAEFEUP.
+# App desenvolvida pelo NIFEUP.
 
 ## De estudantes, para estudantes.
 
 ### Termos e Condições
 
-Estes termos e condições ("Termos", "Acordo") constituem um acordo entre o NIAEFEUP ("nós" ou "nosso"), Núcleo de Informática da Associação de Estudantes da Universidade do Porto, e você ("Utilizador", "você" ou "seu"). Este Acordo estabelece os termos e condições gerais de utilização da Aplicação Móvel Uni e de qualquer um dos seus produtos ou serviços (coletivamente, "Aplicação Móvel" ou "Serviços").
+Estes termos e condições ("Termos", "Acordo") constituem um acordo entre o Núcleo de Estudantes de Engenharia Informática da Faculdade de Engenharia da Universidade do Porto (NIFEUP, "nós" ou "nosso") e você ("Utilizador", "você" ou "seu"). Este Acordo estabelece os termos e condições gerais de utilização da Aplicação Móvel Uni e de qualquer um dos seus produtos ou serviços (coletivamente, "Aplicação Móvel" ou "Serviços").
 
 
 ### Contas e Adesão
@@ -30,7 +30,7 @@ Os dados pessoais dos utilizadores não são recolhidos para qualquer outro fim 
 
 Concede-nos permissão para aceder, copiar, distribuir, armazenar, transmitir, reformatar, exibir e apresentar o Conteúdo da sua conta de utilizador, exclusivamente na medida necessária para a prestação dos Serviços.
 Salvo autorização específica da sua parte, a utilização da Aplicação Móvel não nos concede a licença para ligar, reproduzir, adaptar, modificar, publicar ou distribuir o Conteúdo criado por si ou armazenado na sua conta de utilizador, para avaliar a eficácia de funcionalidades existentes, planear novas funcionalidades, ou medir o tamanho e as características de utilizadores finais ou dispositivos específicos junto de um intermediário de dados, para fins comerciais, de marketing ou similares.
-Salvo autorização específica da sua parte, a utilização da Aplicação Móvel não nos concede a licença para utilizar ferramentas de análise, redes de publicidade, SDKs de terceiros ou outros fornecedores externos cujo código adicionámos à Aplicação Móvel Uni, para recolher informações como ID de utilizador, ID de dispositivo ou perfis com Dados de Terceiros, com o propósito de aceder aos dados necessários para implementar os Serviços que prestamos. Registamos de forma anónima visitas a páginas e cliques em widgets, que são partilhados com a nossa instância auto-alojada do [plausible analytics](https://plausible.niaefeup.pt/).
+Salvo autorização específica da sua parte, a utilização da Aplicação Móvel não nos concede a licença para utilizar ferramentas de análise, redes de publicidade, SDKs de terceiros ou outros fornecedores externos cujo código adicionámos à Aplicação Móvel Uni, para recolher informações como ID de utilizador, ID de dispositivo ou perfis com Dados de Terceiros, com o propósito de aceder aos dados necessários para implementar os Serviços que prestamos. Se escolheres partilhar erros da app, a equipa da Uni recebe informações sobre falhas e lentidão.
 Não temos a licença para vender ou partilhar dados sensíveis recolhidos com o propósito de facilitar vendas.
 
 
@@ -46,12 +46,12 @@ Não somos responsáveis pelo Conteúdo existente na Aplicação Móvel. Em circ
 
 ### Ligações para Outras Aplicações Móveis
 
-Embora esta Aplicação Móvel possa conter ligações para outras aplicações móveis, não estamos, direta ou indiretamente, a sugerir qualquer aprovação, associação, patrocínio, endosso ou afiliação com qualquer aplicação móvel ligada, salvo indicação específica neste documento. Algumas das ligações na Aplicação Móvel podem ser "ligações de afiliado". Isto significa que, se clicar na ligação e adquirir um artigo, o NIAEFEUP receberá uma comissão de afiliado. Não somos responsáveis por examinar ou avaliar, nem garantimos as ofertas de quaisquer empresas ou indivíduos ou o conteúdo das suas aplicações móveis. Não assumimos qualquer responsabilidade pelas ações, produtos, Serviços e Conteúdo de quaisquer Terceiros. Deverá rever cuidadosamente as declarações legais e outras condições de utilização de qualquer Aplicação Móvel a que aceda através de uma ligação desta Aplicação Móvel. O acesso a quaisquer outras Aplicações Móveis externas é feito por sua conta e risco.
+Embora esta Aplicação Móvel possa conter ligações para outras aplicações móveis, não estamos, direta ou indiretamente, a sugerir qualquer aprovação, associação, patrocínio, endosso ou afiliação com qualquer aplicação móvel ligada, salvo indicação específica neste documento. Algumas das ligações na Aplicação Móvel podem ser "ligações de afiliado". Isto significa que, se clicar na ligação e adquirir um artigo, o NIFEUP receberá uma comissão de afiliado. Não somos responsáveis por examinar ou avaliar, nem garantimos as ofertas de quaisquer empresas ou indivíduos ou o conteúdo das suas aplicações móveis. Não assumimos qualquer responsabilidade pelas ações, produtos, Serviços e Conteúdo de quaisquer Terceiros. Deverá rever cuidadosamente as declarações legais e outras condições de utilização de qualquer Aplicação Móvel a que aceda através de uma ligação desta Aplicação Móvel. O acesso a quaisquer outras Aplicações Móveis externas é feito por sua conta e risco.
 
 
 ### Limitação de Responsabilidade
 
-Na máxima extensão permitida pela lei aplicável, em circunstância alguma o NIAEFEUP, as suas afiliadas, diretores, administradores, funcionários, agentes, fornecedores ou licenciantes serão responsáveis perante qualquer pessoa por: (a) quaisquer danos indiretos, incidentais, especiais, punitivos, adicionais ou consequenciais (incluindo, sem limitação, danos por perda de lucros, receitas, vendas, clientela, utilização de conteúdo, impacto no negócio, interrupção de negócio, perda de poupanças previstas, perda de oportunidade de negócio), independentemente da causa, sob qualquer teoria de responsabilidade, incluindo, sem limitação, contrato, responsabilidade civil, garantia, violação de dever legal, negligência ou outros, mesmo que o NIAEFEUP tenha sido avisado da possibilidade de tais danos ou pudesse tê-los previsto. Na máxima extensão permitida pela lei aplicável, a responsabilidade agregada do NIAEFEUP e das suas afiliadas, diretores, funcionários, agentes, fornecedores e licenciantes, relativamente aos serviços, ficará limitada a um montante superior a um euro ou a quaisquer montantes efetivamente pagos em dinheiro por si ao NIAEFEUP no período de um mês anterior ao primeiro evento ou ocorrência que deu origem a tal responsabilidade. As limitações e exclusões aplicam-se também se esta indemnização não o compensar totalmente por quaisquer perdas ou não cumprir o seu objetivo essencial.
+Na máxima extensão permitida pela lei aplicável, em circunstância alguma o NIFEUP, as suas afiliadas, diretores, administradores, funcionários, agentes, fornecedores ou licenciantes serão responsáveis perante qualquer pessoa por: (a) quaisquer danos indiretos, incidentais, especiais, punitivos, adicionais ou consequenciais (incluindo, sem limitação, danos por perda de lucros, receitas, vendas, clientela, utilização de conteúdo, impacto no negócio, interrupção de negócio, perda de poupanças previstas, perda de oportunidade de negócio), independentemente da causa, sob qualquer teoria de responsabilidade, incluindo, sem limitação, contrato, responsabilidade civil, garantia, violação de dever legal, negligência ou outros, mesmo que o NIFEUP tenha sido avisado da possibilidade de tais danos ou pudesse tê-los previsto. Na máxima extensão permitida pela lei aplicável, a responsabilidade agregada do NIFEUP e das suas afiliadas, diretores, funcionários, agentes, fornecedores e licenciantes, relativamente aos serviços, ficará limitada a um montante superior a um euro ou a quaisquer montantes efetivamente pagos em dinheiro por si ao NIFEUP no período de um mês anterior ao primeiro evento ou ocorrência que deu origem a tal responsabilidade. As limitações e exclusões aplicam-se também se esta indemnização não o compensar totalmente por quaisquer perdas ou não cumprir o seu objetivo essencial.
 
 
 ### Alterações e Emendas
@@ -67,7 +67,7 @@ Reconhece que leu este Acordo e concorda com todos os seus termos e condições.
 
 ### Contactar-nos
 
-Se pretender contactar-nos para obter mais informações sobre este Acordo ou desejar contactar-nos sobre qualquer assunto relacionado com o mesmo, pode enviar um email para [ni@aefeup.pt](mailto:ni@aefeup.pt).
+Se pretender contactar-nos para obter mais informações sobre este Acordo ou desejar contactar-nos sobre qualquer assunto relacionado com o mesmo, usa a [página de contactos do NIFEUP](https://nifeup.com/contacts).
 
 
 Este documento foi atualizado pela última vez a 18 de outubro de 2025.

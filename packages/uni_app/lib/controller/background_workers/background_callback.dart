@@ -1,5 +1,8 @@
 import 'package:logger/logger.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uni/controller/background_workers/notifications.dart';
+import 'package:uni/controller/local_storage/preferences_controller.dart';
+import 'package:uni/observability/telemetry.dart';
 import 'package:workmanager/workmanager.dart';
 
 /// This map contains the functions that a certain task type will run.
@@ -18,24 +21,31 @@ const taskMap = {
 Future<void> workerStartCallback() async {
   Workmanager().executeTask((taskName, inputData) async {
     try {
-      Logger().d('''[$taskName]: Start executing job...''');
+      PreferencesController.prefs = await SharedPreferences.getInstance();
+      await Telemetry.setEnabled(
+        await PreferencesController.reloadTelemetryConsent(),
+        background: true,
+      );
+      return await Telemetry.measure(Operation.notifications, () async {
+        Logger().d('''[$taskName]: Start executing job...''');
 
-      // iOSBackgroundTask is a special task, that iOS runs whenever
-      // it deems necessary and will run all tasks with the flag true
-      // NOTE: keep the total execution time under 30s to avoid being punished
-      // by the iOS scheduler.
-      if (taskName == Workmanager.iOSBackgroundTask) {
-        taskMap.forEach((key, value) async {
-          if (value.$2) {
-            Logger().d('''[$key]: Start executing job...''');
-            await value.$1();
+        // iOSBackgroundTask is a special task, that iOS runs whenever
+        // it deems necessary and will run all tasks with the flag true
+        // NOTE: keep the total execution time under 30s to avoid being punished
+        // by the iOS scheduler.
+        if (taskName == Workmanager.iOSBackgroundTask) {
+          for (final (run, runsOnIos) in taskMap.values) {
+            if (runsOnIos) {
+              await run();
+            }
           }
-        });
+          return true;
+        }
+        // try to keep the usage of this function BELOW +-30 seconds
+        // to not be punished by the scheduler in future runs.
+        await taskMap[taskName]!.$1();
         return true;
-      }
-      // try to keep the usage of this function BELOW +-30 seconds
-      // to not be punished by the scheduler in future runs.
-      await taskMap[taskName]!.$1();
+      });
     } catch (err, st) {
       Logger().e(
         'Error while running $taskName job:',
@@ -43,7 +53,8 @@ Future<void> workerStartCallback() async {
         stackTrace: st,
       );
       return false;
+    } finally {
+      await Telemetry.finishBackground();
     }
-    return true;
   });
 }

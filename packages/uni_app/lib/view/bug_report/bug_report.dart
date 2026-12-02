@@ -1,16 +1,25 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:crypto/crypto.dart';
 import 'package:email_validator/email_validator.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:logger/logger.dart';
+import 'package:path/path.dart' as path;
+import 'package:path_provider/path_provider.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:uni/generated/l10n.dart';
-import 'package:uni/model/entities/bug_report.dart';
-import 'package:uni/model/providers/riverpod/session_provider.dart';
+import 'package:uni/observability/feedback.dart';
+import 'package:uni/observability/telemetry.dart';
 import 'package:uni/utils/navigation_items.dart';
+import 'package:uni/view/about/widgets/policy_links.dart';
 import 'package:uni/view/bug_report/widgets/text_field.dart';
 import 'package:uni/view/widgets/pages_layouts/secondary/secondary.dart';
 import 'package:uni/view/widgets/toast_message.dart';
+import 'package:uni/view/widgets/uni_action_dialog.dart';
 import 'package:uni_ui/cards/generic_card.dart';
 import 'package:uni_ui/icons.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -44,10 +53,10 @@ class BugReportPageViewState extends SecondaryPageViewState<BugReportPageView> {
   };
 
   List<DropdownMenuItem<int>> bugList = [];
-  List<XFile> pickedFiles = [];
-  List<Widget> previewImages = [];
+  List<Uint8List> pickedFiles = [];
 
-  static var _selectedBug = 0;
+  var _selectedBug = 0;
+  String _draftSalt = SentryId.newId().toString();
   final titleController = TextEditingController();
   final descriptionController = TextEditingController();
   final emailController = TextEditingController();
@@ -140,6 +149,7 @@ class BugReportPageViewState extends SecondaryPageViewState<BugReportPageView> {
               FormTextField(
                 titleController,
                 maxLines: 3,
+                maxLength: 180,
                 hintText: S.of(context).problem_id,
                 labelText: S.of(context).title,
               ),
@@ -148,6 +158,7 @@ class BugReportPageViewState extends SecondaryPageViewState<BugReportPageView> {
                 descriptionController,
                 minLines: 3,
                 maxLines: 5,
+                maxLength: 1900,
                 hintText: S.of(context).bug_description,
                 labelText: S.of(context).description,
               ),
@@ -179,21 +190,43 @@ class BugReportPageViewState extends SecondaryPageViewState<BugReportPageView> {
                         ),
                       ],
                     ),
-                    if (previewImages.isEmpty)
+                    if (pickedFiles.isEmpty)
                       Center(
                         child: Text(
                           S.of(context).feedback_images_empty_section,
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
                       ),
-                    if (previewImages.isNotEmpty)
+                    if (pickedFiles.isNotEmpty)
                       GridView.count(
                         crossAxisCount: 3,
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
                         mainAxisSpacing: 8,
                         crossAxisSpacing: 8,
-                        children: previewImages,
+                        children: [
+                          for (final (index, bytes) in pickedFiles.indexed)
+                            Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                Image.memory(bytes, fit: BoxFit.cover),
+                                Align(
+                                  alignment: Alignment.topRight,
+                                  child: IconButton.filledTonal(
+                                    tooltip: MaterialLocalizations.of(
+                                      context,
+                                    ).deleteButtonTooltip,
+                                    onPressed: _isButtonTapped
+                                        ? null
+                                        : () => setState(
+                                            () => pickedFiles.removeAt(index),
+                                          ),
+                                    icon: const Icon(Icons.close),
+                                  ),
+                                ),
+                              ],
+                            ),
+                        ],
                       ),
                   ],
                 ),
@@ -211,6 +244,7 @@ class BugReportPageViewState extends SecondaryPageViewState<BugReportPageView> {
                     S.of(context).feedback_privacy_description_section,
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
+                  const PolicyLinks(showTerms: false),
                 ],
               ),
 
@@ -320,7 +354,7 @@ class BugReportPageViewState extends SecondaryPageViewState<BugReportPageView> {
                         : Theme.of(context).disabledColor,
                     disabledBackgroundColor: Theme.of(context).disabledColor,
                   ),
-                  onPressed: !_isConsentGiven
+                  onPressed: !_isConsentGiven || _isButtonTapped
                       ? null
                       : () {
                           if (_formKey.currentState!.validate() &&
@@ -332,7 +366,7 @@ class BugReportPageViewState extends SecondaryPageViewState<BugReportPageView> {
                           }
                         },
                   child: Text(
-                    S.of(context).send,
+                    S.of(context).review_feedback,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       color: Theme.of(context).colorScheme.secondary,
                     ),
@@ -347,37 +381,53 @@ class BugReportPageViewState extends SecondaryPageViewState<BugReportPageView> {
   }
 
   @override
-  Future<void> onRefresh() async {
-    clearForm();
-  }
+  Future<void> onRefresh() async {}
 
   @override
   String? getTitle() =>
       S.of(context).nav_title(NavigationItem.navBugreport.route);
 
   Future<void> uploadImages() async {
+    if (_isButtonTapped) {
+      return;
+    }
     try {
-      final picker = ImagePicker();
-      final files = await picker.pickMultiImage();
-      if (files.isNotEmpty) {
-        pickedFiles = files;
-        previewImages = await Future.wait(
-          files.map((file) async {
-            final bytes = await file.readAsBytes();
-            return Padding(
-              padding: EdgeInsets.all(
-                8.0 / (files.length > 3 ? files.length / 3 : 1),
-              ),
-              child: SizedBox(
-                width: 80 / (files.length > 3 ? files.length / 3 : 1),
-                child: Image.memory(bytes, height: 120, fit: BoxFit.cover),
-              ),
-            );
-          }).toList(),
-        );
-        setState(() {});
+      final files = await ImagePicker().pickMultiImage(
+        limit: FeedbackSubmission.maxImages,
+        maxWidth: 1600,
+        maxHeight: 1600,
+      );
+      if (files.isEmpty) {
+        return;
       }
-    } catch (err) {
+      final sanitized = <Uint8List>[];
+      final temporary = await getTemporaryDirectory();
+      try {
+        for (final file in files.take(FeedbackSubmission.maxImages)) {
+          sanitized.add(
+            await compute(
+              FeedbackSubmission.sanitizeImage,
+              await file.readAsBytes(),
+            ),
+          );
+        }
+      } finally {
+        for (final picked in files) {
+          final file = File(picked.path);
+          if ((path.isWithin(temporary.path, file.path) ||
+                  path.isWithin(Directory.systemTemp.path, file.path)) &&
+              file.existsSync()) {
+            await file.delete();
+          }
+        }
+      }
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        pickedFiles = sanitized;
+      });
+    } catch (_) {
       if (mounted) {
         await ToastMessage.error(context, S.of(context).failed_upload);
       }
@@ -385,90 +435,175 @@ class BugReportPageViewState extends SecondaryPageViewState<BugReportPageView> {
   }
 
   Future<void> submitBugReport() async {
-    setState(() {
-      _isButtonTapped = true;
-    });
-
-    final session = await ref.watch(sessionProvider.future);
-    final faculties = session?.faculties ?? [];
-
-    final bugReport = BugReport(
-      titleController.text,
-      descriptionController.text,
-      emailController.text,
-      bugDescriptions[_selectedBug],
-      faculties,
-    ).toJson();
-
-    if (mounted) {
-      FocusScope.of(context).requestFocus(FocusNode());
+    if (_isButtonTapped) {
+      return;
     }
+    setState(() => _isButtonTapped = true);
+    final message =
+        '${titleController.text.trim()}\n${descriptionController.text.trim()}';
+    final email = emailController.text.trim();
+    final images = List<Uint8List>.of(pickedFiles);
+    final diagnostics = Telemetry.diagnostics;
+    final category = bugDescriptions[_selectedBug]!;
+    var attachDiagnostics = false;
     try {
-      await submitSentryEvent(bugReport, pickedFiles);
-      Logger().i('Successfully submitted bug report.');
-      if (mounted) {
-        await ToastMessage.success(context, S.of(context).success);
+      final approved = await showDialog<bool>(
+        context: context,
+        builder: (context) => StatefulBuilder(
+          builder: (context, update) => UniActionDialog(
+            title: S.of(context).review_feedback,
+            content: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 12,
+              children: [
+                Container(
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    border: Border(
+                      top: BorderSide(
+                        color: Theme.of(context).colorScheme.onSecondaryFixed,
+                      ),
+                      bottom: BorderSide(
+                        color: Theme.of(context).colorScheme.onSecondaryFixed,
+                      ),
+                    ),
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 12,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 6,
+                    children: [
+                      Text(
+                        titleController.text.trim(),
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      Text(descriptionController.text.trim()),
+                      if (email.isNotEmpty) Text(email),
+                    ],
+                  ),
+                ),
+                if (images.isNotEmpty)
+                  Text(S.of(context).feedback_review_details),
+                for (final bytes in images) Image.memory(bytes, height: 100),
+                if (diagnostics.isNotEmpty)
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: attachDiagnostics,
+                    onChanged: (value) =>
+                        update(() => attachDiagnostics = value ?? false),
+                    activeColor: Theme.of(context).colorScheme.onSecondary,
+                    checkColor: Theme.of(context).colorScheme.secondary,
+                    side: BorderSide(
+                      color: Theme.of(context).colorScheme.onSecondary,
+                    ),
+                    title: Text(
+                      S.of(context).feedback_include_diagnostics,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+                if (attachDiagnostics) SelectableText(diagnostics),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: Text(
+                  MaterialLocalizations.of(context).cancelButtonLabel,
+                ),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: Text(S.of(context).send),
+              ),
+            ],
+          ),
+        ),
+      );
+
+      if (approved != true || !mounted) {
+        return;
       }
-    } catch (err, st) {
-      await Sentry.captureException(err, stackTrace: st);
-      Logger().e('Error while posting bug report:$err');
+      final fingerprint = jsonEncode([
+        _draftSalt,
+        message,
+        email,
+        category,
+        if (attachDiagnostics) diagnostics,
+        for (final image in images) sha256.convert(image).toString(),
+      ]);
+      final reference = SentryId.fromId(
+        sha256.convert(utf8.encode(fingerprint)).toString().substring(0, 32),
+      );
+      await FeedbackSubmission.send(
+        reference: reference,
+        message: message,
+        category: category,
+        email: email.isEmpty ? null : email,
+        diagnostics: attachDiagnostics ? diagnostics : null,
+        images: images,
+      );
+      if (!mounted) {
+        return;
+      }
+      clearForm();
+      await showDialog<void>(
+        context: context,
+        builder: (context) => UniActionDialog(
+          title: S.of(context).success,
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(S.of(context).feedback_reference),
+              const SizedBox(height: 8),
+              SelectableText(reference.toString()),
+              const PolicyLinks(showTerms: false),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () async {
+                await Clipboard.setData(
+                  ClipboardData(text: reference.toString()),
+                );
+                if (context.mounted) {
+                  Navigator.pop(context);
+                }
+              },
+              child: Text(MaterialLocalizations.of(context).copyButtonLabel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(MaterialLocalizations.of(context).closeButtonLabel),
+            ),
+          ],
+        ),
+      );
+    } catch (_) {
       if (mounted) {
         await ToastMessage.error(context, S.of(context).sent_error);
       }
+    } finally {
+      if (mounted) {
+        setState(() => _isButtonTapped = false);
+      }
     }
-
-    clearForm();
-
-    if (mounted) {
-      setState(() {
-        _isButtonTapped = false;
-      });
-    }
-  }
-
-  Future<void> submitSentryEvent(
-    Map<String, dynamic> bugReport,
-    List<XFile> pickedFiles,
-  ) async {
-    final sentryId = await Sentry.captureMessage(
-      'User Feedback',
-      withScope: (scope) async {
-        await scope.setTag('report', 'true');
-        await scope.setTag('report.type', bugReport['bugLabel'] as String);
-
-        for (final file in pickedFiles) {
-          final bytes = await file.readAsBytes();
-          scope.addAttachment(
-            SentryAttachment.fromUint8List(
-              bytes,
-              file.name,
-              contentType: file.mimeType,
-            ),
-          );
-        }
-      },
-    );
-
-    final userFeedback = SentryFeedback(
-      associatedEventId: sentryId,
-      message: '${bugReport['title']}\n ${bugReport['text']}',
-      contactEmail: bugReport['email'] as String,
-    );
-
-    await Sentry.captureFeedback(userFeedback);
   }
 
   void clearForm() {
     titleController.clear();
     descriptionController.clear();
     emailController.clear();
+    _draftSalt = SentryId.newId().toString();
 
     if (!mounted) {
       return;
     }
     setState(() {
       pickedFiles.clear();
-      previewImages.clear();
       _selectedBug = 0;
       _isConsentGiven = false;
     });

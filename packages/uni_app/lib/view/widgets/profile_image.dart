@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,9 +24,9 @@ class ProfileImage extends ConsumerWidget {
   /// Returns the current user image.
   ///
   /// If the image is not found / doesn't exist returns null.
-  DecorationImage? getProfileDecorationImage(File? profilePicture) {
+  DecorationImage? getProfileDecorationImage(Uint8List? profilePicture) {
     final image = profilePicture != null
-        ? FileImage(profilePicture) as ImageProvider<Object>
+        ? MemoryImage(profilePicture) as ImageProvider<Object>
         : const AssetImage('assets/images/profile_placeholder.png');
 
     return DecorationImage(fit: BoxFit.cover, image: image);

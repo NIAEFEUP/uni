@@ -73,10 +73,10 @@ class TuitionNotification extends Notification {
   }
 
   @override
-  void displayNotification(
+  Future<void> displayNotification(
     (String, String) content,
     FlutterLocalNotificationsPlugin localNotificationsPlugin,
-  ) {
+  ) async {
     const androidNotificationDetails = AndroidNotificationDetails(
       'propinas-notificacao',
       'propinas-notificacao',
@@ -95,7 +95,7 @@ class TuitionNotification extends Notification {
       macOS: darwinNotificationDetails,
     );
 
-    localNotificationsPlugin.show(
+    await localNotificationsPlugin.show(
       id: 2,
       title: content.$1,
       body: content.$2,

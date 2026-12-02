@@ -30,10 +30,13 @@ abstract class ScheduleFetcherNewApiBase extends ScheduleFetcher {
       'pv_periodos': '1',
     }, session);
 
+    if (scheduleResponse.statusCode != 200) {
+      throw const FormatException('Schedule page unavailable');
+    }
     final scheduleApiUrl = getScheduleApiUrlFromHtml(scheduleResponse);
 
     if (scheduleApiUrl == null) {
-      return <Lecture>[];
+      throw const FormatException('Schedule endpoint missing');
     }
 
     final scheduleApiResponse = await NetworkRouter.getWithCookies(
@@ -42,6 +45,9 @@ abstract class ScheduleFetcherNewApiBase extends ScheduleFetcher {
       session,
     );
 
+    if (scheduleApiResponse.statusCode != 200) {
+      throw const FormatException('Schedule data unavailable');
+    }
     final results = getLecturesFromApiResponse(scheduleApiResponse);
 
     // TODO(limwa,#1281): Check if handling of lectures in both faculties is correct.

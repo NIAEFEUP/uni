@@ -1,7 +1,4 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:uni/controller/fetchers/core/terms_and_conditions_fetcher.dart';
 import 'package:uni/controller/local_storage/preferences_controller.dart';
 import 'package:uni/generated/l10n.dart';
@@ -19,22 +16,13 @@ class TermsAndConditionDialog {
     final termsAreAccepted =
         await updateTermsAndConditionsAcceptancePreference();
 
-    if (!termsAreAccepted) {
-      final routeCompleter = Completer<TermsAndConditionsState>();
-      SchedulerBinding.instance.addPostFrameCallback(
-        (timestamp) => _buildShowDialog(context, routeCompleter),
-      );
-      return routeCompleter.future;
+    if (termsAreAccepted) {
+      return TermsAndConditionsState.accepted;
     }
-
-    return TermsAndConditionsState.accepted;
-  }
-
-  static Future<void> _buildShowDialog(
-    BuildContext context,
-    Completer<TermsAndConditionsState> userTermsDecision,
-  ) {
-    return showDialog(
+    if (!context.mounted) {
+      return TermsAndConditionsState.rejected;
+    }
+    final decision = await showDialog<TermsAndConditionsState>(
       context: context,
       barrierDismissible: false,
       builder: (context) {
@@ -54,30 +42,16 @@ class TermsAndConditionDialog {
               spacing: 8,
               children: [
                 TextButton(
-                  onPressed: () async {
-                    Navigator.of(context).pop();
-                    userTermsDecision.complete(
-                      TermsAndConditionsState.rejected,
-                    );
-                    await PreferencesController.setTermsAndConditionsAcceptance(
-                      areAccepted: false,
-                    );
-                  },
+                  onPressed: () =>
+                      Navigator.pop(context, TermsAndConditionsState.rejected),
                   child: Text(
                     S.of(context).reject,
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                 ),
                 TextButton(
-                  onPressed: () async {
-                    Navigator.of(context).pop();
-                    userTermsDecision.complete(
-                      TermsAndConditionsState.accepted,
-                    );
-                    await PreferencesController.setTermsAndConditionsAcceptance(
-                      areAccepted: true,
-                    );
-                  },
+                  onPressed: () =>
+                      Navigator.pop(context, TermsAndConditionsState.accepted),
                   style: TextButton.styleFrom(
                     backgroundColor: Theme.of(context).colorScheme.onSecondary,
                   ),
@@ -94,5 +68,13 @@ class TermsAndConditionDialog {
         );
       },
     );
+    if (decision == TermsAndConditionsState.accepted) {
+      await acceptTermsAndConditions();
+      return TermsAndConditionsState.accepted;
+    }
+    await PreferencesController.setTermsAndConditionsAcceptance(
+      areAccepted: false,
+    );
+    return TermsAndConditionsState.rejected;
   }
 }

@@ -86,12 +86,18 @@ class CredentialsSessionRequest extends SessionRequest {
         'Failed to authenticate user',
         AuthenticationExceptionType.expiredCredentials,
       );
+    } else if (failureReason == LoginFailureReason.serverError) {
+      throw const AuthenticationException(
+        'SIGARRA sign-in unavailable',
+        AuthenticationExceptionType.upstream,
+      );
     } else if (failureReason == LoginFailureReason.internetError) {
       throw const AuthenticationException(
         'Failed to authenticate user',
         AuthenticationExceptionType.internetError,
       );
-    } else if (failureReason == LoginFailureReason.wrongCredentials) {
+    } else if (failureReason == LoginFailureReason.wrongCredentials ||
+        failureReason == LoginFailureReason.blockedAccount) {
       throw const AuthenticationException(
         'Failed to authenticate user',
         AuthenticationExceptionType.wrongCredentials,

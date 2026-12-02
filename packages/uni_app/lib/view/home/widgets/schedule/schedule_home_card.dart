@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
@@ -209,7 +209,7 @@ class ScheduleHomeCard extends GenericHomecard {
             isActive: _isLectureCurrent(element, now),
             title: DateFormat('HH:mm').format(element.startTime),
             subtitle: DateFormat('HH:mm').format(element.endTime),
-            card: FutureBuilder<File?>(
+            card: FutureBuilder<Uint8List?>(
               future: session.value != null
                   ? ProfileNotifier.fetchOrGetCachedProfilePicture(
                       session.value!,
@@ -225,7 +225,7 @@ class ScheduleHomeCard extends GenericHomecard {
                   type: element.typeClass,
                   teacherName: element.teacherName,
                   teacherPhoto: snapshot.hasData && snapshot.data != null
-                      ? Image(image: FileImage(snapshot.data!))
+                      ? Image(image: MemoryImage(snapshot.data!))
                       : Image.asset('assets/images/profile_placeholder.png'),
                   onRoomTap: () => Navigator.pushNamed(
                     context,
