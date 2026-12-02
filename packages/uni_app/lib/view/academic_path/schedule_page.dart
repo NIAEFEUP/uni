@@ -4,6 +4,7 @@ import 'package:uni/generated/l10n.dart';
 import 'package:uni/model/entities/lecture.dart';
 import 'package:uni/model/providers/riverpod/default_consumer.dart';
 import 'package:uni/model/providers/riverpod/lecture_provider.dart';
+import 'package:uni/model/providers/riverpod/schedule_view_mode_provider.dart';
 import 'package:uni/view/academic_path/widgets/schedule_page_shimmer.dart';
 import 'package:uni/view/academic_path/widgets/schedule_page_view.dart';
 import 'package:uni_ui/common_widgets/empty_state_widget.dart';
@@ -15,6 +16,8 @@ class SchedulePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final viewMode = ref.watch(scheduleViewModeProvider);
+
     return MediaQuery.removePadding(
       context: context,
       removeBottom: true,
@@ -23,7 +26,12 @@ class SchedulePage extends ConsumerWidget {
         builder: (context, ref, lectures) {
           final startOfWeek = _getStartOfWeek(now, lectures);
 
-          return SchedulePageView(lectures, startOfWeek: startOfWeek, now: now);
+          return SchedulePageView(
+            lectures,
+            startOfWeek: startOfWeek,
+            now: now,
+            viewMode: viewMode,
+          );
         },
         nullContentWidget: LayoutBuilder(
           builder: (context, constraints) => SingleChildScrollView(
@@ -54,7 +62,7 @@ class SchedulePage extends ConsumerWidget {
               )
               .toList();
         },
-        loadingWidget: const ShimmerSchedulePage(),
+        loadingWidget: ShimmerSchedulePage(viewMode: viewMode),
       ),
     );
   }
