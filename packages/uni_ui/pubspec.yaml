@@ -12,11 +12,11 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_svg: ^2.2.1
   percent_indicator: ^4.2.5
   phosphoricons_flutter: ^1.0.0
   scrollable_positioned_list: ^0.3.8
 
-  uni: any
 dev_dependencies:
   custom_lint: ^0.8.1
   flutter_test:

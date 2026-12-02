@@ -264,7 +264,9 @@ class ScheduleCalendarView extends ConsumerWidget {
   String _formatWeekday(BuildContext context, int day) {
     final locale = Localizations.localeOf(context).toString();
     final symbols = DateFormat.EEEE(locale).dateSymbols;
-    return symbols.SHORTWEEKDAYS[day + 1].capitalize().substring(0, 3);
+    return symbols.SHORTWEEKDAYS[(day + 1) % DateTime.daysPerWeek]
+        .capitalize()
+        .substring(0, 3);
   }
 
   String _formatTime(DateTime date) {

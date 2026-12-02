@@ -1,26 +1,23 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:uni/model/providers/riverpod/schedule_view_mode_provider.dart';
 import 'package:uni/view/home/widgets/schedule/timeline_shimmer.dart';
 import 'package:uni_ui/common/generic_squircle.dart';
 
-class ShimmerSchedulePage extends ConsumerWidget {
-  const ShimmerSchedulePage({super.key});
+class ShimmerSchedulePage extends StatelessWidget {
+  const ShimmerSchedulePage({this.viewMode = ScheduleViewMode.list, super.key});
+
+  final ScheduleViewMode viewMode;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final ScheduleViewMode selectedView = ref.watch<ScheduleViewMode>(
-      scheduleViewModeProvider,
-    );
-
+  Widget build(BuildContext context) {
     return ListView(
-      physics: const NeverScrollableScrollPhysics(),
+      physics: const AlwaysScrollableScrollPhysics(),
       children: [
-        _buildTopDaysRow(context),
-        if (selectedView == ScheduleViewMode.list)
-          ..._buildListShimmer(context)
-        else
+        if (viewMode == ScheduleViewMode.list) ...[
+          _buildTopDaysRow(context),
+          ..._buildListShimmer(context),
+        ] else
           ..._buildCalendarShimmer(context),
       ],
     );
