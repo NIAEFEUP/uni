@@ -19,7 +19,7 @@ class Settings extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 20),
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -61,6 +61,7 @@ class Settings extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(height: 16),
           Text(
             S.of(context).privacy_settings,
             style: Theme.of(context).textTheme.headlineLarge,
