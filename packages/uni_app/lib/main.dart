@@ -10,17 +10,14 @@ import 'package:logger/logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uni/controller/background_workers/background_callback.dart';
 import 'package:uni/controller/cleanup.dart';
-import 'package:uni/controller/fetchers/core/terms_and_conditions_fetcher.dart';
 import 'package:uni/controller/local_storage/migrations/migration_controller.dart';
 import 'package:uni/controller/local_storage/preferences_controller.dart';
 import 'package:uni/controller/local_storage/private_files.dart';
-import 'package:uni/controller/privacy/policy_configuration.dart';
 import 'package:uni/generated/l10n.dart';
 import 'package:uni/model/entities/course_units/course_unit.dart';
 import 'package:uni/model/entities/course_units/sheet.dart';
 import 'package:uni/model/providers/mocks/mock_exam_provider.dart';
 import 'package:uni/model/providers/mocks/mock_lecture_provider.dart';
-import 'package:uni/model/providers/plausible/plausible_provider.dart';
 import 'package:uni/model/providers/riverpod/exam_provider.dart';
 import 'package:uni/model/providers/riverpod/lecture_provider.dart';
 import 'package:uni/model/providers/riverpod/profile_provider.dart';
@@ -59,9 +56,6 @@ Future<String> firstRoute() async {
     return '/${NavigationItem.navPersonalArea.route}';
   }
 
-  if (uniTermsVersion.isEmpty) {
-    await acceptTermsAndConditions();
-  }
   return '/${NavigationItem.navLogin.route}';
 }
 
@@ -119,17 +113,6 @@ Future<void> main() async {
     );
   });
 
-  final plausibleUrl = dotenv.env['PLAUSIBLE_URL'];
-  final plausibleDomain = dotenv.env['PLAUSIBLE_DOMAIN'];
-
-  final plausible = plausibleUrl != null && plausibleDomain != null
-      ? PlausibleUsage(plausibleUrl, plausibleDomain)
-      : null;
-
-  if (plausible == null) {
-    Logger().w('Plausible is not enabled');
-  }
-
   const route = '/splash';
 
   const useMockSchedule = bool.fromEnvironment('MOCK_SCHEDULE');
@@ -142,10 +125,7 @@ Future<void> main() async {
           lectureProvider.overrideWith(MockLectureNotifier.new),
         if (useMockExams) examProvider.overrideWith(MockExamNotifier.new),
       ],
-      child: PlausibleProvider(
-        plausible: plausible,
-        child: const Application(route),
-      ),
+      child: const Application(route),
     ),
   );
 }
@@ -166,18 +146,6 @@ class Application extends ConsumerStatefulWidget {
 
 /// Manages the app depending on its current state
 class ApplicationState extends ConsumerState<Application> {
-  final navigatorObservers = <NavigatorObserver>[];
-
-  @override
-  void initState() {
-    super.initState();
-
-    final plausible = ref.read(plausibleProvider);
-    if (plausible != null) {
-      navigatorObservers.add(UniPlausibleObserver(plausible));
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     ref.watch(profileProvider);
@@ -207,7 +175,6 @@ class ApplicationState extends ConsumerState<Application> {
             ],
             supportedLocales: S.delegate.supportedLocales,
             initialRoute: widget.initialRoute,
-            navigatorObservers: navigatorObservers,
             onGenerateRoute: (settings) {
               final args = settings.arguments;
               final courseUnit = args is CourseUnit ? args : null;

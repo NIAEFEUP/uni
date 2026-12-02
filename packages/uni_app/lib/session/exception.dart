@@ -2,6 +2,7 @@ enum AuthenticationExceptionType {
   internetError,
   wrongCredentials,
   expiredCredentials,
+  upstream,
   other,
 }
 
@@ -24,4 +25,8 @@ class AuthenticationException implements Exception {
 /// provide a usable SIGARRA session response.
 class SigarraExchangeFailure implements Exception {
   const SigarraExchangeFailure();
+}
+
+class SignInCancelled implements Exception {
+  const SignInCancelled();
 }

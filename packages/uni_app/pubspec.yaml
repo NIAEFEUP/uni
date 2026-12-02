@@ -16,7 +16,6 @@ dependencies:
   animations: ^3.0.0
   app_links: ^7.0.0
   app_settings: ^9.0.0
-  battery_plus: ^7.0.0
   cached_network_image: ^4.0.0
   collection: ^1.19.1
   connectivity_plus: ^7.0.0
@@ -73,7 +72,6 @@ dependencies:
   shared_preferences: ^2.5.3
   shimmer: ^4.0.0
   smooth_page_indicator: ^3.0.0
-  sqflite_sqlcipher: ^3.4.1
   synchronized: ^3.4.0
   timelines: ^0.1.0
   uni_ui: ^1.0.0

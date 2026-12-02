@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:image/image.dart' as image;
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uni/controller/local_storage/data_export.dart';
@@ -14,6 +16,7 @@ import 'package:uni/controller/local_storage/local_data_lifetime.dart';
 import 'package:uni/controller/local_storage/preferences_controller.dart';
 import 'package:uni/model/entities/profile.dart';
 import 'package:uni/model/providers/riverpod/profile_provider.dart';
+import 'package:uni/observability/feedback.dart';
 import 'package:uni/observability/sentry_delivery.dart';
 import 'package:uni/observability/telemetry.dart';
 import 'package:uni/session/exception.dart';
@@ -203,6 +206,144 @@ void main() {
       expect(json, isNot(contains('secret')));
       expect(json, contains('"app_locale":"pt"'));
       expect(json, contains('"profile":null'));
+    },
+  );
+
+  test(
+    'automatic SDK envelopes carry bounded outcomes, timings, spans and sessions',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      PreferencesController.prefs = await SharedPreferences.getInstance();
+      await PreferencesController.setUsageStatsToggle(value: true);
+      PackageInfo.setMockInitialValues(
+        appName: 'Uni',
+        packageName: 'uni.test',
+        version: '1',
+        buildNumber: '2',
+        buildSignature: '',
+      );
+      testSentryDsn = 'https://public@ingest.example.test/1';
+      Telemetry.testTraceSampleRate = 1;
+      addTearDown(() async {
+        await Telemetry.setEnabled(false);
+        Telemetry.testTraceSampleRate = null;
+        testSentryDsn = null;
+      });
+      final bodies = <String>[];
+      await http.runWithClient(
+        () async {
+          await Telemetry.setEnabled(true);
+          await expectLater(
+            Telemetry.measure(
+              Operation.signIn,
+              () => Telemetry.measure<void>(
+                Operation.oidcExchange,
+                () => Future<void>.error(
+                  StateError('synthetic-private-university-reply'),
+                ),
+              ),
+            ),
+            throwsStateError,
+          );
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+          await Telemetry.finishBackground();
+        },
+        () => MockClient((request) async {
+          bodies.add(utf8.decode(request.bodyBytes));
+          return http.Response('{}', 200);
+        }),
+      );
+      final received = bodies.join('\n');
+      for (final item in ['event', 'span', 'trace_metric', 'session']) {
+        expect(received, contains('"type":"$item"'));
+      }
+      for (final value in [
+        'uni.operation.attempt',
+        'uni.operation.duration',
+        'signIn',
+        'oidcExchange',
+        'defect',
+        'parent_span_id',
+      ]) {
+        expect(received, contains(value));
+      }
+      final items = <Map<String, dynamic>>[];
+      final spans = <Map<String, dynamic>>[];
+      for (final body in bodies) {
+        final lines = body.split('\n');
+        final header = jsonDecode(lines[1]) as Map<String, dynamic>;
+        if (header['type'] == 'span' || header['type'] == 'trace_metric') {
+          final batch = jsonDecode(lines[2]) as Map<String, dynamic>;
+          (header['type'] == 'span' ? spans : items).addAll(
+            (batch['items'] as List<dynamic>).cast<Map<String, dynamic>>(),
+          );
+        }
+      }
+      final root = spans.singleWhere((span) => span['name'] == 'signIn');
+      expect(
+        spans.singleWhere(
+          (span) => span['name'] == 'oidcExchange',
+        )['parent_span_id'],
+        root['span_id'],
+      );
+      final attempts = items.where(
+        (item) => item['name'] == 'uni.operation.attempt',
+      );
+      expect(attempts.length, 2);
+      for (final item in attempts) {
+        final fields = item['attributes'] as Map<String, dynamic>;
+        expect(
+          fields.keys,
+          unorderedEquals(['operation', 'outcome', 'release', 'platform']),
+        );
+        expect(item['trace_id'], root['trace_id']);
+      }
+      expect(received, isNot(contains('synthetic-private-university-reply')));
+    },
+  );
+
+  test(
+    'feedback sends an image without hidden metadata or a contact email while sharing is off',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      PreferencesController.prefs = await SharedPreferences.getInstance();
+      expect(PreferencesController.getUsageStatsToggle(), isFalse);
+      testSentryDsn = 'https://public@ingest.example.test/1';
+      addTearDown(() => testSentryDsn = null);
+      final raw = image.encodePng(
+        image.Image(
+          width: 8,
+          height: 8,
+          textData: {'Comment': 'synthetic-private-metadata'},
+        ),
+      );
+      expect(latin1.decode(raw), contains('synthetic-private-metadata'));
+      final clean = FeedbackSubmission.sanitizeImage(raw);
+      final reference = SentryId.newId();
+      var requests = 0;
+      await http.runWithClient(
+        () => FeedbackSubmission.send(
+          reference: reference,
+          message: 'Synthetic report',
+          category: 'Other',
+          images: [clean],
+        ),
+        () => MockClient((request) async {
+          requests++;
+          final payload = latin1.decode(request.bodyBytes);
+          expect(payload, contains(reference.toString()));
+          expect(payload, contains('image-1.jpg'));
+          for (final field in [
+            'synthetic-private-metadata',
+            'contact_email',
+            'diagnostics.txt',
+          ]) {
+            expect(payload, isNot(contains(field)));
+          }
+          return http.Response('{}', 200);
+        }),
+      );
+      expect(requests, 1);
     },
   );
 

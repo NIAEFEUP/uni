@@ -14,6 +14,7 @@ import 'package:uni/session/exception.dart';
 
 enum Operation {
   startup('Start Uni'),
+  signIn('Sign in'),
   sigarraLogin('Sign in to SIGARRA'),
   federatedLogin('Sign in via U.Porto'),
   oidcDiscovery('Discover U.Porto login service'),
@@ -33,11 +34,22 @@ enum Operation {
   final String title;
 }
 
-enum Outcome { success, rejected, cancelled, offline, upstream, defect, cached }
+enum Outcome {
+  success,
+  rejected,
+  cancelled,
+  offline,
+  upstream,
+  defect,
+  cached,
+  unavailable,
+}
 
 /// The sole automatic reporting entry point. Callers provide bounded labels,
 /// and exception strings and university responses stay local.
 abstract final class Telemetry {
+  @visibleForTesting
+  static double? testTraceSampleRate;
   static final _lock = Lock();
   static final _diagnostics = <String>[];
   static String get diagnostics => _diagnostics.join('\n');
@@ -79,19 +91,25 @@ abstract final class Telemetry {
         }
         return;
       }
-      if (_enabled || !_wanted || uniSentryDsn.isEmpty) {
+      final dsn = uniSentryDsn;
+      if (_enabled || !_wanted || dsn.isEmpty) {
         return;
       }
+      final grant = PreferencesController.telemetryGrant;
       final info = await PackageInfo.fromPlatform();
       _release =
           '${info.packageName}.${Platform.operatingSystem}@'
           '${info.version}+${info.buildNumber}';
+      _previousFlutterError = FlutterError.onError;
+      _previousPlatformError = PlatformDispatcher.instance.onError;
       await Sentry.init((options) {
-        options.dsn = uniSentryDsn;
+        options.dsn = dsn;
         _delivery = SentryDelivery(
           options,
           maySend: () async =>
-              _enabled && await PreferencesController.reloadTelemetryConsent(),
+              _enabled &&
+              await PreferencesController.reloadTelemetryConsent() &&
+              PreferencesController.telemetryGrant == grant,
         );
         options
           ..environment = sentryEnvironment
@@ -108,24 +126,24 @@ abstract final class Telemetry {
           ..beforeSendTransaction = ((_, _) => null)
           ..beforeSendMetric = _prepareMetric
           ..beforeSendSpan = _prepareSpan
-          ..tracesSampleRate = 0.02;
+          ..traceLifecycle = SentryTraceLifecycle.stream
+          ..tracesSampleRate = testTraceSampleRate ?? 0.02;
         options.tracePropagationTargets.clear();
       });
       if (!_wanted) {
         return;
       }
       _enabled = true;
-      _previousFlutterError = FlutterError.onError;
-      _previousPlatformError = PlatformDispatcher.instance.onError;
       FlutterError.onError = (details) {
         _previousFlutterError?.call(details);
         report(Operation.flutterError, details.exception, details.stack);
         _updateSession();
       };
       PlatformDispatcher.instance.onError = (error, stack) {
+        final handled = _previousPlatformError?.call(error, stack) ?? false;
         report(Operation.flutterError, error, stack);
-        _updateSession(terminal: true);
-        return _previousPlatformError?.call(error, stack) ?? false;
+        _updateSession(terminal: !handled);
+        return handled;
       };
       if (!background) {
         _lifecycle = AppLifecycleListener(
@@ -174,7 +192,7 @@ abstract final class Telemetry {
     }
     unawaited(
       _delivery?.sendSession(
-        session.payload(status: terminal ? 'unhandled' : 'ok'),
+        session.payload(status: terminal ? 'crashed' : 'ok'),
       ),
     );
   }
@@ -190,11 +208,13 @@ abstract final class Telemetry {
             AuthenticationExceptionType.expiredCredentials,
       ) =>
         Outcome.rejected,
+      SignInCancelled() ||
       OpenIdException(code: 'access_denied') ||
       http.RequestAbortedException() => Outcome.cancelled,
       OpenIdException(code: 'invalid_grant' || 'login_required') =>
         Outcome.rejected,
       AuthenticationException(:final cause?) => classify(cause),
+      AuthenticationException(type: AuthenticationExceptionType.upstream) ||
       SigarraExchangeFailure() => Outcome.upstream,
       HttpRequestException(:final statusCode) when statusCode >= 500 =>
         Outcome.upstream,
@@ -362,7 +382,19 @@ abstract final class Telemetry {
           ),
         )
         .toList();
+    final trace = event.contexts.trace;
+    final contexts = Contexts();
+    if (trace != null &&
+        RegExp(r'^[a-f0-9]{32}$').hasMatch(trace.traceId.toString()) &&
+        RegExp(r'^[a-f0-9]{16}$').hasMatch(trace.spanId.toString())) {
+      contexts.trace = SentryTraceContext(
+        traceId: trace.traceId,
+        spanId: trace.spanId,
+        operation: operation.name,
+      );
+    }
     return SentryEvent(
+      contexts: contexts,
       eventId: event.eventId,
       timestamp: event.timestamp,
       platform: 'dart',

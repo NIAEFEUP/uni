@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:sentry_flutter/sentry_flutter.dart';
 
@@ -10,7 +11,14 @@ const sentryEnvironment = String.fromEnvironment(
       : 'development',
 );
 
+@visibleForTesting
+String? testSentryDsn;
+
 String get uniSentryDsn {
+  final testDsn = testSentryDsn;
+  if (testDsn != null) {
+    return testDsn;
+  }
   const override = String.fromEnvironment('SENTRY_DSN');
   const isRelease = bool.fromEnvironment('dart.vm.product');
   return override.isNotEmpty
@@ -59,6 +67,16 @@ class SentryDelivery implements Transport {
 
   @override
   Future<SentryId?> send(SentryEnvelope envelope) async {
+    if (maySend != null &&
+        envelope.items.any(
+          (item) => !const {
+            'event',
+            'trace_metric',
+            'span',
+          }.contains(item.header.type),
+        )) {
+      return const SentryId.empty();
+    }
     final body = await envelope
         .envelopeStream(options)
         .expand((e) => e)

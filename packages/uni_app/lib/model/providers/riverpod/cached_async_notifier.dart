@@ -58,11 +58,7 @@ abstract class CachedAsyncNotifier<T> extends AsyncNotifier<T?> {
     }
 
     state = AsyncError(error, stackTrace ?? StackTrace.current);
-    Logger().e(
-      'Error in $runtimeType: $error',
-      error: error,
-      stackTrace: stackTrace,
-    );
+    Logger().e('Error in $runtimeType', stackTrace: stackTrace);
   }
 
   Future<T?> _safeExecute(
@@ -120,6 +116,7 @@ abstract class CachedAsyncNotifier<T> extends AsyncNotifier<T?> {
 
   Future<T?> _refreshRemote(void Function(Outcome) trackOutcome) async {
     Logger().d('Refreshing $runtimeType from remote...');
+    final cachedValue = state.value;
     try {
       state = const AsyncLoading();
       final result = await loadFromRemote();
@@ -134,22 +131,30 @@ abstract class CachedAsyncNotifier<T> extends AsyncNotifier<T?> {
         return result;
       }
 
-      trackOutcome(state.value == null ? Outcome.rejected : Outcome.cached);
+      trackOutcome(
+        _invalidLocalData(cachedValue) ? Outcome.unavailable : Outcome.cached,
+      );
       return _handleRemoteFailure(
-        'Failed to refresh $runtimeType: No valid cache and remote fetch failed',
+        cachedValue,
+        'Failed to refresh $runtimeType',
       );
     } catch (err, st) {
       final outcome = Telemetry.classify(err);
       Telemetry.report(refreshOperation, err, st, outcome: outcome);
-      trackOutcome(state.value == null ? outcome : Outcome.cached);
-      return _handleRemoteFailure(err, st);
+      trackOutcome(
+        _invalidLocalData(cachedValue) ? Outcome.unavailable : Outcome.cached,
+      );
+      return _handleRemoteFailure(cachedValue, err, st);
     }
   }
 
-  T? _handleRemoteFailure(Object error, [StackTrace? stackTrace]) {
-    final cachedValue = state.value;
+  T? _handleRemoteFailure(
+    T? cachedValue,
+    Object error, [
+    StackTrace? stackTrace,
+  ]) {
     if (cachedValue != null && !_invalidLocalData(cachedValue)) {
-      Logger().w('Falling back to cached data for $runtimeType due to: $error');
+      Logger().w('Falling back to cached data for $runtimeType');
       _updateState(cachedValue, updateTimestamp: false);
       return cachedValue;
     }
