@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uni/controller/fetchers/campus/announcement_fetcher.dart';
+import 'package:uni/controller/local_storage/database/database.dart';
 import 'package:uni/model/entities/announcement.dart';
 import 'package:uni/model/providers/riverpod/cached_async_notifier.dart';
 import 'package:uni/model/providers/riverpod/session_provider.dart';
@@ -15,7 +16,7 @@ class AnnouncementsNotifier extends CachedAsyncNotifier<List<Announcement>?> {
 
   @override
   Future<List<Announcement>?> loadFromStorage() async {
-    return null;
+    return Database().announcements;
   }
 
   @override
@@ -27,6 +28,9 @@ class AnnouncementsNotifier extends CachedAsyncNotifier<List<Announcement>?> {
     }
 
     final announcements = await fetchAnnouncements(session.faculties);
+
+    await Database().saveAnnouncements(announcements);
+
     return announcements;
   }
 }

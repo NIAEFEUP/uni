@@ -45,13 +45,20 @@ Future<List<Announcement>> _fetchFacultyAnnouncements(String faculty) async {
 
 Future<List<Announcement>> fetchAnnouncements(List<String> faculties) async {
   final announcements = <Announcement>[];
+  int failures = 0;
+
   for (final faculty in faculties) {
     try {
       announcements.addAll(await _fetchFacultyAnnouncements(faculty));
     } catch (err) {
       // If it fails to fetch for a faculty, it skips so that the others show up
       Logger().w('Failed to fetch announcements for $faculty', error: err);
+      failures++;
     }
+  }
+
+  if (faculties.isNotEmpty && faculties.length == failures) {
+    throw Exception('Failed to fetch announcements for all faculties');
   }
   return announcements;
 }
