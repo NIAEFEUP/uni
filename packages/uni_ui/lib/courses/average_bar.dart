@@ -69,8 +69,7 @@ class AverageBar extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Tooltip(
-                        message:
-                            "European Credit Transfer and Accumulation System",
+                        message: "European Credit System",
                         child: Text("ECTS"),
                       ),
                       Text(
