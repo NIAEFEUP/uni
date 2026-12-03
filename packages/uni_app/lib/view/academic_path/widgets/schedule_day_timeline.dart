@@ -91,6 +91,10 @@ class ScheduleDayTimeline extends ConsumerWidget {
                     onTap: onLectureTap != null
                         ? () {
                             onLectureTap!(lecture);
+                          }
+                        : null,
+                    onLongPress: onLectureTap != null
+                        ? () {
                             Clipboard.setData(
                               ClipboardData(text: lecture.room),
                             );

@@ -15,6 +15,7 @@ class ScheduleCard extends StatelessWidget {
     this.teacherName,
     this.teacherPhoto,
     this.onTap,
+    this.onLongPress,
   });
 
   final String name;
@@ -26,6 +27,7 @@ class ScheduleCard extends StatelessWidget {
   final String? teacherName;
   final Image? teacherPhoto;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
 
   static const Map<String, Color> scheduleTypeColors = {
     'T': BadgeColors.t,
@@ -55,6 +57,7 @@ class ScheduleCard extends StatelessWidget {
       key: key,
       tooltip: '',
       onClick: onTap,
+      onLongClick: onLongPress,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [

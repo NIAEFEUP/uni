@@ -11,6 +11,7 @@ class GenericCard extends StatelessWidget {
     this.borderRadius,
     this.blurRadius,
     this.onClick,
+    this.onLongClick,
     this.child,
     this.gradient,
     required this.tooltip,
@@ -23,6 +24,7 @@ class GenericCard extends StatelessWidget {
   final double? borderRadius;
   final double? blurRadius;
   final VoidCallback? onClick;
+  final VoidCallback? onLongClick;
   final Widget? child;
   final Gradient? gradient;
   final String tooltip;
@@ -48,6 +50,7 @@ class GenericCard extends StatelessWidget {
         ),
         child: GestureDetector(
           onTap: onClick,
+          onLongPress: onLongClick,
           child: GenericSquircle(
             borderRadius: borderRadius,
             child: Container(
