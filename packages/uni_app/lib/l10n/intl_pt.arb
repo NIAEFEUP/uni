@@ -1,5 +1,5 @@
 {
-  "@@locale": "pt_PT",
+  "@@locale": "pt",
   "settings": "Definições",
   "@settings": {},
   "exit_confirm": "Tem a certeza de que pretende sair?",
@@ -625,5 +625,7 @@
   "welcome_message": "A equipa da UNI dá-te as boas-vindas e deseja-te muita sorte no curso!",
   "@welcome_message": {},
   "settings_app_version": "Estás a usar a uni {version}",
-  "@settings_app_version": {"placeholders" : {"version" : { "type"  : "String"}}}
+  "@settings_app_version": {"placeholders" : {"version" : { "type"  : "String"}}},
+  "tbd": "A definir",
+  "@tbd": {}
 }
