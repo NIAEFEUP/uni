@@ -94,6 +94,8 @@ class UniIcons {
 
   static const news = PhosphorIconsDuotone.newspaper;
 
+  static const announcement = PhosphorIconsDuotone.megaphone;
+
   static const courseUnit = PhosphorIconsDuotone.chalkboardTeacher;
 
   static const userIcon = PhosphorIconsDuotone.userCircle;

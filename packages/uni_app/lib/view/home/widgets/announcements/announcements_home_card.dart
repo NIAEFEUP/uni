@@ -28,7 +28,11 @@ class AnnouncementsHomeCard extends GenericHomecard {
       loadingWidget: const Center(child: AnnouncementsCardShimmer()),
       nullContentWidget: Center(
         child: IconLabel(
-          icon: const UniIcon(size: 45, UniIcons.warning),
+          icon: UniIcon(
+            size: 45,
+            UniIcons.announcement,
+            color: Theme.of(context).colorScheme.onSecondary,
+          ),
           label: S.of(context).no_announcements,
           labelTextStyle: Theme.of(context).textTheme.bodyMedium,
         ),

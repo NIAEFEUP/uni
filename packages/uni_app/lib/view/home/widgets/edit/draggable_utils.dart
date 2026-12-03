@@ -60,7 +60,7 @@ import 'package:uni_ui/icons.dart';
       return (
         S.of(context).announcements,
         UniIcon(
-          UniIcons.warning,
+          UniIcons.announcement,
           color: Theme.of(context).colorScheme.onSecondary,
         ),
       );
