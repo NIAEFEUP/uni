@@ -1020,4 +1020,7 @@ class SPt extends S {
   String settings_app_version(String version) {
     return 'Estás a usar a uni $version';
   }
+
+  @override
+  String get tbd => 'A definir';
 }

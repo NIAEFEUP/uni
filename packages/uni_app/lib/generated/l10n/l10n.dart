@@ -1944,6 +1944,12 @@ abstract class S {
   /// In en, this message translates to:
   /// **'You are using uni {version}'**
   String settings_app_version(String version);
+
+  /// No description provided for @tbd.
+  ///
+  /// In en, this message translates to:
+  /// **'TBD'**
+  String get tbd;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

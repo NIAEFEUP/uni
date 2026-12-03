@@ -43,9 +43,10 @@ class CalendarHomeCard extends GenericHomecard {
               (end != null &&
                   today.isAfter(start ?? end) &&
                   today.isBefore(end.add(const Duration(days: 1))));
+          final period = event.getFormattedPeriod(context, locale);
           return CalendarItem(
-            eventPeriod: event.getFormattedPeriod(context)[0],
-            endYear: event.getFormattedPeriod(context)[1],
+            eventPeriod: period[0],
+            endYear: period[1],
             eventName: event.name,
             isToday: isToday,
           );
