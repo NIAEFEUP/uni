@@ -1,6 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:expandable_page_view/expandable_page_view.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:uni/generated/l10n.dart';
 import 'package:uni/model/entities/news.dart';
 import 'package:uni/model/providers/riverpod/default_consumer.dart';

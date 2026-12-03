@@ -1,5 +1,5 @@
 import 'dart:ui';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:uni/controller/background_workers/notifications.dart';
 import 'package:uni/generated/l10n.dart';
 

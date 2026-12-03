@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:uni/model/entities/indoor_floor_plan.dart';
 import 'package:uni/view/map/helpers/room_label_info.dart';
 

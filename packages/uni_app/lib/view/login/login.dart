@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:logger/logger.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:uni/app_links/uni_app_links.dart';
 import 'package:uni/controller/networking/url_launcher.dart';
@@ -337,7 +337,7 @@ class LoginPageViewState extends ConsumerState<LoginPageView>
                   if (!_loggingIn)
                     Padding(
                       padding: EdgeInsets.symmetric(
-                        horizontal: MediaQuery.of(context).size.width / 14,
+                        horizontal: MediaQuery.sizeOf(context).width / 14,
                       ),
                       child: Align(
                         alignment: const Alignment(0, 0.35),

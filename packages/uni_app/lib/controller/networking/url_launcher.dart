@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:uni/generated/l10n.dart';
 import 'package:uni/view/widgets/toast_message.dart';
 import 'package:url_launcher/url_launcher.dart';

@@ -16,6 +16,8 @@ dependencies:
   phosphoricons_flutter: ^1.0.0
   scrollable_positioned_list: ^0.3.8
 
+  material_ui: any
+  uni: any
 dev_dependencies:
   custom_lint: ^0.8.1
   flutter_test:
@@ -23,7 +25,7 @@ dev_dependencies:
   leancode_lint: ^19.0.1
   uni_lint:
     path: ../uni_lint
-  test: ^1.26.2
+ 
 
 flutter:
   assets:

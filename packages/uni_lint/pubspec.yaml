@@ -13,5 +13,4 @@ dependencies:
   analyzer: ^8.4.0
   analyzer_plugin: ^0.13.4
 
-dev_dependencies:
-  test: ^1.26.2
+

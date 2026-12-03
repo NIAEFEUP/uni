@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class GenericSquircle extends StatelessWidget {
   const GenericSquircle({super.key, this.borderRadius, required this.child});

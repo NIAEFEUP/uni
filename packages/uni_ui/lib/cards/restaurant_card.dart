@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:uni_ui/cards/generic_card.dart';
 import 'package:uni_ui/cards/widgets/restaurant_menu_item.dart';
 import 'package:uni_ui/icons.dart';
