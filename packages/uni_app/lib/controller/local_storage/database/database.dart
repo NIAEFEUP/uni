@@ -1,6 +1,7 @@
 import 'package:logger/logger.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:uni/controller/local_storage/preferences_controller.dart';
+import 'package:uni/model/entities/announcement.dart';
 import 'package:uni/model/entities/calendar_event.dart';
 import 'package:uni/model/entities/course.dart';
 import 'package:uni/model/entities/course_units/course_unit.dart';
@@ -35,6 +36,7 @@ class Database {
   late final Box<Restaurant> _restaurantBox;
   late final Box<Meal> _mealBox;
   late final Box<News> _newsBox;
+  late final Box<Announcement> _announcementBox;
   late final Box<Profile> _profileBox;
   late final Box<ProfileInfo> _profileInfoBox;
 
@@ -43,6 +45,10 @@ class Database {
 
   List<News> get news => _newsBox.getAll();
   Future<void> saveNews(List<News> news) => saveEntities(_newsBox, news);
+
+  List<Announcement> get announcements => _announcementBox.getAll();
+  Future<void> saveAnnouncements(List<Announcement> announcements) =>
+      saveEntities(_announcementBox, announcements);
 
   List<Lecture> get lectures => _lectureBox.getAll();
   Future<void> saveLectures(List<Lecture> lectures) =>
@@ -138,6 +144,7 @@ class Database {
     _restaurantBox = _store.box<Restaurant>();
     _mealBox = _store.box<Meal>();
     _newsBox = _store.box<News>();
+    _announcementBox = _store.box<Announcement>();
   }
 
   void clear() {
@@ -153,6 +160,7 @@ class Database {
     _restaurantBox.removeAll();
     _mealBox.removeAll();
     _newsBox.removeAll();
+    _announcementBox.removeAll();
     _persistentSession = null;
   }
 

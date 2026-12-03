@@ -598,9 +598,38 @@
         }
       ],
       "relations": []
+    },
+    {
+      "id": "13:1276714752385321945",
+      "lastPropertyId": "4:877206330778132753",
+      "name": "Announcement",
+      "properties": [
+        {
+          "id": "1:2988411498361634987",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:4701670981978896141",
+          "name": "title",
+          "type": 9
+        },
+        {
+          "id": "3:5021209819933722954",
+          "name": "image",
+          "type": 9
+        },
+        {
+          "id": "4:877206330778132753",
+          "name": "link",
+          "type": 9
+        }
+      ],
+      "relations": []
     }
   ],
-  "lastEntityId": "12:5587795271338633280",
+  "lastEntityId": "13:1276714752385321945",
   "lastIndexId": "1:8876662590373252145",
   "lastRelationId": "0:0",
   "lastSequenceId": "0:0",

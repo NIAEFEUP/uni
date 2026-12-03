@@ -622,6 +622,12 @@
   "@welcome_title": {},
   "welcome_message": "The UNI team welcomes you and wishes you the best of luck on your course!",
   "@welcome_message": {},
+
+  "announcements": "Announcements",
+  "@announcements": {},
+  "no_announcements": "There are no announcements to display",
+  "@no_announcements": {},
+
   "settings_app_version": "You are using uni {version}",
   "@settings_app_version": {"placeholders" : {"version" : { "type"  : "String"}}}
 }
