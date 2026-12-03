@@ -186,6 +186,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "empty_text": MessageLookupByLibrary.simpleMessage(
       "Please fill in this field",
     ),
+    "enable_notifications": MessageLookupByLibrary.simpleMessage(
+      "Enable notifications",
+    ),
     "enrolled": MessageLookupByLibrary.simpleMessage("Total Enrolled"),
     "evaluation": MessageLookupByLibrary.simpleMessage("Evaluation"),
     "exams": MessageLookupByLibrary.simpleMessage("Exams"),
@@ -212,7 +215,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "fee_date_description": MessageLookupByLibrary.simpleMessage(
       "Due date for your next payment",
     ),
-    "fee_notification": MessageLookupByLibrary.simpleMessage("Fee deadline"),
     "feedback_consent_title": MessageLookupByLibrary.simpleMessage(
       "Consent to data collection",
     ),
@@ -463,13 +465,17 @@ class MessageLookup extends MessageLookupByLibrary {
     "not_evaluated": MessageLookupByLibrary.simpleMessage("Not evaluated"),
     "notifications": MessageLookupByLibrary.simpleMessage("Notifications"),
     "notifications_intro_message": MessageLookupByLibrary.simpleMessage(
-      "Would you like to receive notifications regarding important updates and alerts, including fee deadlines?",
+      "Would you like to receive notifications regarding important updates and alerts?",
+    ),
+    "notifications_permission_denied": MessageLookupByLibrary.simpleMessage(
+      "Notifications must be allowed in your device settings.",
     ),
     "now": MessageLookupByLibrary.simpleMessage("Now"),
     "occurrence_type": MessageLookupByLibrary.simpleMessage(
       "Type of occurrence",
     ),
     "of_month": MessageLookupByLibrary.simpleMessage("of"),
+    "open_app_settings": MessageLookupByLibrary.simpleMessage("Open settings"),
     "open_error": MessageLookupByLibrary.simpleMessage(
       "Error opening the file",
     ),

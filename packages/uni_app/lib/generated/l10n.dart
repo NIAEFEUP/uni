@@ -99,6 +99,36 @@ class S {
     );
   }
 
+  /// `Enable notifications`
+  String get enable_notifications {
+    return Intl.message(
+      'Enable notifications',
+      name: 'enable_notifications',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Notifications must be allowed in your device settings.`
+  String get notifications_permission_denied {
+    return Intl.message(
+      'Notifications must be allowed in your device settings.',
+      name: 'notifications_permission_denied',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Open settings`
+  String get open_app_settings {
+    return Intl.message(
+      'Open settings',
+      name: 'open_app_settings',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Academic services`
   String get academic_services {
     return Intl.message(
@@ -527,16 +557,6 @@ class S {
   /// `Deadline`
   String get fee_date {
     return Intl.message('Deadline', name: 'fee_date', desc: '', args: []);
-  }
-
-  /// `Fee deadline`
-  String get fee_notification {
-    return Intl.message(
-      'Fee deadline',
-      name: 'fee_notification',
-      desc: '',
-      args: [],
-    );
   }
 
   /// `Report an issue or suggest an improvement`
@@ -1976,10 +1996,10 @@ class S {
     );
   }
 
-  /// `Would you like to receive notifications regarding important updates and alerts, including fee deadlines?`
+  /// `Would you like to receive notifications regarding important updates and alerts?`
   String get notifications_intro_message {
     return Intl.message(
-      'Would you like to receive notifications regarding important updates and alerts, including fee deadlines?',
+      'Would you like to receive notifications regarding important updates and alerts?',
       name: 'notifications_intro_message',
       desc: '',
       args: [],

@@ -192,6 +192,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "empty_text": MessageLookupByLibrary.simpleMessage(
       "Por favor preenche este campo",
     ),
+    "enable_notifications": MessageLookupByLibrary.simpleMessage(
+      "Ativar notificações",
+    ),
     "enrolled": MessageLookupByLibrary.simpleMessage("Total Inscritos"),
     "evaluation": MessageLookupByLibrary.simpleMessage("Avaliação"),
     "exams": MessageLookupByLibrary.simpleMessage("Exames"),
@@ -219,9 +222,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "fee_date": MessageLookupByLibrary.simpleMessage("Data limite"),
     "fee_date_description": MessageLookupByLibrary.simpleMessage(
       "Data limite para o próximo pagamento",
-    ),
-    "fee_notification": MessageLookupByLibrary.simpleMessage(
-      "Data limite de propina",
     ),
     "feedback_consent_title": MessageLookupByLibrary.simpleMessage(
       "Consentimento para recolha de dados",
@@ -479,13 +479,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "not_evaluated": MessageLookupByLibrary.simpleMessage("Não avaliados"),
     "notifications": MessageLookupByLibrary.simpleMessage("Notificações"),
     "notifications_intro_message": MessageLookupByLibrary.simpleMessage(
-      "Queres receber alertas de eventos e informações importantes, incluindo o prazo limite de propinas?",
+      "Queres receber alertas de eventos e informações importantes?",
+    ),
+    "notifications_permission_denied": MessageLookupByLibrary.simpleMessage(
+      "É necessário permitir notificações nas definições do dispositivo.",
     ),
     "now": MessageLookupByLibrary.simpleMessage("Agora"),
     "occurrence_type": MessageLookupByLibrary.simpleMessage(
       "Tipo de ocorrência",
     ),
     "of_month": MessageLookupByLibrary.simpleMessage("de"),
+    "open_app_settings": MessageLookupByLibrary.simpleMessage(
+      "Abrir definições",
+    ),
     "open_error": MessageLookupByLibrary.simpleMessage(
       "Erro ao abrir o ficheiro",
     ),
