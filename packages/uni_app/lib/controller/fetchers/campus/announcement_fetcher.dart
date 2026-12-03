@@ -45,7 +45,7 @@ Future<List<Announcement>> _fetchFacultyAnnouncements(String faculty) async {
 
 Future<List<Announcement>> fetchAnnouncements(List<String> faculties) async {
   final announcements = <Announcement>[];
-  int failures = 0;
+  var failures = 0;
 
   for (final faculty in faculties) {
     try {
