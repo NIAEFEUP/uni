@@ -170,6 +170,15 @@ class ApplicationState extends ConsumerState<Application> {
     final themeMode = ref.watch<ThemeMode>(themeProvider);
     final locale = ref.watch(localeProvider);
 
+    // Every time the provider's state changes, the callback function is called with the previous and current state values
+    ref.listen(localeProvider, (prevLocale, nextLocale) async {
+      if (prevLocale == nextLocale) {
+        return;
+      }
+      await ref.read(profileProvider.notifier).refreshRemote();
+      await ref.read(examProvider.notifier).refreshRemote();
+    });
+
     return UpgradeAlert(
       navigatorKey: Application.navigatorKey,
       showIgnore: false,
