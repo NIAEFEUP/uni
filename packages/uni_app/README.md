@@ -46,7 +46,7 @@ In this case, `build_runner` will detect that `GenerateNiceMocks` is a generator
 
 ### Translation files
 
-Flutter's gen-l10n tool allows the internationalization of the app, currently supporting Portuguese ('pt_PT') and English ('en_EN'), by generating `.dart` files (one for each language).
+Flutter's gen-l10n tool allows the internationalization of the app, currently supporting Portuguese ('pt') and English ('en'), by generating `.dart` files (one for each language).
 The generated files maps a key to the correspondent translated string as you can see at ```generated/l10n``` files.
 
 #### How to create
@@ -77,7 +77,7 @@ Note:
 
 2. Generate the translation `.dart` files by running the following command inside the `uni_app` folder:
 ```sh
-flutter gen-l10n
+fvm flutter gen-l10n
 ```
 
 #### How to use translations
