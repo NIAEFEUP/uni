@@ -3,7 +3,6 @@ import 'dart:math';
 import 'package:confetti/confetti.dart';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:uni/generated/l10n.dart';
 
@@ -35,31 +34,29 @@ class AppVersionText extends StatefulWidget {
       _tapCount = 0;
       _resetTimer?.cancel();
       _dialogOpen = true;
-      _confetti.play();
+      WidgetsBinding.instance.addPostFrameCallback((_) => _confetti.play());
       await showDialog<void>(
         context: context,
         builder: (dialogContext) => Stack(
-          alignment: Alignment.topCenter,
+          alignment: Alignment.center,
           children: [
             AlertDialog(
-            title: Text(S.of(dialogContext).easter_egg_title,
+            title: Text(
+              S.of(dialogContext).easter_egg_title,
             textAlign: TextAlign.center,
             ),
             actionsAlignment: MainAxisAlignment.center,
             content:SizedBox(
-              width: 160,
-              height: 160,
+              width: 150,
+              height: 150,
               child: Center(
-                child: Transform.translate(
-                  offset: const Offset(-6, 7),
-                  child: SvgPicture.asset('assets/images/byte.svg',
-                    width: 160,
-                    height: 160,
+                  child: Image.asset(
+                    'assets/images/nifeup.png',
                     fit: BoxFit.contain,
+                    cacheWidth: 800,
                     ),
                   ),
                 ),
-              ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(dialogContext).pop(),
@@ -72,10 +69,11 @@ class AppVersionText extends StatefulWidget {
         ),
         ConfettiWidget(
           confettiController: _confetti,
-          blastDirection: (pi*3)/2,
-          emissionFrequency: 0.03,
+          emissionFrequency: 0.02,
           numberOfParticles: 50,
-          gravity: 0.2,
+          gravity: 0.15,
+          maxBlastForce: 40,
+          minBlastForce: 20, 
           shouldLoop: false,
           blastDirectionality: BlastDirectionality.explosive,
           colors: [const Color.fromARGB(255, 86, 15, 10), Colors.white],

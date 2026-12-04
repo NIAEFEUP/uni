@@ -2587,10 +2587,10 @@ class S {
     );
   }
 
-  /// `Byte says hi :) !`
+  /// `NIFEUP says hi :) !`
   String get easter_egg_title {
     return Intl.message(
-      'Byte says hi :) !',
+      'NIFEUP says hi :) !',
       name: 'easter_egg_title',
       desc: '',
       args: [],

@@ -180,7 +180,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "due_in": MessageLookupByLibrary.simpleMessage("Due in"),
     "easter_egg_title": MessageLookupByLibrary.simpleMessage(
-      "Byte says hi :) !",
+      "NIFEUP says hi :) !",
     ),
     "ects": MessageLookupByLibrary.simpleMessage("ECTS performed: "),
     "edit_homepage": MessageLookupByLibrary.simpleMessage("Edit"),

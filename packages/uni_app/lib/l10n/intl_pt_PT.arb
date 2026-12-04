@@ -624,6 +624,6 @@
   "@welcome_message": {},
   "settings_app_version": "Estás a usar a uni {version}",
   "@settings_app_version": {"placeholders" : {"version" : { "type"  : "String"}}},
-  "easter_egg_title": "O Byte diz olá :) !",
+  "easter_egg_title": "O NIFEUP diz olá :) !",
   "@easter_egg_title": {}
 }

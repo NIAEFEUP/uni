@@ -186,7 +186,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "due_in": MessageLookupByLibrary.simpleMessage("Vence em"),
     "easter_egg_title": MessageLookupByLibrary.simpleMessage(
-      "O Byte diz olá :) !",
+      "O NIFEUP diz olá :) !",
     ),
     "ects": MessageLookupByLibrary.simpleMessage("ECTS realizados: "),
     "edit_homepage": MessageLookupByLibrary.simpleMessage("Editar"),
