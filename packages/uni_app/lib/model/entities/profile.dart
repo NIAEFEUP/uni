@@ -48,6 +48,19 @@ class Profile {
   @Transient()
   List<CourseUnit> courseUnits;
 
+  /// Sorts attending courses before courses the user is not attending.
+  void sortCoursesByAttendance() {
+    courses.sort((a, b) {
+      if (a.isAttending && !b.isAttending) {
+        return -1;
+      }
+      if (!a.isAttending && b.isAttending) {
+        return 1;
+      }
+      return 0;
+    });
+  }
+
   /// Returns a list with two tuples: the first tuple contains the user's name
   /// and the other one contains the user's email.
   List<(String, String)> keymapValues() {
