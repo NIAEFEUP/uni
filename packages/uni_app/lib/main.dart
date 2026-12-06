@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -78,10 +77,7 @@ Future<void> main() async {
   unawaited(cleanupCachedFiles());
 
   // Initialize WorkManager for background tasks
-  await Workmanager().initialize(
-    workerStartCallback,
-    isInDebugMode: !kReleaseMode,
-  );
+  await Workmanager().initialize(workerStartCallback);
 
   // NoSQL database initialization
   await Database().init();
@@ -202,6 +198,7 @@ class ApplicationState extends ConsumerState<Application> {
               final args = settings.arguments;
               final courseUnit = args is CourseUnit ? args : null;
               final professor = args is Professor ? args : null;
+              final room = args is String ? args : null;
               final transitionFunctions = <String, Route<dynamic> Function()>{
                 '/${NavigationItem.navSplash.route}': () =>
                     PageTransition.splashTransitionRoute(
@@ -225,7 +222,7 @@ class ApplicationState extends ConsumerState<Application> {
                     ),
                 '/${NavigationItem.navMap.route}': () =>
                     PageTransition.makePageTransition(
-                      page: const MapPage(),
+                      page: MapPage(initialSearchQuery: room),
                       settings: settings,
                     ),
                 '/${NavigationItem.navRestaurants.route}': () =>

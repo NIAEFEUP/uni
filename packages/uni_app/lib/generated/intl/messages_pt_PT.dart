@@ -33,6 +33,10 @@ class MessageLookup extends MessageLookupByLibrary {
   static m4(period) =>
       "${Intl.select(period, {'lunch': 'Almoço', 'dinner': 'Jantar', 'other': 'Other'})}";
 
+  static m5(version) => "Estás a usar a uni ${version}";
+
+  static m6(year) => "Estatísticas ${year}";
+
   final messages = _notInlinedMessages(_notInlinedMessages);
   static _notInlinedMessages(_) => <String, Function>{
     "about": MessageLookupByLibrary.simpleMessage("Sobre nós"),
@@ -43,6 +47,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "account_card_title": MessageLookupByLibrary.simpleMessage(
       "Conta Corrente",
     ),
+    "account_faculty": MessageLookupByLibrary.simpleMessage("Faculdade"),
     "add": MessageLookupByLibrary.simpleMessage("Adicionar"),
     "add_photo": MessageLookupByLibrary.simpleMessage("Adicionar foto"),
     "add_quota": MessageLookupByLibrary.simpleMessage("Adicionar quota"),
@@ -65,6 +70,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "allow": MessageLookupByLibrary.simpleMessage("Permitir"),
     "answer": MessageLookupByLibrary.simpleMessage("Responder"),
     "apply": MessageLookupByLibrary.simpleMessage("Aplicar"),
+    "approved": MessageLookupByLibrary.simpleMessage("Aprovados"),
     "assessments": MessageLookupByLibrary.simpleMessage("Avaliações"),
     "at_least_one_college": MessageLookupByLibrary.simpleMessage(
       "Seleciona pelo menos uma faculdade",
@@ -102,18 +108,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "bug_description_visual_detail": MessageLookupByLibrary.simpleMessage(
       "Detalhe Visual",
     ),
-    "bus_error": MessageLookupByLibrary.simpleMessage(
-      "Não foi possível obter informação",
-    ),
-    "bus_information": MessageLookupByLibrary.simpleMessage(
-      "Seleciona os autocarros dos quais queres informação:",
-    ),
-    "buses_personalize": MessageLookupByLibrary.simpleMessage(
-      "Configura aqui os teus autocarros",
-    ),
-    "buses_text": MessageLookupByLibrary.simpleMessage(
-      "Os autocarros favoritos serão apresentados no widget \'Autocarros\' dos favoritos. Os restantes serão apresentados apenas na página.",
-    ),
     "calendar": MessageLookupByLibrary.simpleMessage("Calendário"),
     "cancel": MessageLookupByLibrary.simpleMessage("Cancelar"),
     "change": MessageLookupByLibrary.simpleMessage("Alterar"),
@@ -142,9 +136,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "seleciona a(s) tua(s) faculdade(s)",
     ),
     "conclude": MessageLookupByLibrary.simpleMessage("Concluído"),
-    "configured_buses": MessageLookupByLibrary.simpleMessage(
-      "Autocarros Configurados",
-    ),
     "confirm": MessageLookupByLibrary.simpleMessage("Confirmar"),
     "confirm_logout": MessageLookupByLibrary.simpleMessage(
       "Tens a certeza de que queres terminar sessão? Os teus dados locais serão apagados e terás de iniciar sessão novamente.",
@@ -201,6 +192,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "empty_text": MessageLookupByLibrary.simpleMessage(
       "Por favor preenche este campo",
     ),
+    "enrolled": MessageLookupByLibrary.simpleMessage("Total Inscritos"),
     "evaluation": MessageLookupByLibrary.simpleMessage("Avaliação"),
     "exams": MessageLookupByLibrary.simpleMessage("Exames"),
     "exams_filter": MessageLookupByLibrary.simpleMessage(
@@ -218,6 +210,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "fail_to_authenticate": MessageLookupByLibrary.simpleMessage(
       "Falha ao autenticar",
     ),
+    "failed": MessageLookupByLibrary.simpleMessage("Reprovados"),
     "failed_login": MessageLookupByLibrary.simpleMessage("O login falhou"),
     "failed_upload": MessageLookupByLibrary.simpleMessage(
       "Falha de carregamento",
@@ -278,7 +271,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Inscrição Geral",
     ),
     "goi": MessageLookupByLibrary.simpleMessage(
-      "Gabinete de Orientação e Integração",
+      "Serviço de Psicologia e Orientação",
     ),
     "identification_documents": MessageLookupByLibrary.simpleMessage(
       "Documentos de Identificação",
@@ -351,12 +344,6 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "no_app": MessageLookupByLibrary.simpleMessage(
       "Nenhuma aplicação encontrada para abrir o ficheiro",
-    ),
-    "no_bus": MessageLookupByLibrary.simpleMessage(
-      "Não percas nenhum autocarro!",
-    ),
-    "no_bus_stops": MessageLookupByLibrary.simpleMessage(
-      "Não existe nenhuma paragem configurada",
     ),
     "no_class": MessageLookupByLibrary.simpleMessage(
       "Não existem turmas para apresentar",
@@ -489,6 +476,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "no_tuition_fees_sublabel": MessageLookupByLibrary.simpleMessage(
       "Os teus registos de propinas aparecerão aqui.",
     ),
+    "not_evaluated": MessageLookupByLibrary.simpleMessage("Não avaliados"),
     "notifications": MessageLookupByLibrary.simpleMessage("Notificações"),
     "notifications_intro_message": MessageLookupByLibrary.simpleMessage(
       "Queres receber alertas de eventos e informações importantes, incluindo o prazo limite de propinas?",
@@ -564,6 +552,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "schedule_intro_message": MessageLookupByLibrary.simpleMessage(
       "Mantém o controlo das tuas aulas e atividades diárias",
     ),
+    "clear_search": MessageLookupByLibrary.simpleMessage("Limpar pesquisa"),
     "school_calendar": MessageLookupByLibrary.simpleMessage(
       "Calendário Escolar",
     ),
@@ -581,6 +570,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "session_expired": MessageLookupByLibrary.simpleMessage("Sessão expirada"),
     "settings": MessageLookupByLibrary.simpleMessage("Definições"),
+    "settings_app_version": m5,
     "shop": MessageLookupByLibrary.simpleMessage("loja"),
     "skip": MessageLookupByLibrary.simpleMessage("Ignorar"),
     "snackbar": MessageLookupByLibrary.simpleMessage("Snackbar"),
@@ -589,9 +579,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "spotted_an_error": MessageLookupByLibrary.simpleMessage(
       "Algo não está bem?",
     ),
-    "stcp_stops": MessageLookupByLibrary.simpleMessage(
-      "STCP - Próximas Viagens",
+    "statistics": MessageLookupByLibrary.simpleMessage("Estatísticas"),
+    "statistics_distribution_description": MessageLookupByLibrary.simpleMessage(
+      "Distribuição de aprovados, reprovados e não avaliados",
     ),
+    "statistics_not_found": MessageLookupByLibrary.simpleMessage(
+      "Não foram encontradas estatísticas para este ano letivo nem para o anterior.",
+    ),
+    "statistics_year": m6,
     "stores": MessageLookupByLibrary.simpleMessage("Lojas"),
     "student_number": MessageLookupByLibrary.simpleMessage(
       "Número de Estudante",
@@ -641,6 +636,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "Ver detalhes da Unidade Curricular",
     ),
     "wc": MessageLookupByLibrary.simpleMessage("Casa de banho"),
+    "welcome_message": MessageLookupByLibrary.simpleMessage(
+      "A equipa da UNI dá-te as boas-vindas e deseja-te muita sorte no curso!",
+    ),
+    "welcome_title": MessageLookupByLibrary.simpleMessage(
+      "Bem-vindo à universidade!",
+    ),
     "widget_prompt": MessageLookupByLibrary.simpleMessage(
       "Escolhe um widget para adicionares à tua área pessoal:",
     ),

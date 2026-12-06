@@ -747,7 +747,7 @@ class S {
     );
   }
 
-  /// `{title, select, horario{Schedule} exames{Exams} area{Personal Area} cadeiras{Course Units} autocarros{Buses} locais{Places} restaurantes{Restaurants} calendario{Calendar} biblioteca{Library} percurso_academico{Academic Path} mapa{Map} faculdade{Faculty} bug_report{Leave Feedback} conta_corrente{Current Account} other{Other}}`
+  /// `{title, select, horario{Schedule} exames{Exams} area{Personal Area} cadeiras{Course Units} locais{Places} restaurantes{Restaurants} calendario{Calendar} biblioteca{Library} percurso_academico{Academic Path} mapa{Map} faculdade{Faculty} bug_report{Leave Feedback} conta_corrente{Current Account} other{Other}}`
   String nav_title(Object title) {
     return Intl.select(
       title,
@@ -1458,6 +1458,16 @@ class S {
     return Intl.message('Search here', name: 'search_here', desc: '', args: []);
   }
 
+  /// `Clear search`
+  String get clear_search {
+    return Intl.message(
+      'Clear search',
+      name: 'clear_search',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Do you really want to log out? Your local data will be deleted and you will have to log in again.`
   String get confirm_logout {
     return Intl.message(
@@ -1901,10 +1911,10 @@ class S {
     return Intl.message('Services', name: 'services', desc: '', args: []);
   }
 
-  /// `Orientation and Integration Office`
+  /// `Psychology and Guidance Service`
   String get goi {
     return Intl.message(
-      'Orientation and Integration Office',
+      'Psychology and Guidance Service',
       name: 'goi',
       desc: '',
       args: [],
@@ -2179,6 +2189,11 @@ class S {
       desc: '',
       args: [],
     );
+  }
+
+  /// `Faculty`
+  String get account_faculty {
+    return Intl.message('Faculty', name: 'account_faculty', desc: '', args: []);
   }
 
   /// `Overview`
@@ -2481,13 +2496,103 @@ class S {
     return Intl.message('Stores', name: 'stores', desc: '', args: []);
   }
 
-  /// `Want to see how the app is built? Check out our code on GitHub`
+  /// `Statistics`
+  String get statistics {
+    return Intl.message('Statistics', name: 'statistics', desc: '', args: []);
+  }
+
+  /// `Statistics {year}`
+  String statistics_year(Object year) {
+    return Intl.message(
+      'Statistics $year',
+      name: 'statistics_year',
+      desc: '',
+      args: [year],
+    );
+  }
+
+  /// `Distribution of passed, failed, and not evaluated students`
+  String get statistics_distribution_description {
+    return Intl.message(
+      'Distribution of passed, failed, and not evaluated students',
+      name: 'statistics_distribution_description',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No statistics were found for this year or the previous year.`
+  String get statistics_not_found {
+    return Intl.message(
+      'No statistics were found for this year or the previous year.',
+      name: 'statistics_not_found',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Approved`
+  String get approved {
+    return Intl.message('Approved', name: 'approved', desc: '', args: []);
+  }
+
+  /// `Failed`
+  String get failed {
+    return Intl.message('Failed', name: 'failed', desc: '', args: []);
+  }
+
+  /// `Not evaluated`
+  String get not_evaluated {
+    return Intl.message(
+      'Not evaluated',
+      name: 'not_evaluated',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Total Enrolled`
+  String get enrolled {
+    return Intl.message('Total Enrolled', name: 'enrolled', desc: '', args: []);
+  }
+
+  /// `Want to see how the app is built? Check out our GitHub`
   String get feedback_github_title_section {
     return Intl.message(
       'Want to see how the app is built? Check out our GitHub',
       name: 'feedback_github_title_section',
       desc: '',
       args: [],
+    );
+  }
+
+  /// `Welcome to university!`
+  String get welcome_title {
+    return Intl.message(
+      'Welcome to university!',
+      name: 'welcome_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The UNI team welcomes you and wishes you the best of luck on your course!`
+  String get welcome_message {
+    return Intl.message(
+      'The UNI team welcomes you and wishes you the best of luck on your course!',
+      name: 'welcome_message',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `You are using uni {version}`
+  String settings_app_version(Object version) {
+    return Intl.message(
+      'You are using uni $version',
+      name: 'settings_app_version',
+      desc: '',
+      args: [version],
     );
   }
 }
