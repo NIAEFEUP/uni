@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:openid_client/openid_client.dart';
+import 'package:uni/session/exception.dart';
 import 'package:uni/session/flows/federated/request.dart';
 
 void main() {
@@ -42,11 +43,13 @@ void main() {
       },
     );
 
-    test('falls back to sub when all other identifiers are absent', () {
+    test('fails when no usable student identifier is available', () {
       final userInfo = UserInfo.fromJson({'sub': 'user-uuid-9999'});
 
-      final info = FederatedSessionUserInfo(userInfo);
-      expect(info.username, equals('user-uuid-9999'));
+      expect(
+        () => FederatedSessionUserInfo(userInfo),
+        throwsA(isA<AuthenticationException>()),
+      );
     });
 
     test('extracts faculties from email domain when ous is absent', () {

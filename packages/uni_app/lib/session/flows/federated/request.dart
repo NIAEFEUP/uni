@@ -34,7 +34,7 @@ class FederatedSessionUserInfo {
     if (email != null && email.isNotEmpty) {
       return _cleanUsername(email.split('@').first);
     }
-    return _cleanUsername(userInfo.subject);
+    throw const AuthenticationException('Failed to resolve student username');
   }
 
   static String _cleanUsername(String username) {
