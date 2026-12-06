@@ -133,18 +133,15 @@ class FederatedSessionRequest extends SessionRequest {
     final successfulResponse = response.asSuccessful();
 
     var faculties = userInfo.faculties;
-    try {
-      final remoteFaculties = await getStudentFaculties(
-        successfulResponse.cookies,
-        userInfo.username,
-        httpClient,
-      );
-      if (remoteFaculties.isNotEmpty) {
-        faculties = remoteFaculties;
-      }
-    } catch (err, st) {
-      unawaited(Sentry.captureException(err, stackTrace: st));
-      if (faculties.isEmpty) {
+    if (faculties.isEmpty) {
+      try {
+        faculties = await getStudentFaculties(
+          successfulResponse.cookies,
+          userInfo.username,
+          httpClient,
+        );
+      } catch (err, st) {
+        unawaited(Sentry.captureException(err, stackTrace: st));
         rethrow;
       }
     }
