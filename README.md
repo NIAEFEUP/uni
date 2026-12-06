@@ -21,6 +21,7 @@
 ## Screenshots
 
 <div align="center">
+    <img src="./readme-src/screenshots/1.png" width="15%">
     <img src="./readme-src/screenshots/2.png" width="15%">
     <img src="./readme-src/screenshots/3.png" width="15%">
     <img src="./readme-src/screenshots/4.png" width="15%">
