@@ -70,4 +70,4 @@ Reconhece que leu este Acordo e concorda com todos os seus termos e condições.
 Se pretender contactar-nos para obter mais informações sobre este Acordo ou desejar contactar-nos sobre qualquer assunto relacionado com o mesmo, pode enviar um email para [ni@aefeup.pt](mailto:ni@aefeup.pt).
 
 
-Este documento foi atualizado pela última vez a 18 de outubro de 2025.
+Este documento foi atualizado pela última vez a 6 de dezembro de 2026.
