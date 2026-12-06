@@ -5,9 +5,6 @@ on:
   push:
     branches: [master, develop]
 
-env:
-  JAVA_VERSION: 21.x
-
 jobs:
   format:
     name: Format
@@ -42,11 +39,6 @@ jobs:
       - name: Clone repository
         uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
-        with:
-          java-version: ${{ env.JAVA_VERSION }}
-          distribution: zulu
-
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -75,11 +67,6 @@ jobs:
         working-directory: ./packages/uni_app
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          java-version: ${{ env.JAVA_VERSION }}
-          distribution: zulu
-
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
