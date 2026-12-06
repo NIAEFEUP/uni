@@ -89,23 +89,7 @@ class FederatedSessionUserInfo {
       if (constants.faculties.contains(code)) {
         return [code];
       }
-      const aliases = {
-        'arq': 'faup',
-        'direito': 'fdup',
-        'fade': 'fadeup',
-        'fba': 'fbaup',
-        'fc': 'fcup',
-        'fcna': 'fcnaup',
-        'fe': 'feup',
-        'ff': 'ffup',
-        'fl': 'flup',
-        'fm': 'fmup',
-        'fmd': 'fmdup',
-        'fpce': 'fpceup',
-        'letras': 'flup',
-        'med': 'fmup',
-      };
-      final mapped = aliases[code];
+      final mapped = constants.facultyEmailAliases[code];
       if (mapped != null && constants.faculties.contains(mapped)) {
         return [mapped];
       }
