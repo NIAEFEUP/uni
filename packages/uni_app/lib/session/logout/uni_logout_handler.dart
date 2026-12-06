@@ -15,7 +15,7 @@ class UniLogoutHandler extends LogoutHandler {
 
     // 1. Attempt token revocation via RFC 7009
     try {
-      await session.credential.revoke();
+      await session.credential.revoke().timeout(const Duration(seconds: 25));
     } catch (err, st) {
       unawaited(Sentry.captureException(err, stackTrace: st));
       // Best-effort revocation; continue to end-session URL

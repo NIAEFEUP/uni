@@ -24,6 +24,13 @@ Future<List<String>> getStudentFaculties(
     ).replace(queryParameters: {'pct_codigo': studentNumber}),
   );
 
+  if (response.statusCode < 200 || response.statusCode >= 300) {
+    throw http.ClientException(
+      'Faculty lookup failed with status ${response.statusCode}',
+      response.request?.url,
+    );
+  }
+
   final document = parse(response.body);
 
   final facultiesList = document
