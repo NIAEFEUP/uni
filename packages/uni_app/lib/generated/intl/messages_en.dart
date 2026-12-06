@@ -511,7 +511,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "policy_open_error": MessageLookupByLibrary.simpleMessage(
       "Could not open the link. Check your connection and try again.",
     ),
-    "policy_pending": MessageLookupByLibrary.simpleMessage("NIFEUP website"),
+    "policy_pending": MessageLookupByLibrary.simpleMessage("Uni on GitHub"),
     "press_again": MessageLookupByLibrary.simpleMessage("Press again to exit"),
     "print": MessageLookupByLibrary.simpleMessage("Print"),
     "print_balance": MessageLookupByLibrary.simpleMessage("Print balance"),

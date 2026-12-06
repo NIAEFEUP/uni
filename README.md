@@ -2,7 +2,7 @@
 
 <img src="./readme-src/icon.png" width="15%">
 
-<h3>uni, by NIFEUP</h3>
+<h3>uni, by NIAEFEUP</h3>
 
 [![Build badge](https://img.shields.io/github/actions/workflow/status/NIAEFEUP/uni/format_lint_test.yaml?branch=develop)](https://github.com/NIAEFEUP/uni/actions)
 [![Deploy badge](https://img.shields.io/github/actions/workflow/status/NIAEFEUP/uni/release.yaml?label=deploy&branch=develop)](https://github.com/NIAEFEUP/uni/actions)
@@ -16,7 +16,7 @@
 
 ## Overview
 
-**uni** is a cross-platform mobile application created by [NIFEUP](https://nifeup.com/) to help students at the University of Porto discover and manage academic information in one place. The app aggregates data from the college platform and other services to provide timely information such as schedules, exams, grades and useful campus resources.
+**uni** is a cross-platform mobile application created by [NIAEFEUP](https://niaefeup.pt/) to help students at the University of Porto discover and manage academic information in one place. The app aggregates data from the college platform and other services to provide timely information such as schedules, exams, grades and useful campus resources.
 
 ## Screenshots
 

@@ -23,12 +23,7 @@ class AboutPageViewState extends SecondaryPageViewState<AboutPageView> {
         Padding(
           padding: EdgeInsets.only(top: queryData.size.width / 12),
           child: SvgPicture.asset(
-            'assets/images/nifeup.svg',
-            semanticsLabel: 'NIFEUP',
-            colorFilter: ColorFilter.mode(
-              Theme.of(context).colorScheme.onSurface,
-              BlendMode.srcIn,
-            ),
+            'assets/images/logo_ni.svg',
             width: queryData.size.height / 7,
             height: queryData.size.height / 7,
           ),

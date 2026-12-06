@@ -62,7 +62,7 @@ class PolicyLinks extends StatelessWidget {
         if (pending && showFallback)
           TextButton(
             style: style,
-            onPressed: () => _open(context, nifeupWebsite),
+            onPressed: () => _open(context, uniProjectUrl),
             child: Text(l10n.policy_pending),
           ),
         if (!showTerms && uniPrivacyContact.isNotEmpty)

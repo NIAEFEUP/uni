@@ -2636,10 +2636,10 @@ class S {
     );
   }
 
-  /// `NIFEUP website`
+  /// `Uni on GitHub`
   String get policy_pending {
     return Intl.message(
-      'NIFEUP website',
+      'Uni on GitHub',
       name: 'policy_pending',
       desc: '',
       args: [],
