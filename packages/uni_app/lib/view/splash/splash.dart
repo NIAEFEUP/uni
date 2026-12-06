@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:uni/generated/l10n.dart';
 import 'package:uni/main.dart';
 import 'package:uni_ui/theme.dart';
 
@@ -80,9 +81,9 @@ class _SplashScreenViewState extends State<SplashScreenView> {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  const Text(
-                    'by NIAEFEUP',
-                    style: TextStyle(
+                  Text(
+                    S.of(context).splash_credit,
+                    style: const TextStyle(
                       color: Color(0xFFFFF5F3),
                       fontFamily: 'Roboto',
                       fontSize: 20,

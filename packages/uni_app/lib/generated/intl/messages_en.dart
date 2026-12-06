@@ -133,7 +133,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Do you really want to log out? Your local data will be deleted and you will have to log in again.",
     ),
     "consent": MessageLookupByLibrary.simpleMessage(
-      "I consent to this information being reviewed by NIAEFEUP and may be deleted at my request.",
+      "I consent to this information being reviewed by NIFEUP and may be deleted at my request.",
     ),
     "contact": MessageLookupByLibrary.simpleMessage("Contact (optional)"),
     "contacts": MessageLookupByLibrary.simpleMessage("Contacts"),
@@ -558,6 +558,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "snackbar": MessageLookupByLibrary.simpleMessage("Snackbar"),
     "snacks": MessageLookupByLibrary.simpleMessage("Snacks"),
     "some_error": MessageLookupByLibrary.simpleMessage("Some error!"),
+    "splash_credit": MessageLookupByLibrary.simpleMessage("by NIFEUP"),
     "spotted_an_error": MessageLookupByLibrary.simpleMessage(
       "Something not right?",
     ),
