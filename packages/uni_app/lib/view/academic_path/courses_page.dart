@@ -20,11 +20,11 @@ class CoursesPage extends ConsumerStatefulWidget {
 }
 
 class CoursesPageState extends ConsumerState<CoursesPage> {
-  var _courseUnitIndex = 0;
+  int? _selectedCourseFestId;
 
-  void _onCourseUnitSelected(int index) {
+  void _onCourseSelected(Course course) {
     setState(() {
-      _courseUnitIndex = index;
+      _selectedCourseFestId = course.festId;
     });
   }
 
@@ -118,7 +118,11 @@ class CoursesPageState extends ConsumerState<CoursesPage> {
       provider: profileProvider,
       builder: (context, ref, profile) {
         final courses = profile.courses;
-        final course = courses[_courseUnitIndex];
+        final selectedCourseIndex = courses.indexWhere(
+          (course) => course.festId == _selectedCourseFestId,
+        );
+        final courseIndex = selectedCourseIndex == -1 ? 0 : selectedCourseIndex;
+        final course = courses[courseIndex];
 
         return ListView(
           padding: const EdgeInsets.only(
@@ -137,8 +141,8 @@ class CoursesPageState extends ConsumerState<CoursesPage> {
                     conclusionYear: _getConclusionYear(course),
                   );
                 }).toList(),
-                onSelected: _onCourseUnitSelected,
-                selected: _courseUnitIndex,
+                onSelected: (index) => _onCourseSelected(courses[index]),
+                selected: courseIndex,
                 nowText: S.of(context).now,
               ),
             ),
