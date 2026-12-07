@@ -119,6 +119,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "class_registration": MessageLookupByLibrary.simpleMessage(
       "Class Registration",
     ),
+    "clear_search": MessageLookupByLibrary.simpleMessage("Clear search"),
     "close": MessageLookupByLibrary.simpleMessage("Close"),
     "coffee_machine": MessageLookupByLibrary.simpleMessage("Coffee Machine"),
     "collect_usage_stats": MessageLookupByLibrary.simpleMessage(

@@ -36,7 +36,8 @@ class ScheduleListView extends ConsumerWidget {
       final isSunday = weekday == DateTime.sunday;
 
       if (isSaturday || isSunday) {
-        return _lecturesOfDay(lectures, date).isNotEmpty;
+        return DateUtils.isSameDay(date, now) ||
+            _lecturesOfDay(lectures, date).isNotEmpty;
       }
       return true;
     }).toList();
@@ -135,6 +136,7 @@ class ScheduleListView extends ConsumerWidget {
                     date.isAfter(now) &&
                     _lecturesOfDay(lectures, date).isNotEmpty,
               ),
+        todayIndex: todayIndex == -1 ? null : todayIndex,
         tabEnabled: reorderedDates
             .map((date) => _lecturesOfDay(lectures, date).isNotEmpty)
             .toList(),
