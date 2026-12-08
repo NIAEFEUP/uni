@@ -125,6 +125,7 @@ class SchedulePageView extends ConsumerWidget {
                     date.isAfter(now) &&
                     _lecturesOfDay(lectures, date).isNotEmpty,
               ),
+        todayIndex: todayIndex == -1 ? null : todayIndex,
         tabEnabled: reorderedDates
             .map((date) => _lecturesOfDay(lectures, date).isNotEmpty)
             .toList(),
