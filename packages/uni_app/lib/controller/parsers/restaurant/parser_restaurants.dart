@@ -79,9 +79,9 @@ List<Restaurant> getRestaurantsFromHtml(Response response) {
       null,
       restaurantTuple.$2,
       restaurantTuple.$2,
-      restaurantTuple.$1,
-      2, // Hardcoded to Asprela Campus
       '',
+      2, // Hardcoded to Asprela Campus
+      restaurantTuple.$1,
       [],
       '',
       meals: meals,
