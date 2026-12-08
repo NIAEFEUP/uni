@@ -56,26 +56,33 @@ The more information you give, the easier it is to fix the bug and make uni even
 - [ ] I have synced my branch with the latest `develop`.
 - [ ] My code follows the project's [linting and formatting](https://github.com/niaefeup/uni/wiki/Code-Formatting-&-Linting) rules.
 - [ ] I have run [build_runner](https://github.com/niaefeup/uni/wiki/Code-Generation) if I modified any database entities or providers.
-- [ ] I have tested the changes an emulator or device.
+- [ ] I have tested the changes on an emulator or device.
 
 ## Useful Commands
+
+Run these from the repository root (the Flutter version is pinned in `.fvmrc`):
 
 ```bash
 # Dependencies
 fvm flutter pub get
 
-# Code quality (run in this order before committing)
-fvm dart fix --apply && fvm dart format . && fvm dart analyze .
+# Code quality (run in this order before committing; CI runs format and analyze)
+fvm dart fix --apply && fvm dart format . && fvm flutter analyze .
+```
+
+Run the rest from `packages/uni_app`:
+
+```bash
+cd packages/uni_app
 
 # Tests
-cd packages/uni_app
 fvm flutter test
 fvm flutter test test/path/to/test_file.dart   # single file
 
 # Code generation (ObjectBox, JsonSerializable, Mockito)
-fvm dart pub run build_runner build --delete-conflicting-outputs
+fvm dart run build_runner build --delete-conflicting-outputs
 
-# Localization — after editing .arb files in /l10n/
+# Localization — after editing the .arb files in packages/uni_app/lib/l10n/
 fvm dart pub global activate intl_utils 2.1.0
 fvm dart pub global run intl_utils:generate
 ```
@@ -96,10 +103,7 @@ You may notice that our codebase has lots of different code styles. That's what 
 
 However we appreciate that you follow the recent architecture that you can see on newer files like using Riverpod for providers and others.
 
-All your code must:
-- Be formatted using the format command stated above
-- Pass all the tests (if not, update the current tests)
-- Pass all the linter requirements
+Besides passing the [Useful Commands](#useful-commands) checks (update the existing tests if your change breaks them), your code must:
 - Follow our file naming convention
 - Be readable: keep variable names short and comment your code every time you feel it is not obvious to understand it
 
