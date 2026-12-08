@@ -2,14 +2,9 @@
 
 Reusable Flutter UI components and the theme for the uni app. It has **no app state**: no Riverpod, no SIGARRA, no storage. `uni_app` imports it as `package:uni_ui/...`. Repo-wide rules are in the [root AGENTS.md](../../AGENTS.md).
 
-## Commands (run inside `packages/uni_ui`)
+## Checking changes
 
-```bash
-flutter pub get
-dart format . && flutter analyze .
-```
-
-There are no tests in this package yet. Check changes by running `uni_app` and viewing the screens that use the widget, in light **and** dark mode.
+Format and analyze with the root guide's checks. There are no tests in this package yet. Check changes by running `uni_app` and viewing the screens that use the widget, in light **and** dark mode.
 
 ## What lives here
 
@@ -27,5 +22,4 @@ There are no tests in this package yet. Check changes by running `uni_app` and v
 - Keep internal imports as `package:uni_ui/...`.
 - Match the existing style: Material 3, rounded shapes, card-like surfaces.
 - Keep public APIs small. Only add a parameter if several callers need it. Renaming or removing a parameter breaks `uni_app`, so update its call sites in the same change.
-- No new dependencies unless Flutter plus the current packages can't do it cleanly.
 - Put new widgets in the nearest existing folder. If a change affects several widgets, change the shared helper in `common/` or `theme.dart` instead.

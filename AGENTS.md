@@ -20,9 +20,9 @@ Other top-level folders: `.github/` (CI, PR template, CONTRIBUTING), `whatsnew/`
 
 ## Toolchain
 
-- Flutter version is pinned in `.fvmrc`. Use `fvm flutter …` so you don't build with a different SDK.
-- For Nix users: Use the Nix dev shell from `flake.nix` / `.envrc`. The Flutter version is the one provided by the locked nix packages.
-- Install the format hook once: `sh pre-commit-hook.sh` (runs `dart format` on staged files).
+- Flutter version is pinned in `.fvmrc` (CI uses the same file). Use `fvm flutter …` / `fvm dart …` so you don't build with a different SDK.
+- Nix users: the dev shell from `flake.nix` / `.envrc` provides Flutter but not FVM, so drop the `fvm` prefix from the commands below. Its Flutter version comes from the locked Nix packages and may differ from `.fvmrc`.
+- Format hook: `sh pre-commit-hook.sh` (see [CONTRIBUTING](.github/CONTRIBUTING.md)). The hook calls plain `dart`, so it only works if `dart` is on your `PATH`. With FVM only, run the format check below before committing.
 
 ## Checks (same order as CI, `.github/workflows/format_lint_test.yaml`)
 
@@ -35,7 +35,7 @@ fvm flutter analyze .
 cd packages/uni_app && fvm flutter test      # CI only runs tests for uni_app
 ```
 
-A change is done only when all three pass.
+A change is done only when all of them pass.
 
 ## Repo-wide rules
 
@@ -46,10 +46,7 @@ A change is done only when all three pass.
 
 ## Git and PRs
 
-- Base branch is `develop` (not `master`).
-- Branch names follow conventional branching: `feat/…`, `fix/…`, `chore/…`, `docs/…`.
-- Commit messages follow conventional commits: `fix(ios): …`, `feat: …`.
-- PRs fill in `.github/pull_request_template.md`. UI changes need screenshots, light + dark mode, PT + EN text, text zoom and screen sizes checked.
-- Don't commit version bumps. CI does that (`Bump app version … [no ci]`).
+Follow the workflow in [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md): branch from `develop` (not `master`), conventional branch names and commits (`feat/…`, `fix(ios): …`), PR against `develop` using `.github/pull_request_template.md`. Setup and architecture background is in the [project wiki](https://github.com/niaefeup/uni/wiki).
 
-More background: [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md) and the [project wiki](https://github.com/niaefeup/uni/wiki).
+On top of that:
+- Don't commit version bumps. CI does that (`Bump app version … [no ci]`).

@@ -4,14 +4,14 @@ The Flutter app. It uses Riverpod for state, ObjectBox for local data, and gets 
 
 ## Commands (run inside `packages/uni_app`)
 
+The format/analyze/test checks are in the root guide. Package-specific commands:
+
 ```bash
-flutter pub get
-dart fix --apply && dart format . && flutter analyze .
-flutter test                                  # all tests
-flutter test test/unit/path/to/file_test.dart # one file
+fvm dart fix --apply                              # auto-fix lints before analyzing
+fvm flutter test test/unit/path/to/file_test.dart # run one test file
 
 # Code generation (ObjectBox, JsonSerializable, Mockito), then commit the output
-dart run build_runner build --delete-conflicting-outputs
+fvm dart run build_runner build --delete-conflicting-outputs
 
 # Localization, after editing lib/l10n/*.arb
 dart pub global activate intl_utils 2.1.0
@@ -73,7 +73,7 @@ class XyzNotifier extends CachedAsyncNotifier<Xyz?> {
 }
 ```
 
-- Pull-to-refresh → `refreshRemote()`. Discard local data (e.g. on logout) → `cleanupStoredData()` in `controller/cleanup.dart` (`invalidate()` alone only resets memory, so data reloads from storage). New providers must be added to its invalidate list.
+- Pull-to-refresh → `refreshRemote()`. Discard local data (e.g. on logout) → `cleanupStoredData()` in `controller/cleanup.dart` (`invalidate()` alone only resets memory, so data reloads from storage). New providers must be added to its invalidate list, and new ObjectBox boxes to the `removeAll()` calls in `Database.clear()`, otherwise their data survives logout.
 - After any `await`, check `ref.mounted` before touching `state`, or use the base class's `updateState`.
 
 ### Storage: pick the right layer
@@ -85,7 +85,8 @@ class XyzNotifier extends CachedAsyncNotifier<Xyz?> {
 | Session / credentials / tokens | `FlutterSecureStorage` via `PreferencesController` (never ObjectBox/SharedPreferences) |
 
 Changing an `@Entity`:
-1. Run `build_runner` and commit `objectbox.g.dart` + `objectbox-model.json`. ObjectBox handles added/removed fields on its own, so no migration is needed.
+1. Run `build_runner` and commit `objectbox.g.dart` + `objectbox-model.json`. ObjectBox handles **added/removed** fields on its own, so no migration is needed.
+2. **Renaming** a field looks like remove + add to ObjectBox, so existing values are lost. Keep the old `@Property(uid: …)` to preserve them. **Changing a field's type** also needs explicit handling. See [ObjectBox data model updates](https://docs.objectbox.io/advanced/data-model-updates).
 
 Changing a stored preference format:
 1. Add a migration in `controller/local_storage/migrations/migrations.dart`, add a `case` in `MigrationController`, and **increment `currentPreferencesVersion`**. If you skip the increment, existing users never run the migration.
