@@ -356,6 +356,15 @@ class NotificationManager {
     await _localNotificationsPlugin.cancel(id: notification.id);
   }
 
+  /// Cancels every notification the OS still has queued to deliver.
+  ///
+  /// Used on logout: a reminder scheduled for the old account must not fire
+  /// after the session that created it is gone.
+  static Future<void> cancelAllPendingNotifications() async {
+    await _ensurePluginInitialized();
+    await _localNotificationsPlugin.cancelAllPendingNotifications();
+  }
+
   /// Whether [id] still has a scheduled notification waiting to fire.
   static Future<bool> _hasPendingSchedule(int id) async {
     final pending = await _localNotificationsPlugin
