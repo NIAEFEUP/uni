@@ -86,7 +86,7 @@ class RestaurantFetcher {
   }
 
   final sigarraMenuEndpoints = <String>[
-    '${NetworkRouter.getBaseUrl('feup')}CANTINA.EMENTASHOW',
+    '${NetworkRouter.getBaseUrl(Faculty.feup.name)}CANTINA.EMENTASHOW', // for Restaurante do INEGI and Bar INESC TEC (the remaining restaurants come from UP Menus API and Multirest)
   ];
 
   Future<List<Restaurant>> fetchSigarraRestaurants(Session session) async {
@@ -101,9 +101,11 @@ class RestaurantFetcher {
         final sigarraRestaurants = getRestaurantsFromHtml(response);
         restaurants.addAll(
           sigarraRestaurants.where(
-            (r) => r.namePt != 'Cafetaria - Restaurante FEUP',
+            (r) =>
+                r.namePt !=
+                'Cafetaria - Restaurante FEUP', // this restaurant is covered by fetchMultirestRestaurants
           ),
-        ); // this restaurant is covered by fetchMultirestRestaurants
+        );
       }
     });
 

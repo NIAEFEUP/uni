@@ -30,7 +30,11 @@ List<Restaurant> getRestaurantsFromHtml(Response response) {
     final format = DateFormat('d-M-y');
     while (next != null && next.attributes['name'] == null) {
       next = next.nextElementSibling;
-      if (next!.classes.contains('dados')) {
+      if (next == null) {
+        break;
+      }
+
+      if (next.classes.contains('dados')) {
         // It's the menu table
         final rows = next.querySelectorAll('tr');
         // Check if is empty
