@@ -1,7 +1,9 @@
-import 'package:intl/intl.dart';
+import 'package:flutter/material.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:objectbox/objectbox.dart';
-import 'package:uni/generated/l10n.dart';
+import 'package:uni/generated/l10n/l10n.dart';
+import 'package:uni/model/entities/app_locale.dart';
+import 'package:uni/utils/date_time_formatter.dart';
 
 part '../../generated/model/entities/calendar_event.g.dart';
 
@@ -23,25 +25,23 @@ class CalendarEvent {
   int? uniqueId;
 
   /// Formats the event's date range into a two-part list: [dateRange, year].
-  /// Returns ['TBD', ''] if startDate is null.
-  List<String> get formattedPeriod {
+  /// Returns ['TBD', ''] when both startDate and endDate are null.
+  List<String> getFormattedPeriod(BuildContext context, AppLocale locale) {
     if (startDate == null && endDate == null) {
-      return ['TBD', ''];
+      return [S.of(context).tbd, ''];
     }
 
     if (startDate == null && endDate != null) {
-      final monthFormatter = DateFormat.MMM('pt');
       final day = endDate!.day.toString();
-      final month = monthFormatter.format(endDate!);
-      return ['${S.current.until} $day $month', endDate!.year.toString()];
+      final month = endDate!.shortMonth(locale);
+      return ['${S.of(context).until} $day $month', endDate!.year.toString()];
     }
 
-    final monthFormatter = DateFormat.MMM('pt');
     final period = <String>[];
     String timePeriod;
 
     final year = startDate!.year.toString();
-    final month = monthFormatter.format(startDate!);
+    final month = startDate!.shortMonth(locale);
     final day = startDate!.day.toString();
 
     if (endDate == null || startDate == endDate) {
@@ -54,20 +54,20 @@ class CalendarEvent {
 
     final dayEnd = endDate!.day.toString();
     final yearEnd = endDate!.year.toString();
-    final monthEnd = monthFormatter.format(endDate!);
+    final monthEnd = endDate!.shortMonth(locale);
 
     if (year == yearEnd) {
       if (month == monthEnd) {
-        timePeriod = '$day-$dayEnd $month'; // e.g., 1-5 Fev
+        timePeriod = '$day-$dayEnd $month'; // e.g., 1-5 fev
       } else {
-        timePeriod = '$day $month - $dayEnd $monthEnd'; // e.g., 30 Jan - 5 Fev
+        timePeriod = '$day $month - $dayEnd $monthEnd'; // e.g., 30 jan - 5 fev
       }
       period
         ..add(timePeriod)
         ..add(year);
     } else {
       timePeriod =
-          '$day $month  - $dayEnd $monthEnd'; // e.g., 30 Jan 2023 - 5 Fev 2024
+          '$day $month - $dayEnd $monthEnd'; // e.g., 30 jan 2023 - 5 fev 2024
 
       period
         ..add(timePeriod)
