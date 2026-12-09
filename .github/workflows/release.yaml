@@ -211,7 +211,7 @@ jobs:
   release_ios:
     name: Build & Deploy iOS
     needs: version_bump
-    runs-on: macos-latest
+    runs-on: xcode-27
     environment: ${{ github.ref_name }}
     defaults:
       run:
