@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -6,26 +7,23 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logger/logger.dart';
-import 'package:plausible_analytics/navigator_observer.dart';
-import 'package:plausible_analytics/plausible_analytics.dart';
-import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:ua_client_hints/ua_client_hints.dart';
 import 'package:uni/controller/background_workers/background_callback.dart';
 import 'package:uni/controller/cleanup.dart';
 import 'package:uni/controller/fetchers/core/terms_and_conditions_fetcher.dart';
 import 'package:uni/controller/local_storage/migrations/migration_controller.dart';
 import 'package:uni/controller/local_storage/preferences_controller.dart';
+import 'package:uni/controller/local_storage/private_files.dart';
 import 'package:uni/generated/l10n.dart';
 import 'package:uni/model/entities/course_units/course_unit.dart';
 import 'package:uni/model/entities/course_units/sheet.dart';
 import 'package:uni/model/providers/mocks/mock_exam_provider.dart';
 import 'package:uni/model/providers/mocks/mock_lecture_provider.dart';
-import 'package:uni/model/providers/plausible/plausible_provider.dart';
 import 'package:uni/model/providers/riverpod/exam_provider.dart';
 import 'package:uni/model/providers/riverpod/lecture_provider.dart';
 import 'package:uni/model/providers/riverpod/profile_provider.dart';
 import 'package:uni/model/providers/riverpod/theme_provider.dart';
+import 'package:uni/observability/telemetry.dart';
 import 'package:uni/utils/navigation_items.dart';
 import 'package:uni/view/about/about.dart';
 import 'package:uni/view/academic_path/academic_path.dart';
@@ -52,10 +50,6 @@ import 'package:workmanager/workmanager.dart';
 
 import 'controller/local_storage/database/database.dart';
 
-SentryEvent? beforeSend(SentryEvent event) {
-  return event.level == SentryLevel.info ? event : null;
-}
-
 Future<String> firstRoute() async {
   final savedSession = await PreferencesController.getSavedSession();
 
@@ -72,22 +66,48 @@ Future<void> main() async {
 
   PreferencesController.prefs = await SharedPreferences.getInstance();
 
-  await MigrationController.runMigrations();
-
-  unawaited(cleanupCachedFiles());
-
-  // Initialize WorkManager for background tasks
   await Workmanager().initialize(workerStartCallback);
+  if (PreferencesController.localDataResetPending) {
+    await eraseLocalData();
+  }
 
-  // NoSQL database initialization
-  await Database().init();
+  try {
+    await removeLegacySentryCache();
+  } on FileSystemException catch (_) {
+    Logger().w('Could not clear the retired telemetry cache');
+  }
+
+  try {
+    await Telemetry.setEnabled(PreferencesController.getUsageStatsToggle());
+  } on Exception catch (_) {
+    Logger().w('Could not start telemetry');
+  }
+  PreferencesController.onStatsToggle.listen((enabled) async {
+    try {
+      await Telemetry.setEnabled(enabled);
+    } on Exception catch (_) {
+      Logger().w('Could not update telemetry');
+    }
+  });
+
+  await MigrationController.runMigrations();
+  try {
+    await Database().init();
+    await PrivateFiles().migrateLegacy();
+    await cleanupCachedFiles();
+  } on Exception catch (error, stack) {
+    Telemetry.report(Operation.cacheRead, error, stack);
+    Logger().w('Could not prepare encrypted local data');
+  }
 
   // Read environment, which may include app tokens
   await dotenv.load(fileName: 'assets/env/.env', isOptional: true).onError((
     error,
     stackTrace,
   ) {
-    Sentry.captureException(error, stackTrace: stackTrace);
+    if (error != null) {
+      Telemetry.report(Operation.startup, error, stackTrace);
+    }
     Logger().e(
       'Error loading .env file: $error',
       error: error,
@@ -95,44 +115,20 @@ Future<void> main() async {
     );
   });
 
-  final plausibleUrl = dotenv.env['PLAUSIBLE_URL'];
-  final plausibleDomain = dotenv.env['PLAUSIBLE_DOMAIN'];
-
-  final ua = await userAgent();
-
-  final plausible = plausibleUrl != null && plausibleDomain != null
-      ? Plausible(plausibleUrl, plausibleDomain, userAgent: ua)
-      : null;
-
-  if (plausible == null) {
-    Logger().w('Plausible is not enabled');
-  }
-
   const route = '/splash';
 
   const useMockSchedule = bool.fromEnvironment('MOCK_SCHEDULE');
   const useMockExams = bool.fromEnvironment('MOCK_EXAMS');
 
-  await SentryFlutter.init(
-    (options) {
-      options.dsn =
-          'https://a2661645df1c4992b24161010c5e0ecb@o553498.ingest.sentry.io/5680848';
-    },
-    appRunner: () {
-      runApp(
-        ProviderScope(
-          overrides: [
-            if (useMockSchedule)
-              lectureProvider.overrideWith(MockLectureNotifier.new),
-            if (useMockExams) examProvider.overrideWith(MockExamNotifier.new),
-          ],
-          child: PlausibleProvider(
-            plausible: plausible,
-            child: const Application(route),
-          ),
-        ),
-      );
-    },
+  runApp(
+    ProviderScope(
+      overrides: [
+        if (useMockSchedule)
+          lectureProvider.overrideWith(MockLectureNotifier.new),
+        if (useMockExams) examProvider.overrideWith(MockExamNotifier.new),
+      ],
+      child: const Application(route),
+    ),
   );
 }
 
@@ -152,18 +148,6 @@ class Application extends ConsumerStatefulWidget {
 
 /// Manages the app depending on its current state
 class ApplicationState extends ConsumerState<Application> {
-  final navigatorObservers = <NavigatorObserver>[];
-
-  @override
-  void initState() {
-    super.initState();
-
-    final plausible = ref.read(plausibleProvider);
-    if (plausible != null) {
-      navigatorObservers.add(PlausibleNavigatorObserver(plausible));
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     ref.watch(profileProvider);
@@ -193,7 +177,6 @@ class ApplicationState extends ConsumerState<Application> {
             ],
             supportedLocales: S.delegate.supportedLocales,
             initialRoute: widget.initialRoute,
-            navigatorObservers: navigatorObservers,
             onGenerateRoute: (settings) {
               final args = settings.arguments;
               final courseUnit = args is CourseUnit ? args : null;

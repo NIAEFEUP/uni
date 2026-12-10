@@ -1,9 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logger/logger.dart';
+import 'package:uni/controller/local_storage/local_data_lifetime.dart';
 import 'package:uni/controller/local_storage/preferences_controller.dart';
+import 'package:uni/observability/telemetry.dart';
 
 abstract class CachedAsyncNotifier<T> extends AsyncNotifier<T?> {
   Duration? get cacheDuration;
+
+  Operation get refreshOperation => Operation.academicRefresh;
 
   Future<T?> loadFromStorage();
 
@@ -34,7 +38,7 @@ abstract class CachedAsyncNotifier<T> extends AsyncNotifier<T?> {
   }
 
   void _updateState(T? newState, {bool updateTimestamp = true}) {
-    if (!ref.mounted) {
+    if (!ref.mounted || !LocalDataLifetime.acceptsWrites) {
       return;
     }
 
@@ -49,16 +53,12 @@ abstract class CachedAsyncNotifier<T> extends AsyncNotifier<T?> {
   }
 
   void _updateError(Object error, [StackTrace? stackTrace]) {
-    if (!ref.mounted) {
+    if (!ref.mounted || !LocalDataLifetime.acceptsWrites) {
       return;
     }
 
     state = AsyncError(error, stackTrace ?? StackTrace.current);
-    Logger().e(
-      'Error in $runtimeType: $error',
-      error: error,
-      stackTrace: stackTrace,
-    );
+    Logger().e('Error in $runtimeType', stackTrace: stackTrace);
   }
 
   Future<T?> _safeExecute(
@@ -80,14 +80,14 @@ abstract class CachedAsyncNotifier<T> extends AsyncNotifier<T?> {
   }
 
   @override
-  Future<T?> build() async {
+  Future<T?> build() => LocalDataLifetime.track(() async {
     _lastUpdateTime = PreferencesController.getLastDataClassUpdateTime(
       runtimeType.toString(),
     );
 
     Logger().d('Loading $runtimeType from storage...');
     final localData = await _safeExecute(
-      loadFromStorage,
+      () => Telemetry.measure(Operation.cacheRead, loadFromStorage),
       updateTimestamp: false,
     );
 
@@ -103,15 +103,25 @@ abstract class CachedAsyncNotifier<T> extends AsyncNotifier<T?> {
     }
 
     return localData;
-  }
+  });
 
-  Future<T?> refreshRemote() async {
+  Future<T?> refreshRemote() => LocalDataLifetime.track(() {
+    var outcome = Outcome.success;
+    return Telemetry.measure(
+      refreshOperation,
+      () => _refreshRemote((result) => outcome = result),
+      classifyResult: (_) => outcome,
+    );
+  });
+
+  Future<T?> _refreshRemote(void Function(Outcome) trackOutcome) async {
     Logger().d('Refreshing $runtimeType from remote...');
+    final cachedValue = state.value;
     try {
       state = const AsyncLoading();
       final result = await loadFromRemote();
 
-      if (!ref.mounted) {
+      if (!ref.mounted || !LocalDataLifetime.acceptsWrites) {
         return result;
       }
 
@@ -121,18 +131,30 @@ abstract class CachedAsyncNotifier<T> extends AsyncNotifier<T?> {
         return result;
       }
 
+      trackOutcome(
+        _invalidLocalData(cachedValue) ? Outcome.unavailable : Outcome.cached,
+      );
       return _handleRemoteFailure(
-        'Failed to refresh $runtimeType: No valid cache and remote fetch failed',
+        cachedValue,
+        'Failed to refresh $runtimeType',
       );
     } catch (err, st) {
-      return _handleRemoteFailure(err, st);
+      final outcome = Telemetry.classify(err);
+      Telemetry.report(refreshOperation, err, st, outcome: outcome);
+      trackOutcome(
+        _invalidLocalData(cachedValue) ? Outcome.unavailable : Outcome.cached,
+      );
+      return _handleRemoteFailure(cachedValue, err, st);
     }
   }
 
-  T? _handleRemoteFailure(Object error, [StackTrace? stackTrace]) {
-    final cachedValue = state.value;
+  T? _handleRemoteFailure(
+    T? cachedValue,
+    Object error, [
+    StackTrace? stackTrace,
+  ]) {
     if (cachedValue != null && !_invalidLocalData(cachedValue)) {
-      Logger().w('Falling back to cached data for $runtimeType due to: $error');
+      Logger().w('Falling back to cached data for $runtimeType');
       _updateState(cachedValue, updateTimestamp: false);
       return cachedValue;
     }

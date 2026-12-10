@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uni/controller/fetchers/academics/course_units/all_course_units_fetcher.dart';
@@ -121,7 +121,7 @@ class ProfileNotifier extends CachedAsyncNotifier<Profile?> {
     return printBalance;
   }
 
-  static Future<File?> fetchOrGetCachedProfilePicture(
+  static Future<Uint8List?> fetchOrGetCachedProfilePicture(
     Session session, {
     bool forceRetrieval = false,
     int? studentNumber,

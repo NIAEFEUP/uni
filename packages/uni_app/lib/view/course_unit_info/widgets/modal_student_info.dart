@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uni/controller/networking/url_launcher.dart';
@@ -21,11 +21,11 @@ class StudentInfoModal extends ConsumerWidget {
       children: [
         Column(
           children: [
-            FutureBuilder<File?>(
+            FutureBuilder<Uint8List?>(
               builder: (context, snapshot) => ModalPersonInfo(
                 name: student.name,
                 image: snapshot.hasData && snapshot.data != null
-                    ? Image(image: FileImage(snapshot.data!))
+                    ? Image(image: MemoryImage(snapshot.data!))
                     : Image.asset('assets/images/profile_placeholder.png'),
               ),
               future: ProfileNotifier.fetchOrGetCachedProfilePicture(

@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -278,14 +278,14 @@ class _InstructorCard extends ConsumerWidget {
             ),
           ],
         ),
-        child: FutureBuilder<File?>(
+        child: FutureBuilder<Uint8List?>(
           future: ProfileNotifier.fetchOrGetCachedProfilePicture(
             session,
             studentNumber: int.parse(instructor.code),
           ),
           builder: (context, snapshot) {
             final profileImage = snapshot.hasData && snapshot.data != null
-                ? FileImage(snapshot.data!)
+                ? MemoryImage(snapshot.data!)
                 : null;
 
             return InstructorCard(
@@ -322,7 +322,7 @@ class _LimitedInstructorsRow extends ConsumerWidget {
           (instructor) => _InstructorCard(instructor: instructor),
         ),
         if (remaining.isNotEmpty)
-          FutureBuilder<List<File?>>(
+          FutureBuilder<List<Uint8List?>>(
             future: Future.wait(
               remainingToShow.map(
                 (instructor) => ProfileNotifier.fetchOrGetCachedProfilePicture(
@@ -336,7 +336,7 @@ class _LimitedInstructorsRow extends ConsumerWidget {
                   snapshot.data
                       ?.map(
                         (file) => file != null
-                            ? FileImage(file) as ImageProvider
+                            ? MemoryImage(file) as ImageProvider
                             : null,
                       )
                       .toList() ??

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:uni/controller/background_workers/notifications.dart';
+import 'package:uni/controller/local_storage/preferences_controller.dart';
 import 'package:uni/generated/l10n.dart';
 import 'package:uni/utils/navigation_items.dart';
+import 'package:uni/view/about/widgets/policy_links.dart';
 import 'package:uni/view/introduction/widgets/exams_intro_page.dart';
 import 'package:uni/view/introduction/widgets/first_page.dart';
 import 'package:uni/view/introduction/widgets/map_intro_page.dart';
@@ -10,6 +12,8 @@ import 'package:uni/view/introduction/widgets/notifications_intro_page.dart';
 import 'package:uni/view/introduction/widgets/restaurants_intro_page.dart';
 import 'package:uni/view/introduction/widgets/schedule_intro_page.dart';
 import 'package:uni/view/introduction/widgets/services_intro_page.dart';
+import 'package:uni/view/widgets/toast_message.dart';
+import 'package:uni/view/widgets/uni_action_dialog.dart';
 
 class IntroductionScreenView extends StatefulWidget {
   const IntroductionScreenView({super.key});
@@ -79,7 +83,45 @@ class _IntroductionScreenViewState extends State<IntroductionScreenView>
     }
   }
 
-  void _finishIntro() {
+  bool _finishing = false;
+
+  Future<void> _finishIntro() async {
+    if (_finishing) {
+      return;
+    }
+    _finishing = true;
+    final optedIn = await showDialog<bool>(
+      context: context,
+      builder: (context) => UniActionDialog(
+        title: S.of(context).collect_usage_stats,
+        content: const TelemetryDisclosure(),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(S.of(context).skip),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(S.of(context).enable_telemetry),
+          ),
+        ],
+      ),
+    );
+    if (!mounted) {
+      return;
+    }
+    if (optedIn ?? false) {
+      try {
+        await PreferencesController.setUsageStatsToggle(value: true);
+      } catch (_) {
+        if (mounted) {
+          await ToastMessage.error(context, S.of(context).privacy_action_error);
+        }
+      }
+    }
+    if (!mounted) {
+      return;
+    }
     Navigator.of(
       context,
     ).pushReplacementNamed('/${NavigationItem.navPersonalArea.route}');

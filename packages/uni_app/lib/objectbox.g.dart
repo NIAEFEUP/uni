@@ -14,6 +14,7 @@ import 'package:objectbox/internal.dart'
 import 'package:objectbox/objectbox.dart' as obx;
 import 'package:objectbox_flutter_libs/objectbox_flutter_libs.dart';
 
+import 'controller/local_storage/database/encrypted_record.dart';
 import 'model/entities/calendar_event.dart';
 import 'model/entities/course.dart';
 import 'model/entities/course_units/course_unit.dart';
@@ -741,6 +742,35 @@ final _entities = <obx_int.ModelEntity>[
       ),
     ],
   ),
+  obx_int.ModelEntity(
+    id: const obx_int.IdUid(13, 6953594523816046341),
+    name: 'EncryptedRecord',
+    lastPropertyId: const obx_int.IdUid(3, 6464351487528505034),
+    flags: 0,
+    properties: <obx_int.ModelProperty>[
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(1, 8829176028842972468),
+        name: 'id',
+        type: 6,
+        flags: 1,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(2, 4378006574937332495),
+        name: 'category',
+        type: 9,
+        flags: 2080,
+        indexId: const obx_int.IdUid(2, 682433311911766792),
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(3, 6464351487528505034),
+        name: 'payload',
+        type: 23,
+        flags: 0,
+      ),
+    ],
+    relations: <obx_int.ModelRelation>[],
+    backlinks: <obx_int.ModelBacklink>[],
+  ),
 ];
 
 /// Shortcut for [obx.Store.new] that passes [getObjectBoxModel] and for Flutter
@@ -786,8 +816,8 @@ obx_int.ModelDefinition getObjectBoxModel() {
     // Typically, this is done with `dart run build_runner build`.
     generatorVersion: obx_int.GeneratorVersion.v2025_12_16,
     entities: _entities,
-    lastEntityId: const obx_int.IdUid(12, 5587795271338633280),
-    lastIndexId: const obx_int.IdUid(1, 8876662590373252145),
+    lastEntityId: const obx_int.IdUid(13, 6953594523816046341),
+    lastIndexId: const obx_int.IdUid(2, 682433311911766792),
     lastRelationId: const obx_int.IdUid(0, 0),
     lastSequenceId: const obx_int.IdUid(0, 0),
     retiredEntityUids: const [],
@@ -1731,6 +1761,41 @@ obx_int.ModelDefinition getObjectBoxModel() {
         return object;
       },
     ),
+    EncryptedRecord: obx_int.EntityDefinition<EncryptedRecord>(
+      model: _entities[12],
+      toOneRelations: (EncryptedRecord object) => [],
+      toManyRelations: (EncryptedRecord object) => {},
+      getId: (EncryptedRecord object) => object.id,
+      setId: (EncryptedRecord object, int id) {
+        object.id = id;
+      },
+      objectToFB: (EncryptedRecord object, fb.Builder fbb) {
+        final categoryOffset = fbb.writeString(object.category);
+        final payloadOffset = fbb.writeListInt8(object.payload);
+        fbb.startTable(4);
+        fbb.addInt64(0, object.id);
+        fbb.addOffset(1, categoryOffset);
+        fbb.addOffset(2, payloadOffset);
+        fbb.finish(fbb.endTable());
+        return object.id;
+      },
+      objectFromFB: (obx.Store store, ByteData fbData) {
+        final buffer = fb.BufferContext(fbData);
+        final rootOffset = buffer.derefObject(0);
+        final categoryParam = const fb.StringReader(
+          asciiOptimization: true,
+        ).vTableGet(buffer, rootOffset, 6, '');
+        final payloadParam =
+            const fb.Uint8ListReader(
+                  lazy: false,
+                ).vTableGet(buffer, rootOffset, 8, Uint8List(0))
+                as Uint8List;
+        final object = EncryptedRecord(categoryParam, payloadParam)
+          ..id = const fb.Int64Reader().vTableGet(buffer, rootOffset, 4, 0);
+
+        return object;
+      },
+    ),
   };
 
   return obx_int.ModelDefinition(model, bindings);
@@ -2243,5 +2308,23 @@ class Restaurant_ {
   /// see [Restaurant.meals]
   static final meals = obx.QueryBacklinkToMany<Meal, Restaurant>(
     Meal_.restaurant,
+  );
+}
+
+/// [EncryptedRecord] entity fields to define ObjectBox queries.
+class EncryptedRecord_ {
+  /// See [EncryptedRecord.id].
+  static final id = obx.QueryIntegerProperty<EncryptedRecord>(
+    _entities[12].properties[0],
+  );
+
+  /// See [EncryptedRecord.category].
+  static final category = obx.QueryStringProperty<EncryptedRecord>(
+    _entities[12].properties[1],
+  );
+
+  /// See [EncryptedRecord.payload].
+  static final payload = obx.QueryByteVectorProperty<EncryptedRecord>(
+    _entities[12].properties[2],
   );
 }

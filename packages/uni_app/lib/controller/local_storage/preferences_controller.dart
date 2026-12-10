@@ -5,6 +5,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:synchronized/synchronized.dart';
+import 'package:uni/controller/local_storage/local_data_lifetime.dart';
 import 'package:uni/model/entities/app_locale.dart';
 import 'package:uni/model/entities/exam.dart';
 import 'package:uni/session/flows/base/session.dart';
@@ -20,6 +22,8 @@ class PreferencesController {
   static const _version = 'preferences_version';
   static const _lastUpdateTimeKeySuffix = '_last_update_time';
   static const _userSession = 'user_session';
+  static const _localDataEpoch = 'local_data_epoch';
+  static const _resetPending = 'local_data_reset_pending';
   static const _termsAndConditions = 'terms_and_conditions';
   static const _areTermsAndConditionsAcceptedKey = 'is_t&c_accepted';
   static const _pedagogicalSurveysDismissedKey =
@@ -27,9 +31,8 @@ class PreferencesController {
   static const _pedagogicalSurveysShowDialogKey =
       'pedagogical_surveys_show_dialog';
   static const _tuitionNotificationsToggleKey = 'tuition_notification_toogle';
-  static const _usageStatsToggleKey = 'usage_stats_toogle';
+  static const _telemetryConsentKey = 'telemetry_consent_v1';
   static const _themeMode = 'theme_mode';
-  static const _isDataCollectionBannerViewedKey = 'data_collection_banner';
   static const _locale = 'app_locale';
   static const _lastCacheCleanUpDate = 'last_clean';
   static const _favoriteCards = 'favorite_cards';
@@ -89,6 +92,9 @@ class PreferencesController {
     String dataKey,
     DateTime dateTime,
   ) async {
+    if (!LocalDataLifetime.acceptsWrites) {
+      return;
+    }
     await prefs.setString(
       dataKey + _lastUpdateTimeKeySuffix,
       dateTime.toString(),
@@ -102,12 +108,17 @@ class PreferencesController {
 
   /// Saves the user's student number, password and faculties.
   static const _secureStorage = FlutterSecureStorage();
-  static Future<void> saveSession(Session session) async {
-    await _secureStorage.write(
-      key: _userSession,
-      value: jsonEncode(session.toJson()),
-    );
-  }
+  static final _sessionLock = Lock();
+  static Future<void> saveSession(Session session) =>
+      _sessionLock.synchronized(() async {
+        if (!LocalDataLifetime.acceptsWrites) {
+          return;
+        }
+        await _secureStorage.write(
+          key: _userSession,
+          value: jsonEncode(session.toJson()),
+        );
+      });
 
   static Future<Session?> getSavedSession() async {
     String? value;
@@ -115,7 +126,6 @@ class PreferencesController {
     try {
       value = await _secureStorage.read(key: _userSession);
     } catch (err) {
-      await _secureStorage.deleteAll();
       return null;
     }
 
@@ -167,16 +177,6 @@ class PreferencesController {
     return prefs.getBool(_pedagogicalSurveysShowDialogKey) ?? false;
   }
 
-  static Future<void> setDataCollectionBannerViewed({
-    required bool isViewed,
-  }) async {
-    await prefs.setBool(_isDataCollectionBannerViewedKey, isViewed);
-  }
-
-  static bool isDataCollectionBannerViewed() {
-    return prefs.getBool(_isDataCollectionBannerViewedKey) ?? false;
-  }
-
   /// Returns the hash of the last Terms and Conditions that have
   /// been accepted by the user.
   static String? getTermsAndConditionHash() {
@@ -224,14 +224,77 @@ class PreferencesController {
   }
 
   static DateTime getLastCleanUpDate() {
-    final date =
-        prefs.getString(_lastCacheCleanUpDate) ?? DateTime.now().toString();
-    return DateTime.parse(date);
+    final date = prefs.getString(_lastCacheCleanUpDate);
+    return DateTime.tryParse(date ?? '') ??
+        DateTime.fromMillisecondsSinceEpoch(0);
   }
 
-  static Future<void> removeSavedSession() async {
-    await _secureStorage.delete(key: _userSession);
+  static Future<void> removeSavedSession() =>
+      _sessionLock.synchronized(() => _secureStorage.delete(key: _userSession));
+
+  static bool get localDataResetPending =>
+      prefs.getBool(_resetPending) ?? false;
+
+  static Future<int> readLocalDataEpoch() async {
+    await prefs.reload();
+    return prefs.getInt(_localDataEpoch) ?? 0;
   }
+
+  static Future<void> beginLocalDataReset() async {
+    final epoch = await readLocalDataEpoch();
+    if (!await prefs.setBool(_resetPending, true) ||
+        !await prefs.setInt(_localDataEpoch, epoch + 1)) {
+      throw StateError('Could not record data reset');
+    }
+  }
+
+  static Future<void> clearLocalPreferences() async {
+    for (final key in prefs.getKeys()) {
+      if (key != _localDataEpoch && key != _resetPending) {
+        if (!await prefs.remove(key)) {
+          throw StateError('Could not clear local preference');
+        }
+      }
+    }
+  }
+
+  static Future<void> finishLocalDataReset() async {
+    await prefs.remove(_resetPending);
+  }
+
+  static Map<String, Object?> exportPreferences() => {
+    for (final key in const [
+      _areTermsAndConditionsAcceptedKey,
+      _termsAndConditions,
+      _pedagogicalSurveysDismissedKey,
+      _pedagogicalSurveysShowDialogKey,
+      _tuitionNotificationsToggleKey,
+      _telemetryConsentKey,
+      _themeMode,
+      _locale,
+      _favoriteCards,
+      _hiddenExams,
+      _favoriteRestaurants,
+      _filteredExamsTypes,
+      _semesterValue,
+      _schoolYearValue,
+      _serviceCardsIsGrid,
+      _selectedDishType,
+      _selectedDishTypes,
+      _isFavoriteRestaurantsFilterOn,
+      _selectedCampusFilter,
+      _isRestaurantReminderDismissed,
+      _selectedAccountFaculty,
+    ])
+      if (prefs.containsKey(key)) key: prefs.get(key),
+  };
+
+  static Map<String, Object?> exportRetrievalTimes() => {
+    for (final key in prefs.getKeys())
+      if (key.endsWith(_lastUpdateTimeKeySuffix))
+        key.substring(0, key.length - _lastUpdateTimeKeySuffix.length): prefs
+            .getString(key),
+  };
 
   static Future<void> setDefaultCards() async {
     await prefs.setStringList(
@@ -328,11 +391,29 @@ class PreferencesController {
   }
 
   static bool getUsageStatsToggle() {
-    return prefs.getBool(_usageStatsToggleKey) ?? true;
+    return !localDataResetPending &&
+        (prefs.getBool(_telemetryConsentKey) ?? false);
+  }
+
+  static int get telemetryGrant => prefs.getInt('telemetry_grant') ?? 0;
+
+  static Future<bool> reloadTelemetryConsent() async {
+    await prefs.reload();
+    return getUsageStatsToggle();
   }
 
   static Future<void> setUsageStatsToggle({required bool value}) async {
-    await prefs.setBool(_usageStatsToggleKey, value);
+    if (value &&
+        !getUsageStatsToggle() &&
+        !await prefs.setInt(
+          'telemetry_grant',
+          DateTime.now().microsecondsSinceEpoch,
+        )) {
+      throw StateError('Could not save telemetry grant');
+    }
+    if (!await prefs.setBool(_telemetryConsentKey, value)) {
+      throw StateError('Could not save telemetry consent');
+    }
     _statsToggleStreamController.add(value);
   }
 

@@ -4,8 +4,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logger/logger.dart';
-import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:uni/generated/l10n.dart';
+import 'package:uni/observability/telemetry.dart';
 import 'package:uni/view/widgets/expanded_image_label.dart';
 import 'package:uni/view/widgets/pages_layouts/general/widgets/bottom_navigation_bar.dart';
 import 'package:uni/view/widgets/pages_layouts/general/widgets/refresh_state.dart';
@@ -73,7 +73,7 @@ abstract class GeneralPageViewState<T extends ConsumerStatefulWidget>
           });
         } else {
           Logger().e('Failed to load page info: $err\n$st');
-          await Sentry.captureException(err, stackTrace: st);
+          Telemetry.report(Operation.pageLoad, err, st);
         }
       }
 

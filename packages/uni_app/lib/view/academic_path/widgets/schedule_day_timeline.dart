@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -71,7 +71,7 @@ class ScheduleDayTimeline extends ConsumerWidget {
           children: group.map((lecture) {
             return Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: FutureBuilder<File?>(
+              child: FutureBuilder<Uint8List?>(
                 future: ProfileNotifier.fetchOrGetCachedProfilePicture(
                   session!,
                   studentNumber: lecture.teacherId,
@@ -86,7 +86,7 @@ class ScheduleDayTimeline extends ConsumerWidget {
                     classNumber: showClassNumber ? lecture.classNumber : null,
                     teacherName: lecture.teacherName,
                     teacherPhoto: snapshot.hasData && snapshot.data != null
-                        ? Image(image: FileImage(snapshot.data!))
+                        ? Image(image: MemoryImage(snapshot.data!))
                         : Image.asset('assets/images/profile_placeholder.png'),
                     onTap: onLectureTap != null
                         ? () => onLectureTap!(lecture)

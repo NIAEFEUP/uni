@@ -1,8 +1,6 @@
-import 'dart:async';
-
 import 'package:http/http.dart' as http;
 import 'package:openid_client/openid_client.dart';
-import 'package:sentry_flutter/sentry_flutter.dart';
+import 'package:uni/observability/telemetry.dart';
 import 'package:uni/session/exception.dart';
 import 'package:uni/session/flows/base/initiator.dart';
 import 'package:uni/session/flows/federated/client.dart';
@@ -24,8 +22,7 @@ class FederatedSessionInitiator extends SessionInitiator {
     required AuthenticationException onError,
   }) {
     T reportExceptionAndFail<E extends Object>(E error, StackTrace st) {
-      unawaited(Sentry.captureException(error, stackTrace: st));
-      throw onError;
+      throw AuthenticationException(onError.message, onError.type, error);
     }
 
     return future
@@ -38,7 +35,10 @@ class FederatedSessionInitiator extends SessionInitiator {
     httpClient ??= FederatedDefaultClient();
 
     final issuer = await _handleOpenIdExceptions(
-      Issuer.discover(realm, httpClient: httpClient),
+      Telemetry.measure(
+        Operation.oidcDiscovery,
+        () => Issuer.discover(realm, httpClient: httpClient),
+      ),
       onError: const AuthenticationException('Failed to discover OIDC issuer'),
     );
 
@@ -57,7 +57,10 @@ class FederatedSessionInitiator extends SessionInitiator {
 
     final uri = await performAuthentication(flow);
     final credential = await _handleOpenIdExceptions(
-      flow.callback(uri.queryParameters),
+      Telemetry.measure(
+        Operation.oidcCallback,
+        () => flow.callback(uri.queryParameters),
+      ),
       onError: const AuthenticationException('Failed to execute flow callback'),
     );
 

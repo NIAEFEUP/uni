@@ -29,6 +29,7 @@ class UniIcons {
   static const caretUp = PhosphorIconsDuotone.caretUp;
   static const caretRight = PhosphorIconsRegular.caretRight;
 
+  static const trash = PhosphorIconsDuotone.trash;
   static const file = PhosphorIconsDuotone.file;
   static const fileDoc = PhosphorIconsDuotone.fileDoc;
   static const filePdf = PhosphorIconsDuotone.filePdf;

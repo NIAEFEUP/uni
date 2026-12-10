@@ -6,6 +6,7 @@ import 'package:uni/utils/navigation_items.dart';
 import 'package:uni/view/profile/widgets/app_version_text.dart';
 import 'package:uni/view/profile/widgets/locale_switch_button.dart';
 import 'package:uni/view/profile/widgets/notifications_dialog.dart';
+import 'package:uni/view/profile/widgets/privacy_data_settings.dart';
 import 'package:uni/view/profile/widgets/theme_switch_button.dart';
 import 'package:uni/view/profile/widgets/usage_stats_switch.dart';
 import 'package:uni_ui/cards/generic_card.dart';
@@ -18,7 +19,7 @@ class Settings extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 20),
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -44,6 +45,7 @@ class Settings extends StatelessWidget {
                 ProfileListTile(
                   icon: UniIcons.chartBar,
                   title: S.of(context).collect_usage_stats,
+                  subtitle: S.of(context).telemetry_disclosure,
                   trailing: const UsageStatsSwitch(),
                 ),
                 ProfileListTile(
@@ -58,6 +60,16 @@ class Settings extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            S.of(context).privacy_settings,
+            style: Theme.of(context).textTheme.headlineLarge,
+          ),
+          GenericCard(
+            tooltip: S.of(context).privacy_settings,
+            margin: const EdgeInsets.symmetric(vertical: 8),
+            child: const PrivacyDataSettings(),
           ),
           GenericCard(
             tooltip: S.of(context).leave_feedback,
