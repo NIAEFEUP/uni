@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:uni/generated/l10n.dart';
 import 'package:uni/model/entities/course.dart';
 import 'package:uni/model/entities/profile.dart';
@@ -106,8 +106,8 @@ class CoursesPageState extends ConsumerState<CoursesPage> {
       return '???';
     }
 
-    //TODO: This fix(finished courses the abbreviation is null) works when the
-    //app is in portuguese, but not in english. Where instead of LEIC it will be BICE.
+    // TODO: This fix(finished courses the abbreviation is null) works when the
+    // app is in portuguese, but not in english. Where instead of LEIC it will be BICE.
     return course.name!
         .replaceAll('Licenciatura', 'Licenciatura.')
         .replaceAll('Mestrado', 'Mestrado.')

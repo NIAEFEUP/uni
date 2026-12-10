@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class RestaurantMenuItem extends StatelessWidget {
   const RestaurantMenuItem({super.key, required this.name, required this.icon});

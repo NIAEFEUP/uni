@@ -1,5 +1,5 @@
 import 'package:animations/animations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:uni/controller/networking/network_router.dart';
 import 'package:uni/view/pedagogical_surveys_dialog.dart';
 import 'package:uni/view/terms_and_condition_dialog.dart';

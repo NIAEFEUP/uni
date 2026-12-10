@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ModalPersonInfo extends StatelessWidget {
   const ModalPersonInfo({this.image, required this.name});

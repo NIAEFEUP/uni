@@ -1,5 +1,5 @@
 import 'package:expansion_tile_card/expansion_tile_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Card with an expandable child
 abstract class GenericExpansionCard extends StatelessWidget {
