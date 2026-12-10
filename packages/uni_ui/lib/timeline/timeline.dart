@@ -8,6 +8,7 @@ class Timeline extends StatefulWidget {
     required this.content,
     required this.initialTab,
     required this.tabEnabled,
+    this.todayIndex,
     super.key,
   });
 
@@ -15,6 +16,7 @@ class Timeline extends StatefulWidget {
   final List<Widget> content;
   final int initialTab;
   final List<bool> tabEnabled;
+  final int? todayIndex;
 
   @override
   State<Timeline> createState() => _TimelineState();
@@ -173,6 +175,7 @@ class _TimelineState extends State<Timeline> {
                     int index = entry.key;
                     Widget tab = entry.value;
                     bool isSelected = _currentIndex == index;
+                    bool isToday = widget.todayIndex == index;
                     TextStyle textStyle = Theme.of(
                       context,
                     ).textTheme.bodyMedium!;
@@ -196,6 +199,7 @@ class _TimelineState extends State<Timeline> {
                                 : Colors.transparent,
                             child: DefaultTextStyle(
                               style: textStyle.copyWith(
+                                fontWeight: isToday ? FontWeight.w700 : null,
                                 color: widget.tabEnabled[index]
                                     ? (isSelected
                                           ? Theme.of(
