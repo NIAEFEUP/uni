@@ -244,7 +244,7 @@ class BugReportPageViewState extends SecondaryPageViewState<BugReportPageView> {
                     S.of(context).feedback_privacy_description_section,
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
-                  const PolicyLinks(showTerms: false),
+                  const PolicyLinks(),
                 ],
               ),
 
@@ -560,7 +560,7 @@ class BugReportPageViewState extends SecondaryPageViewState<BugReportPageView> {
               Text(S.of(context).feedback_reference),
               const SizedBox(height: 8),
               SelectableText(reference.toString()),
-              const PolicyLinks(showTerms: false),
+              const PolicyLinks(),
             ],
           ),
           actions: [

@@ -10,6 +10,7 @@ import 'package:logger/logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uni/controller/background_workers/background_callback.dart';
 import 'package:uni/controller/cleanup.dart';
+import 'package:uni/controller/fetchers/core/terms_and_conditions_fetcher.dart';
 import 'package:uni/controller/local_storage/migrations/migration_controller.dart';
 import 'package:uni/controller/local_storage/preferences_controller.dart';
 import 'package:uni/controller/local_storage/private_files.dart';
@@ -56,6 +57,7 @@ Future<String> firstRoute() async {
     return '/${NavigationItem.navPersonalArea.route}';
   }
 
+  await acceptTermsAndConditions();
   return '/${NavigationItem.navLogin.route}';
 }
 

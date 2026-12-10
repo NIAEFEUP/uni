@@ -6,9 +6,7 @@ on:
   workflow_dispatch:
 
 env:
-  UNI_TERMS_URL: ${{ vars.UNI_TERMS_URL }}
   UNI_PRIVACY_URL: ${{ vars.UNI_PRIVACY_URL }}
-  UNI_TERMS_VERSION: ${{ vars.UNI_TERMS_VERSION }}
   UNI_PRIVACY_CONTACT: ${{ vars.UNI_PRIVACY_CONTACT }}
 
 concurrency:
@@ -193,9 +191,7 @@ jobs:
         run: |
           flutter pub get
           flutter build appbundle \
-            "--dart-define=UNI_TERMS_URL=${UNI_TERMS_URL:?Set the release repository variable}" \
             "--dart-define=UNI_PRIVACY_URL=${UNI_PRIVACY_URL:?Set the release repository variable}" \
-            "--dart-define=UNI_TERMS_VERSION=${UNI_TERMS_VERSION:?Set the release repository variable}" \
             "--dart-define=UNI_PRIVACY_CONTACT=${UNI_PRIVACY_CONTACT:?Set the release repository variable}"
 
       - name: Upload to Play Store (Beta)
@@ -316,9 +312,7 @@ jobs:
           EOF
           
           flutter build ipa --export-options-plist=ios/ExportOptions.plist \
-            "--dart-define=UNI_TERMS_URL=${UNI_TERMS_URL:?Set the release repository variable}" \
             "--dart-define=UNI_PRIVACY_URL=${UNI_PRIVACY_URL:?Set the release repository variable}" \
-            "--dart-define=UNI_TERMS_VERSION=${UNI_TERMS_VERSION:?Set the release repository variable}" \
             "--dart-define=UNI_PRIVACY_CONTACT=${UNI_PRIVACY_CONTACT:?Set the release repository variable}"
 
       - name: Find IPA path

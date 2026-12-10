@@ -22,8 +22,9 @@ import 'package:uni/view/login/widgets/f_login_button.dart';
 import 'package:uni/view/login/widgets/inputs.dart';
 import 'package:uni/view/login/widgets/remember_me_checkbox.dart';
 import 'package:uni/view/login/widgets/terms_and_conditions_button.dart';
-import 'package:uni/view/terms_and_condition_dialog.dart';
+import 'package:uni/view/profile/widgets/privacy_data_settings.dart';
 import 'package:uni/view/widgets/toast_message.dart';
+import 'package:uni/view/widgets/uni_action_dialog.dart';
 import 'package:uni_ui/modal/modal.dart';
 import 'package:uni_ui/theme.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -79,14 +80,6 @@ class LoginPageViewState extends ConsumerState<LoginPageView> {
           _loggingIn = true;
         });
 
-        if (await TermsAndConditionDialog.buildIfTermsChanged(context) !=
-                TermsAndConditionsState.accepted ||
-            !mounted) {
-          if (mounted) {
-            setState(() => _loggingIn = false);
-          }
-          return;
-        }
         final initiator = CredentialsSessionInitiator(
           username: user,
           password: pass,
@@ -167,11 +160,6 @@ class LoginPageViewState extends ConsumerState<LoginPageView> {
     }
     setState(() => _loggingIn = true);
     try {
-      if (await TermsAndConditionDialog.buildIfTermsChanged(context) !=
-              TermsAndConditionsState.accepted ||
-          !mounted) {
-        return;
-      }
       await Telemetry.measure(
         Operation.federatedLogin,
         () => sessionNotifier.login(
@@ -380,9 +368,18 @@ class LoginPageViewState extends ConsumerState<LoginPageView> {
                       ),
                     ),
                   ),
-                  const Align(
-                    alignment: Alignment(0, 0.88),
-                    child: TermsAndConditionsButton(),
+                  Align(
+                    alignment: const Alignment(0, 0.88),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const TermsAndConditionsButton(),
+                        TextButton(
+                          onPressed: _showPrivacySettings,
+                          child: Text(S.of(context).privacy_settings),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -392,6 +389,20 @@ class LoginPageViewState extends ConsumerState<LoginPageView> {
       ),
     );
   }
+
+  Future<void> _showPrivacySettings() => showDialog<void>(
+    context: context,
+    builder: (context) => UniActionDialog(
+      title: S.of(context).privacy_settings,
+      content: const PrivacyDataSettings(),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(MaterialLocalizations.of(context).closeButtonLabel),
+        ),
+      ],
+    ),
+  );
 
   Future<void> _showAlternativeLogin() {
     return showDialog<void>(

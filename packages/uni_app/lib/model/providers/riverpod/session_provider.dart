@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uni/controller/background_workers/notifications.dart';
+import 'package:uni/controller/fetchers/core/terms_and_conditions_fetcher.dart';
 import 'package:uni/controller/local_storage/local_data_lifetime.dart';
 import 'package:uni/controller/local_storage/preferences_controller.dart';
 import 'package:uni/controller/networking/network_router.dart';
@@ -101,6 +102,8 @@ class SessionNotifier extends CachedAsyncNotifier<Session?> {
           }
         });
       }
+
+      await acceptTermsAndConditions();
     }),
   );
 }

@@ -98,7 +98,7 @@ class _PrivacyDataSettingsState extends State<PrivacyDataSettings> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(l10n.privacy_boundary, style: theme.textTheme.bodyMedium),
-              const PolicyLinks(showTerms: false),
+              const PolicyLinks(),
             ],
           ),
         ),

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:uni/controller/privacy/policy_configuration.dart';
 import 'package:uni/view/about/widgets/policy_links.dart';
 import 'package:uni/view/about/widgets/terms_and_conditions.dart';
 import 'package:uni/view/widgets/pages_layouts/secondary/secondary.dart';
@@ -32,7 +31,7 @@ class AboutPageViewState extends SecondaryPageViewState<AboutPageView> {
           padding: EdgeInsets.symmetric(horizontal: 20),
           child: PolicyLinks(showFallback: true),
         ),
-        if (uniTermsUrl.isEmpty) const Center(child: TermsAndConditions()),
+        const Center(child: TermsAndConditions()),
       ],
     );
   }

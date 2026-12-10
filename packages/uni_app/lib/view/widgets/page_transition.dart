@@ -1,6 +1,8 @@
 import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
+import 'package:uni/controller/networking/network_router.dart';
 import 'package:uni/view/pedagogical_surveys_dialog.dart';
+import 'package:uni/view/terms_and_condition_dialog.dart';
 
 /// Transition used between pages
 class PageTransition {
@@ -11,12 +13,18 @@ class PageTransition {
     required Widget page,
     required RouteSettings settings,
     bool maintainState = true,
+    bool checkTermsAndConditions = true,
     bool checkPedagogicalSurveys = true,
   }) {
     return PageRouteBuilder(
       pageBuilder: (context, animation, secondaryAnimation) {
         if (_isFirstPageTransition) {
           _isFirstPageTransition = false;
+          if (checkTermsAndConditions) {
+            WidgetsBinding.instance.addPostFrameCallback(
+              (_) => requestTermsAndConditionsAcceptanceIfNeeded(context),
+            );
+          }
           if (checkPedagogicalSurveys) {
             WidgetsBinding.instance.addPostFrameCallback(
               (_) => requestPedagogicalSurveysIfNeeded(context),
@@ -68,6 +76,23 @@ class PageTransition {
         );
       },
     );
+  }
+
+  static Future<void> requestTermsAndConditionsAcceptanceIfNeeded(
+    BuildContext context,
+  ) async {
+    if (context.mounted) {
+      final termsAcceptance = await TermsAndConditionDialog.buildIfTermsChanged(
+        context,
+      );
+
+      switch (termsAcceptance) {
+        case TermsAndConditionsState.accepted:
+          return;
+        case TermsAndConditionsState.rejected:
+          await NetworkRouter.authenticationController?.close();
+      }
+    }
   }
 
   static Future<void> requestPedagogicalSurveysIfNeeded(
