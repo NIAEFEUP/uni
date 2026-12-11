@@ -32,6 +32,8 @@ class ProfileNotifier extends CachedAsyncNotifier<Profile?> {
       ?..courses = Database().courses
       ..courseUnits = Database().courseUnits;
 
+    profile?.sortCoursesByAttendance();
+
     return profile;
   }
 
