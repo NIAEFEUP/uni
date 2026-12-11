@@ -14,6 +14,7 @@ import 'package:objectbox/internal.dart'
 import 'package:objectbox/objectbox.dart' as obx;
 import 'package:objectbox_flutter_libs/objectbox_flutter_libs.dart';
 
+import 'model/entities/announcement.dart';
 import 'model/entities/calendar_event.dart';
 import 'model/entities/course.dart';
 import 'model/entities/course_units/course_unit.dart';
@@ -741,6 +742,40 @@ final _entities = <obx_int.ModelEntity>[
       ),
     ],
   ),
+  obx_int.ModelEntity(
+    id: const obx_int.IdUid(13, 1276714752385321945),
+    name: 'Announcement',
+    lastPropertyId: const obx_int.IdUid(4, 877206330778132753),
+    flags: 0,
+    properties: <obx_int.ModelProperty>[
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(1, 2988411498361634987),
+        name: 'id',
+        type: 6,
+        flags: 1,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(2, 4701670981978896141),
+        name: 'title',
+        type: 9,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(3, 5021209819933722954),
+        name: 'image',
+        type: 9,
+        flags: 0,
+      ),
+      obx_int.ModelProperty(
+        id: const obx_int.IdUid(4, 877206330778132753),
+        name: 'link',
+        type: 9,
+        flags: 0,
+      ),
+    ],
+    relations: <obx_int.ModelRelation>[],
+    backlinks: <obx_int.ModelBacklink>[],
+  ),
 ];
 
 /// Shortcut for [obx.Store.new] that passes [getObjectBoxModel] and for Flutter
@@ -786,7 +821,7 @@ obx_int.ModelDefinition getObjectBoxModel() {
     // Typically, this is done with `dart run build_runner build`.
     generatorVersion: obx_int.GeneratorVersion.v2025_12_16,
     entities: _entities,
-    lastEntityId: const obx_int.IdUid(12, 5587795271338633280),
+    lastEntityId: const obx_int.IdUid(13, 1276714752385321945),
     lastIndexId: const obx_int.IdUid(1, 8876662590373252145),
     lastRelationId: const obx_int.IdUid(0, 0),
     lastSequenceId: const obx_int.IdUid(0, 0),
@@ -1731,6 +1766,54 @@ obx_int.ModelDefinition getObjectBoxModel() {
         return object;
       },
     ),
+    Announcement: obx_int.EntityDefinition<Announcement>(
+      model: _entities[12],
+      toOneRelations: (Announcement object) => [],
+      toManyRelations: (Announcement object) => {},
+      getId: (Announcement object) => object.id,
+      setId: (Announcement object, int id) {
+        object.id = id;
+      },
+      objectToFB: (Announcement object, fb.Builder fbb) {
+        final titleOffset = fbb.writeString(object.title);
+        final imageOffset = fbb.writeString(object.image);
+        final linkOffset = fbb.writeString(object.link);
+        fbb.startTable(5);
+        fbb.addInt64(0, object.id);
+        fbb.addOffset(1, titleOffset);
+        fbb.addOffset(2, imageOffset);
+        fbb.addOffset(3, linkOffset);
+        fbb.finish(fbb.endTable());
+        return object.id;
+      },
+      objectFromFB: (obx.Store store, ByteData fbData) {
+        final buffer = fb.BufferContext(fbData);
+        final rootOffset = buffer.derefObject(0);
+        final idParam = const fb.Int64Reader().vTableGet(
+          buffer,
+          rootOffset,
+          4,
+          0,
+        );
+        final titleParam = const fb.StringReader(
+          asciiOptimization: true,
+        ).vTableGet(buffer, rootOffset, 6, '');
+        final imageParam = const fb.StringReader(
+          asciiOptimization: true,
+        ).vTableGet(buffer, rootOffset, 8, '');
+        final linkParam = const fb.StringReader(
+          asciiOptimization: true,
+        ).vTableGet(buffer, rootOffset, 10, '');
+        final object = Announcement(
+          id: idParam,
+          title: titleParam,
+          image: imageParam,
+          link: linkParam,
+        );
+
+        return object;
+      },
+    ),
   };
 
   return obx_int.ModelDefinition(model, bindings);
@@ -2243,5 +2326,28 @@ class Restaurant_ {
   /// see [Restaurant.meals]
   static final meals = obx.QueryBacklinkToMany<Meal, Restaurant>(
     Meal_.restaurant,
+  );
+}
+
+/// [Announcement] entity fields to define ObjectBox queries.
+class Announcement_ {
+  /// See [Announcement.id].
+  static final id = obx.QueryIntegerProperty<Announcement>(
+    _entities[12].properties[0],
+  );
+
+  /// See [Announcement.title].
+  static final title = obx.QueryStringProperty<Announcement>(
+    _entities[12].properties[1],
+  );
+
+  /// See [Announcement.image].
+  static final image = obx.QueryStringProperty<Announcement>(
+    _entities[12].properties[2],
+  );
+
+  /// See [Announcement.link].
+  static final link = obx.QueryStringProperty<Announcement>(
+    _entities[12].properties[3],
   );
 }
