@@ -143,7 +143,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Tens a certeza de que queres terminar sessão? Os teus dados locais serão apagados e terás de iniciar sessão novamente.",
     ),
     "consent": MessageLookupByLibrary.simpleMessage(
-      "Consinto que esta informação seja revista pelo NIAEFEUP, podendo ser eliminada a meu pedido.",
+      "Consinto que esta informação seja revista pelo NIFEUP, podendo ser eliminada a meu pedido.",
     ),
     "contact": MessageLookupByLibrary.simpleMessage("Contacto (opcional)"),
     "contacts": MessageLookupByLibrary.simpleMessage("Contactos Gerais"),
@@ -578,6 +578,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "snackbar": MessageLookupByLibrary.simpleMessage("Snackbar"),
     "snacks": MessageLookupByLibrary.simpleMessage("Snacks"),
     "some_error": MessageLookupByLibrary.simpleMessage("Algum erro!"),
+    "splash_credit": MessageLookupByLibrary.simpleMessage("por NIFEUP"),
     "spotted_an_error": MessageLookupByLibrary.simpleMessage(
       "Algo não está bem?",
     ),

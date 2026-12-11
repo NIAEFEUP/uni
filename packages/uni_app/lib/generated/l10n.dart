@@ -329,10 +329,15 @@ class S {
     return Intl.message('Confirm', name: 'confirm', desc: '', args: []);
   }
 
-  /// `I consent to this information being reviewed by NIAEFEUP and may be deleted at my request.`
+  /// `by NIFEUP`
+  String get splash_credit {
+    return Intl.message('by NIFEUP', name: 'splash_credit', desc: '', args: []);
+  }
+
+  /// `I consent to this information being reviewed by NIFEUP and may be deleted at my request.`
   String get consent {
     return Intl.message(
-      'I consent to this information being reviewed by NIAEFEUP and may be deleted at my request.',
+      'I consent to this information being reviewed by NIFEUP and may be deleted at my request.',
       name: 'consent',
       desc: '',
       args: [],
