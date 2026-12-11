@@ -105,6 +105,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Visual Detail",
     ),
     "calendar": MessageLookupByLibrary.simpleMessage("Calendar"),
+    "calendar_view": MessageLookupByLibrary.simpleMessage("Calendar"),
     "cancel": MessageLookupByLibrary.simpleMessage("Cancel"),
     "change": MessageLookupByLibrary.simpleMessage("Change"),
     "change_password": MessageLookupByLibrary.simpleMessage("Change password"),
@@ -118,6 +119,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "class_registration": MessageLookupByLibrary.simpleMessage(
       "Class Registration",
     ),
+    "clear_search": MessageLookupByLibrary.simpleMessage("Clear search"),
     "close": MessageLookupByLibrary.simpleMessage("Close"),
     "coffee_machine": MessageLookupByLibrary.simpleMessage("Coffee Machine"),
     "collect_usage_stats": MessageLookupByLibrary.simpleMessage(
@@ -292,6 +294,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "library_occupation": MessageLookupByLibrary.simpleMessage(
       "Library Occupation",
     ),
+    "list_view": MessageLookupByLibrary.simpleMessage("List"),
     "load_error": MessageLookupByLibrary.simpleMessage(
       "Error loading the information",
     ),
@@ -536,7 +539,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "schedule_intro_message": MessageLookupByLibrary.simpleMessage(
       "Keep track of your daily classes and activities",
     ),
-    "clear_search": MessageLookupByLibrary.simpleMessage("Clear search"),
     "school_calendar": MessageLookupByLibrary.simpleMessage("School Calendar"),
     "search_here": MessageLookupByLibrary.simpleMessage("Search here"),
     "see_more": MessageLookupByLibrary.simpleMessage("See more"),
@@ -598,6 +600,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Having trouble signing in?",
     ),
     "tuition_fees": MessageLookupByLibrary.simpleMessage("Tuition Fees"),
+    "type": MessageLookupByLibrary.simpleMessage("Type"),
     "uc_info": MessageLookupByLibrary.simpleMessage("Open UC page"),
     "ucs": MessageLookupByLibrary.simpleMessage("UCS"),
     "unable_to_load_data": MessageLookupByLibrary.simpleMessage(
