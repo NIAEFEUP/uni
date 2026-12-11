@@ -1,10 +1,9 @@
+name: Checks
+
 on:
   pull_request:
   push:
     branches: [master, develop]
-
-env:
-  JAVA_VERSION: 21.x
 
 jobs:
   format:
@@ -19,31 +18,43 @@ jobs:
         with:
           flutter-version-file: .fvmrc
           cache: true
-      
-      - run: flutter pub get
+          pub-cache: false
+
+      - name: Cache Dart pub dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: ${{ runner.os }}-pub-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-pub-
+
+      - run: flutter pub get --offline --enforce-lockfile || flutter pub get --enforce-lockfile
 
       - run: dart format $(find . -type f -name "*.dart" -a -not -name "*.g.dart" -a -not -name "*.mocks.dart") --set-exit-if-changed
 
   lint:
     name: Lint
     runs-on: ubuntu-latest
-    needs: format
     steps:
       - name: Clone repository
         uses: actions/checkout@v4
-
-      - uses: actions/setup-java@v4
-        with:
-          java-version: ${{ env.JAVA_VERSION }}
-          distribution: zulu
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
           flutter-version-file: .fvmrc
           cache: true
+          pub-cache: false
 
-      - run: flutter pub get
+      - name: Cache Dart pub dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: ${{ runner.os }}-pub-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-pub-
+
+      - run: flutter pub get --offline --enforce-lockfile || flutter pub get --enforce-lockfile
 
       - run: |
           flutter analyze .
@@ -51,25 +62,31 @@ jobs:
   test:
     name: Test
     runs-on: ubuntu-latest
-    needs: lint
     defaults:
       run:
         working-directory: ./packages/uni_app
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          java-version: ${{ env.JAVA_VERSION }}
-          distribution: zulu
-
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
           flutter-version-file: .fvmrc
           cache: true
+          pub-cache: false
+
+      - name: Cache Dart pub dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: ${{ runner.os }}-pub-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-pub-
+
+      - name: Get dependencies
+        run: flutter pub get --offline --enforce-lockfile || flutter pub get --enforce-lockfile
 
       - name: Test with coverage
-        run: flutter test --coverage
+        run: flutter test --coverage --no-pub
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v4
