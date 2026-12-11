@@ -1,3 +1,4 @@
+import 'package:html/parser.dart' show parseFragment;
 import 'package:json_annotation/json_annotation.dart';
 import 'package:objectbox/objectbox.dart';
 
@@ -13,9 +14,8 @@ class News {
   });
 
   factory News.fromJson(Map<String, dynamic> json) {
-    final yoast = json['yoast_head_json'] as Map<String, dynamic>?;
-    final title = yoast?['title'] as String? ?? '';
-    final description = yoast?['og_description'] as String? ?? '';
+    final title = _renderedText(json, 'title');
+    final description = _renderedText(json, 'excerpt');
     final image = json['featured_image_src'] as String? ?? '';
     final link = json['link'] as String? ?? '';
 
@@ -25,6 +25,11 @@ class News {
       image: image,
       link: link,
     );
+  }
+
+  static String _renderedText(Map<String, dynamic> json, String field) {
+    final rendered = (json[field] as Map<String, dynamic>?)?['rendered'];
+    return parseFragment(rendered as String? ?? '').text?.trim() ?? '';
   }
 
   @Id()
