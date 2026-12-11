@@ -1408,12 +1408,11 @@ packages:
   openid_client:
     dependency: transitive
     description:
-      path: "."
-      ref: "v0.5.0"
-      resolved-ref: a223ae0847f5d93269b0198ebbba68c837665d1e
-      url: "https://github.com/NIAEFEUP/openid_client.git"
-    source: git
-    version: "0.5.0"
+      name: openid_client
+      sha256: "070799bb5ffb37539db7b4d311b94487f0718e95a400ebe0cc6332c92b4593b7"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.4.10+2"
   os_detect:
     dependency: transitive
     description:
