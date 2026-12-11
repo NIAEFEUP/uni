@@ -3,9 +3,11 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:logger/logger.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:uni/controller/background_workers/notifications.dart';
 import 'package:uni/controller/local_storage/database/database.dart';
 import 'package:uni/controller/local_storage/preferences_controller.dart';
 import 'package:uni/model/providers/riverpod/calendar_provider.dart';
@@ -19,11 +21,29 @@ import 'package:uni/model/providers/riverpod/restaurant_provider.dart';
 import 'package:uni/model/providers/riverpod/session_provider.dart';
 
 Future<void> cleanupStoredData(BuildContext context) async {
+  // DEBUG: remove together with the other debug tooling.
+  NotificationManager.debugStopPollLoop();
+
   Database().clear();
   final prefs = await SharedPreferences.getInstance();
   await prefs.clear();
 
-  await Future.wait([PreferencesController.removeSavedSession()]);
+  // Remove the session before cancelling pending notifications: the worker
+  // bails out when it can't find a session, so nothing new can be queued after
+  // this point.
+  await PreferencesController.removeSavedSession();
+
+  // Then drop whatever was already queued for the old account. Logout must
+  // still succeed even if the notification plugin misbehaves.
+  try {
+    await NotificationManager.cancelAllPendingNotifications();
+  } catch (err, st) {
+    Logger().e(
+      'Failed to cancel pending notifications on logout',
+      error: err,
+      stackTrace: st,
+    );
+  }
 
   final toCleanDirectory = await getApplicationDocumentsDirectory();
   await cleanDirectory(toCleanDirectory, DateTime.now());
