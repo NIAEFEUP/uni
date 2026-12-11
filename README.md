@@ -21,12 +21,12 @@
 ## Screenshots
 
 <div align="center">
-    <img src="./readme-src/screenshots/1.png" width="15%">
-    <img src="./readme-src/screenshots/2.png" width="15%">
-    <img src="./readme-src/screenshots/3.png" width="15%">
-    <img src="./readme-src/screenshots/4.png" width="15%">
-    <img src="./readme-src/screenshots/5.png" width="15%">
-    <img src="./readme-src/screenshots/6.png" width="15%">
+    <img src="./readme-src/screenshots/1.webp" width="15%">
+    <img src="./readme-src/screenshots/2.webp" width="15%">
+    <img src="./readme-src/screenshots/3.webp" width="15%">
+    <img src="./readme-src/screenshots/4.webp" width="15%">
+    <img src="./readme-src/screenshots/5.webp" width="15%">
+    <img src="./readme-src/screenshots/6.webp" width="15%">
 </div>
 
 ## Features
