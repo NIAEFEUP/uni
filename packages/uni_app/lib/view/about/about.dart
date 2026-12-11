@@ -16,12 +16,16 @@ class AboutPageViewState extends SecondaryPageViewState<AboutPageView> {
   @override
   Widget getBody(BuildContext context) {
     final queryData = MediaQuery.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return ListView(
       children: <Widget>[
         Padding(
           padding: EdgeInsets.only(top: queryData.size.width / 12),
           child: SvgPicture.asset(
-            'assets/images/logo_ni.svg',
+            isDark
+                ? 'assets/images/nifeup_white.svg'
+                : 'assets/images/nifeup_color.svg',
+            semanticsLabel: 'NIFEUP',
             width: queryData.size.height / 7,
             height: queryData.size.height / 7,
           ),
