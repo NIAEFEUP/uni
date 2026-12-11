@@ -33,6 +33,10 @@ class MessageLookup extends MessageLookupByLibrary {
   static m4(period) =>
       "${Intl.select(period, {'lunch': 'Lunch', 'dinner': 'Dinner', 'other': 'Other'})}";
 
+  static m5(version) => "You are using uni ${version}";
+
+  static m6(year) => "Statistics ${year}";
+
   final messages = _notInlinedMessages(_notInlinedMessages);
   static _notInlinedMessages(_) => <String, Function>{
     "about": MessageLookupByLibrary.simpleMessage("About us"),
@@ -62,6 +66,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "allow": MessageLookupByLibrary.simpleMessage("Allow"),
     "answer": MessageLookupByLibrary.simpleMessage("Answer"),
     "apply": MessageLookupByLibrary.simpleMessage("Apply"),
+    "approved": MessageLookupByLibrary.simpleMessage("Approved"),
     "assessments": MessageLookupByLibrary.simpleMessage("Assessments"),
     "at_least_one_college": MessageLookupByLibrary.simpleMessage(
       "Select at least one college",
@@ -100,6 +105,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Visual Detail",
     ),
     "calendar": MessageLookupByLibrary.simpleMessage("Calendar"),
+    "calendar_view": MessageLookupByLibrary.simpleMessage("Calendar"),
     "cancel": MessageLookupByLibrary.simpleMessage("Cancel"),
     "change": MessageLookupByLibrary.simpleMessage("Change"),
     "change_password": MessageLookupByLibrary.simpleMessage("Change password"),
@@ -113,6 +119,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "class_registration": MessageLookupByLibrary.simpleMessage(
       "Class Registration",
     ),
+    "clear_search": MessageLookupByLibrary.simpleMessage("Clear search"),
     "close": MessageLookupByLibrary.simpleMessage("Close"),
     "coffee_machine": MessageLookupByLibrary.simpleMessage("Coffee Machine"),
     "collect_usage_stats": MessageLookupByLibrary.simpleMessage(
@@ -128,7 +135,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Do you really want to log out? Your local data will be deleted and you will have to log in again.",
     ),
     "consent": MessageLookupByLibrary.simpleMessage(
-      "I consent to this information being reviewed by NIAEFEUP and may be deleted at my request.",
+      "I consent to this information being reviewed by NIFEUP and may be deleted at my request.",
     ),
     "contact": MessageLookupByLibrary.simpleMessage("Contact (optional)"),
     "contacts": MessageLookupByLibrary.simpleMessage("Contacts"),
@@ -181,6 +188,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "empty_text": MessageLookupByLibrary.simpleMessage(
       "Please fill in this field",
     ),
+    "enrolled": MessageLookupByLibrary.simpleMessage("Total Enrolled"),
     "evaluation": MessageLookupByLibrary.simpleMessage("Evaluation"),
     "exams": MessageLookupByLibrary.simpleMessage("Exams"),
     "exams_filter": MessageLookupByLibrary.simpleMessage(
@@ -198,6 +206,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "fail_to_authenticate": MessageLookupByLibrary.simpleMessage(
       "Failed to authenticate",
     ),
+    "failed": MessageLookupByLibrary.simpleMessage("Failed"),
     "failed_login": MessageLookupByLibrary.simpleMessage("Login failed"),
     "failed_upload": MessageLookupByLibrary.simpleMessage("Failed to upload"),
     "favorite_filter": MessageLookupByLibrary.simpleMessage("Favorites"),
@@ -285,6 +294,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "library_occupation": MessageLookupByLibrary.simpleMessage(
       "Library Occupation",
     ),
+    "list_view": MessageLookupByLibrary.simpleMessage("List"),
     "load_error": MessageLookupByLibrary.simpleMessage(
       "Error loading the information",
     ),
@@ -453,6 +463,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "no_tuition_fees_sublabel": MessageLookupByLibrary.simpleMessage(
       "Your tuition fee records will appear here.",
     ),
+    "not_evaluated": MessageLookupByLibrary.simpleMessage("Not evaluated"),
     "notifications": MessageLookupByLibrary.simpleMessage("Notifications"),
     "notifications_intro_message": MessageLookupByLibrary.simpleMessage(
       "Would you like to receive notifications regarding important updates and alerts, including fee deadlines?",
@@ -543,14 +554,24 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "session_expired": MessageLookupByLibrary.simpleMessage("Session expired"),
     "settings": MessageLookupByLibrary.simpleMessage("Settings"),
+    "settings_app_version": m5,
     "shop": MessageLookupByLibrary.simpleMessage("Shop"),
     "skip": MessageLookupByLibrary.simpleMessage("Skip"),
     "snackbar": MessageLookupByLibrary.simpleMessage("Snackbar"),
     "snacks": MessageLookupByLibrary.simpleMessage("Snacks"),
     "some_error": MessageLookupByLibrary.simpleMessage("Some error!"),
+    "splash_credit": MessageLookupByLibrary.simpleMessage("by NIFEUP"),
     "spotted_an_error": MessageLookupByLibrary.simpleMessage(
       "Something not right?",
     ),
+    "statistics": MessageLookupByLibrary.simpleMessage("Statistics"),
+    "statistics_distribution_description": MessageLookupByLibrary.simpleMessage(
+      "Distribution of passed, failed, and not evaluated students",
+    ),
+    "statistics_not_found": MessageLookupByLibrary.simpleMessage(
+      "No statistics were found for this year or the previous year.",
+    ),
+    "statistics_year": m6,
     "stores": MessageLookupByLibrary.simpleMessage("Stores"),
     "student_number": MessageLookupByLibrary.simpleMessage("Student Number"),
     "success": MessageLookupByLibrary.simpleMessage("Sent with success"),
@@ -579,6 +600,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Having trouble signing in?",
     ),
     "tuition_fees": MessageLookupByLibrary.simpleMessage("Tuition Fees"),
+    "type": MessageLookupByLibrary.simpleMessage("Type"),
     "uc_info": MessageLookupByLibrary.simpleMessage("Open UC page"),
     "ucs": MessageLookupByLibrary.simpleMessage("UCS"),
     "unable_to_load_data": MessageLookupByLibrary.simpleMessage(

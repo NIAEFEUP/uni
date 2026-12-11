@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:uni/view/widgets/expanded_image_label.dart';
+import 'package:uni_ui/common_widgets/expanded_image_label.dart';
 
 class EmptyStateWidget extends StatelessWidget {
   const EmptyStateWidget({
