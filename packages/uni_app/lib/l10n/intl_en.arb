@@ -588,7 +588,7 @@
   "@pay": {},
   "no_records_for_filter": "No records for this filter.",
   "@no_records_for_filter": {},
-  "room_copy": "Lecture room copied to the clipboard!",
+  "room_copy": "Room copied to the clipboard!",
   "@room_copy": {},
   "session_expired": "Session expired",
   "@session_expired": {},

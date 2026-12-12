@@ -2456,10 +2456,10 @@ class S {
     );
   }
 
-  /// `Lecture room copied to the clipboard!`
+  /// `Room copied to the clipboard!`
   String get room_copy {
     return Intl.message(
-      'Lecture room copied to the clipboard!',
+      'Room copied to the clipboard!',
       name: 'room_copy',
       desc: '',
       args: [],

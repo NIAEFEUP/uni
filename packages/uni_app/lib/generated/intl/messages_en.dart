@@ -524,7 +524,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "room": MessageLookupByLibrary.simpleMessage("Room"),
     "room_copy": MessageLookupByLibrary.simpleMessage(
-      "Lecture room copied to the clipboard!",
+      "Room copied to the clipboard!",
     ),
     "save": MessageLookupByLibrary.simpleMessage("Save"),
     "schedule": MessageLookupByLibrary.simpleMessage("Schedule"),
