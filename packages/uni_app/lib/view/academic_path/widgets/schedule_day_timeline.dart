@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:uni/generated/l10n.dart';
 import 'package:uni/model/entities/lecture.dart';
 import 'package:uni/model/providers/riverpod/profile_provider.dart';
 import 'package:uni/model/providers/riverpod/session_provider.dart';
@@ -101,9 +102,9 @@ class ScheduleDayTimeline extends ConsumerWidget {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 behavior: SnackBarBehavior.floating,
-                                content: const Text(
-                                  'Sala copiada!',
-                                  style: TextStyle(color: Colors.white),
+                                content: Text(
+                                  S.of(context).room_copy,
+                                  style: const TextStyle(color: Colors.white),
                                 ),
                                 margin: const EdgeInsets.fromLTRB(
                                   20,

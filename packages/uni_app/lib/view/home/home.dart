@@ -312,6 +312,31 @@ class HomePageViewState extends ConsumerState<HomePageView> {
                             );
                           }
                         },
+                        onLongPress: () {
+                          Clipboard.setData(
+                            ClipboardData(text: lectures[0].room),
+                          );
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              behavior: SnackBarBehavior.floating,
+                              content: Text(
+                                S.of(context).room_copy,
+                                style: const TextStyle(color: Colors.white),
+                              ),
+                              margin: const EdgeInsets.fromLTRB(20, 0, 20, 30),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              backgroundColor: const Color(0xFF331112),
+                            ),
+                            snackBarAnimationStyle: const AnimationStyle(
+                              duration: Duration(milliseconds: 600),
+                              curve: Curves.easeOut,
+                              reverseDuration: Duration(milliseconds: 800),
+                              reverseCurve: Curves.easeIn,
+                            ),
+                          );
+                        },
                       );
                     },
                     hasContent: (lectures) => lectures

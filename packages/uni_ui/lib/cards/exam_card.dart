@@ -17,6 +17,7 @@ class ExamCard extends StatelessWidget {
     this.examDay,
     this.examMonth,
     this.onClick,
+    this.onLongPress,
   });
 
   final String name;
@@ -30,6 +31,7 @@ class ExamCard extends StatelessWidget {
   final String? examDay;
   final String? examMonth;
   final VoidCallback? onClick;
+  final VoidCallback? onLongPress;
 
   static const Map<String, Color> examTypeColors = {
     'MT': BadgeColors.mt,
@@ -48,6 +50,7 @@ class ExamCard extends StatelessWidget {
         key: key,
         tooltip: name,
         onClick: onClick,
+        onLongClick: onLongPress,
         child: Row(
           children: [
             Expanded(

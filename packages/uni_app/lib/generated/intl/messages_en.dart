@@ -523,6 +523,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Discover campus dining options and menus",
     ),
     "room": MessageLookupByLibrary.simpleMessage("Room"),
+    "room_copy": MessageLookupByLibrary.simpleMessage(
+      "Lecture room copied to the clipboard!",
+    ),
     "save": MessageLookupByLibrary.simpleMessage("Save"),
     "schedule": MessageLookupByLibrary.simpleMessage("Schedule"),
     "schedule_intro_message": MessageLookupByLibrary.simpleMessage(

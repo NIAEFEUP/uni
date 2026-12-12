@@ -590,6 +590,8 @@
   "@pay": {},
   "no_records_for_filter": "Sem registos para este filtro.",
   "@no_records_for_filter": {},
+  "room_copy": "Sala copiada!",
+  "@room_copy": {},
   "session_expired": "Sessão expirada",
   "@session_expired": {},
   "skip": "Ignorar",

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:uni/controller/fetchers/campus/book_thumbnail_fetcher.dart';
@@ -123,6 +124,38 @@ class CourseUnitSheetView extends ConsumerWidget {
                             PreferencesController.getLocale(),
                           ),
                           showIcon: false,
+                          onLongPress: () {
+                            Clipboard.setData(
+                              ClipboardData(
+                                text: exams[index - 1].rooms.join(', '),
+                              ),
+                            );
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                behavior: SnackBarBehavior.floating,
+                                content: Text(
+                                  S.of(context).room_copy,
+                                  style: const TextStyle(color: Colors.white),
+                                ),
+                                margin: const EdgeInsets.fromLTRB(
+                                  20,
+                                  0,
+                                  20,
+                                  30,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                backgroundColor: const Color(0xFF331112),
+                              ),
+                              snackBarAnimationStyle: const AnimationStyle(
+                                duration: Duration(milliseconds: 600),
+                                curve: Curves.easeOut,
+                                reverseDuration: Duration(milliseconds: 800),
+                                reverseCurve: Curves.easeIn,
+                              ),
+                            );
+                          },
                         ),
                       );
                     },
