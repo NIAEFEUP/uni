@@ -229,7 +229,7 @@ class ScheduleHomeCard extends GenericHomecard {
                       ? Image(image: FileImage(snapshot.data!))
                       : Image.asset('assets/images/profile_placeholder.png'),
                   onLongPress: () {
-                    Clipboard.setData(ClipboardData(text: lectures[0].room));
+                    Clipboard.setData(ClipboardData(text: element.room));
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         behavior: SnackBarBehavior.floating,
