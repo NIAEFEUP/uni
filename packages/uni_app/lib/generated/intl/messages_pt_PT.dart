@@ -109,6 +109,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Detalhe Visual",
     ),
     "calendar": MessageLookupByLibrary.simpleMessage("Calendário"),
+    "calendar_view": MessageLookupByLibrary.simpleMessage("Calendário"),
     "cancel": MessageLookupByLibrary.simpleMessage("Cancelar"),
     "change": MessageLookupByLibrary.simpleMessage("Alterar"),
     "change_password": MessageLookupByLibrary.simpleMessage(
@@ -126,6 +127,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "class_registration": MessageLookupByLibrary.simpleMessage(
       "Inscrição de Turmas",
     ),
+    "clear_search": MessageLookupByLibrary.simpleMessage("Limpar pesquisa"),
     "close": MessageLookupByLibrary.simpleMessage("Fechar"),
     "coffee_machine": MessageLookupByLibrary.simpleMessage("Máquina de café"),
     "collect_usage_stats": MessageLookupByLibrary.simpleMessage(
@@ -141,7 +143,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Tens a certeza de que queres terminar sessão? Os teus dados locais serão apagados e terás de iniciar sessão novamente.",
     ),
     "consent": MessageLookupByLibrary.simpleMessage(
-      "Consinto que esta informação seja revista pelo NIAEFEUP, podendo ser eliminada a meu pedido.",
+      "Consinto que esta informação seja revista pelo NIFEUP, podendo ser eliminada a meu pedido.",
     ),
     "contact": MessageLookupByLibrary.simpleMessage("Contacto (opcional)"),
     "contacts": MessageLookupByLibrary.simpleMessage("Contactos Gerais"),
@@ -304,6 +306,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "library_occupation": MessageLookupByLibrary.simpleMessage(
       "Ocupação da Biblioteca",
     ),
+    "list_view": MessageLookupByLibrary.simpleMessage("Lista"),
     "load_error": MessageLookupByLibrary.simpleMessage(
       "Erro ao carregar a informação",
     ),
@@ -552,7 +555,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "schedule_intro_message": MessageLookupByLibrary.simpleMessage(
       "Mantém o controlo das tuas aulas e atividades diárias",
     ),
-    "clear_search": MessageLookupByLibrary.simpleMessage("Limpar pesquisa"),
     "school_calendar": MessageLookupByLibrary.simpleMessage(
       "Calendário Escolar",
     ),
@@ -576,6 +578,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "snackbar": MessageLookupByLibrary.simpleMessage("Snackbar"),
     "snacks": MessageLookupByLibrary.simpleMessage("Snacks"),
     "some_error": MessageLookupByLibrary.simpleMessage("Algum erro!"),
+    "splash_credit": MessageLookupByLibrary.simpleMessage("por NIFEUP"),
     "spotted_an_error": MessageLookupByLibrary.simpleMessage(
       "Algo não está bem?",
     ),
@@ -617,6 +620,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Problemas ao iniciar sessão?",
     ),
     "tuition_fees": MessageLookupByLibrary.simpleMessage("Propinas"),
+    "type": MessageLookupByLibrary.simpleMessage("Tipo"),
     "uc_info": MessageLookupByLibrary.simpleMessage("Abrir página da UC"),
     "ucs": MessageLookupByLibrary.simpleMessage("UCS"),
     "unable_to_load_data": MessageLookupByLibrary.simpleMessage(

@@ -329,10 +329,15 @@ class S {
     return Intl.message('Confirm', name: 'confirm', desc: '', args: []);
   }
 
-  /// `I consent to this information being reviewed by NIAEFEUP and may be deleted at my request.`
+  /// `by NIFEUP`
+  String get splash_credit {
+    return Intl.message('by NIFEUP', name: 'splash_credit', desc: '', args: []);
+  }
+
+  /// `I consent to this information being reviewed by NIFEUP and may be deleted at my request.`
   String get consent {
     return Intl.message(
-      'I consent to this information being reviewed by NIAEFEUP and may be deleted at my request.',
+      'I consent to this information being reviewed by NIFEUP and may be deleted at my request.',
       name: 'consent',
       desc: '',
       args: [],
@@ -1921,6 +1926,16 @@ class S {
     );
   }
 
+  /// `List`
+  String get list_view {
+    return Intl.message('List', name: 'list_view', desc: '', args: []);
+  }
+
+  /// `Calendar`
+  String get calendar_view {
+    return Intl.message('Calendar', name: 'calendar_view', desc: '', args: []);
+  }
+
   /// `Map`
   String get map {
     return Intl.message('Map', name: 'map', desc: '', args: []);
@@ -2584,6 +2599,11 @@ class S {
       desc: '',
       args: [],
     );
+  }
+
+  /// `Type`
+  String get type {
+    return Intl.message('Type', name: 'type', desc: '', args: []);
   }
 
   /// `You are using uni {version}`
