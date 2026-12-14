@@ -228,11 +228,14 @@ class ScheduleHomeCard extends GenericHomecard {
                   teacherPhoto: snapshot.hasData && snapshot.data != null
                       ? Image(image: FileImage(snapshot.data!))
                       : Image.asset('assets/images/profile_placeholder.png'),
-                  onLongPress: () {
+                  onLongPress: () async {
                     if (element.room.isEmpty) {
                       return;
                     }
-                    Clipboard.setData(ClipboardData(text: element.room));
+                    await Clipboard.setData(ClipboardData(text: element.room));
+                    if (!context.mounted) {
+                      return;
+                    }
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         behavior: SnackBarBehavior.floating,

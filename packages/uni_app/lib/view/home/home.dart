@@ -312,13 +312,16 @@ class HomePageViewState extends ConsumerState<HomePageView> {
                             );
                           }
                         },
-                        onLongPress: () {
+                        onLongPress: () async {
                           if (lectures[0].room.isEmpty) {
                             return;
                           }
-                          Clipboard.setData(
+                          await Clipboard.setData(
                             ClipboardData(text: lectures[0].room),
                           );
+                          if (!context.mounted) {
+                            return;
+                          }
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               behavior: SnackBarBehavior.floating,

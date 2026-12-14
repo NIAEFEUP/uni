@@ -124,15 +124,18 @@ class CourseUnitSheetView extends ConsumerWidget {
                             PreferencesController.getLocale(),
                           ),
                           showIcon: false,
-                          onLongPress: () {
+                          onLongPress: () async {
                             if (exams[index - 1].rooms.isEmpty) {
                               return;
                             }
-                            Clipboard.setData(
+                            await Clipboard.setData(
                               ClipboardData(
                                 text: exams[index - 1].rooms.join(', '),
                               ),
                             );
+                            if (!context.mounted) {
+                              return;
+                            }
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 behavior: SnackBarBehavior.floating,

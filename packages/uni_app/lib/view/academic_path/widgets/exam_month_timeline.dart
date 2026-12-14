@@ -88,11 +88,16 @@ class ExamMonthTimeline extends ConsumerWidget {
                   builder: (context) => ExamModal(exam: exam),
                 );
               },
-              onLongPress: () {
+              onLongPress: () async {
                 if (exam.rooms.isEmpty) {
                   return;
                 }
-                Clipboard.setData(ClipboardData(text: exam.rooms.join(', ')));
+                await Clipboard.setData(
+                  ClipboardData(text: exam.rooms.join(', ')),
+                );
+                if (!context.mounted) {
+                  return;
+                }
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     behavior: SnackBarBehavior.floating,

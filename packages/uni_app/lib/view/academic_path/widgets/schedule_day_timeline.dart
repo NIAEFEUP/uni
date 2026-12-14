@@ -94,11 +94,16 @@ class ScheduleDayTimeline extends ConsumerWidget {
                             onLectureTap!(lecture);
                           }
                         : null,
-                    onLongPress: () {
+                    onLongPress: () async {
                       if (lecture.room.isEmpty) {
                         return;
                       }
-                      Clipboard.setData(ClipboardData(text: lecture.room));
+                      await Clipboard.setData(
+                        ClipboardData(text: lecture.room),
+                      );
+                      if (!context.mounted) {
+                        return;
+                      }
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           behavior: SnackBarBehavior.floating,

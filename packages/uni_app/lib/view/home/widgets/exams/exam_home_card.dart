@@ -111,11 +111,16 @@ class ExamHomeCard extends GenericHomecard {
               rooms: exam.rooms,
               type: exam.examType,
               startTime: exam.startTime,
-              onLongPress: () {
+              onLongPress: () async {
                 if (exam.rooms.isEmpty) {
                   return;
                 }
-                Clipboard.setData(ClipboardData(text: exam.rooms.join(', ')));
+                await Clipboard.setData(
+                  ClipboardData(text: exam.rooms.join(', ')),
+                );
+                if (!context.mounted) {
+                  return;
+                }
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     behavior: SnackBarBehavior.floating,
