@@ -6,18 +6,25 @@ import 'package:uni/model/entities/course_units/sheet.dart';
 import 'package:uni/model/entities/lecture.dart';
 import 'package:uni/model/providers/riverpod/default_consumer.dart';
 import 'package:uni/model/providers/riverpod/other_people_lectures_provider.dart';
+import 'package:uni/model/providers/riverpod/schedule_view_mode_provider.dart';
 import 'package:uni/view/academic_path/widgets/schedule_page_shimmer.dart';
 import 'package:uni/view/academic_path/widgets/schedule_page_view.dart';
 import 'package:uni/view/widgets/pages_layouts/secondary/secondary.dart';
 import 'package:uni_ui/common_widgets/empty_state_widget.dart';
+import 'package:uni_ui/icons.dart';
 
 class OtherPeopleSchedulePage extends ConsumerWidget {
-  OtherPeopleSchedulePage({super.key, required this.person, DateTime? now})
-    : now = now ?? DateTime.now(),
-      personName = nameOf(person);
+  OtherPeopleSchedulePage({
+    super.key,
+    required this.person,
+    this.viewMode = ScheduleViewMode.list,
+    DateTime? now,
+  }) : now = now ?? DateTime.now(),
+       personName = nameOf(person);
 
   final Object person;
   final String personName;
+  final ScheduleViewMode viewMode;
   final DateTime now;
 
   static String nameOf(Object person) => switch (person) {
@@ -40,7 +47,9 @@ class OtherPeopleSchedulePage extends ConsumerWidget {
             lectures,
             startOfWeek: startOfWeek,
             now: now,
+            viewMode: viewMode,
             showClassNumber: true,
+            bottomPadding: 80,
           );
         },
         nullContentWidget: LayoutBuilder(
@@ -48,7 +57,7 @@ class OtherPeopleSchedulePage extends ConsumerWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             child: Container(
               height: constraints.maxHeight,
-              padding: const EdgeInsets.only(bottom: 120),
+              padding: const EdgeInsets.only(bottom: 80),
               child: Center(
                 child: EmptyStateWidget(
                   imagePath: 'assets/images/school.png',
@@ -72,7 +81,7 @@ class OtherPeopleSchedulePage extends ConsumerWidget {
               )
               .toList();
         },
-        loadingWidget: const ShimmerSchedulePage(),
+        loadingWidget: ShimmerSchedulePage(viewMode: viewMode),
       ),
     );
   }
@@ -101,6 +110,8 @@ class OtherPeopleSchedulePageView extends ConsumerStatefulWidget {
 
 class _OtherPeopleSchedulePageViewState
     extends SecondaryPageViewState<OtherPeopleSchedulePageView> {
+  ScheduleViewMode _viewMode = ScheduleViewMode.list;
+
   @override
   Future<void> onRefresh() async {
     ref.invalidate(otherPeopleLecturesProvider((widget.person, null)));
@@ -110,7 +121,24 @@ class _OtherPeopleSchedulePageViewState
   String? getTitle() => OtherPeopleSchedulePage.nameOf(widget.person);
 
   @override
+  Widget? getFloatingActionButton(BuildContext context) {
+    return FloatingActionButton(
+      onPressed: () {
+        setState(() {
+          _viewMode = _viewMode == ScheduleViewMode.list
+              ? ScheduleViewMode.calendar
+              : ScheduleViewMode.list;
+        });
+      },
+      child: UniIcon(
+        _viewMode == ScheduleViewMode.list ? UniIcons.calendar : UniIcons.list,
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
+      ),
+    );
+  }
+
+  @override
   Widget getBody(BuildContext context) {
-    return OtherPeopleSchedulePage(person: widget.person);
+    return OtherPeopleSchedulePage(person: widget.person, viewMode: _viewMode);
   }
 }

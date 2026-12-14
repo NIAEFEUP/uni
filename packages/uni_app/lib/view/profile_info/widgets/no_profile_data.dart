@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:uni/generated/l10n.dart';
-import 'package:uni/view/widgets/expanded_image_label.dart';
+import 'package:uni_ui/common_widgets/expanded_image_label.dart';
 
 class NoProfileDataWidget extends StatelessWidget {
   const NoProfileDataWidget({super.key});

@@ -201,6 +201,7 @@ class ApplicationState extends ConsumerState<Application> {
               final person = args is Professor || args is CourseUnitStudent
                   ? args
                   : null;
+              final room = args is String ? args : null;
               final transitionFunctions = <String, Route<dynamic> Function()>{
                 '/${NavigationItem.navSplash.route}': () =>
                     PageTransition.splashTransitionRoute(
@@ -224,7 +225,7 @@ class ApplicationState extends ConsumerState<Application> {
                     ),
                 '/${NavigationItem.navMap.route}': () =>
                     PageTransition.makePageTransition(
-                      page: const MapPage(),
+                      page: MapPage(initialSearchQuery: room),
                       settings: settings,
                     ),
                 '/${NavigationItem.navRestaurants.route}': () =>
