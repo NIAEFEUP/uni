@@ -27,17 +27,33 @@ class FacultyService {
   final String? phoneNumber;
   final List<ServiceSchedule> schedule;
 
-  List<String> get openingHours {
-    final sorted = [...schedule]
+  List<String> openingHoursOn(int weekday) {
+    final slots = schedule.where((slot) => slot.dayOfWeek == weekday).toList()
       ..sort((a, b) => a.startTime.compareTo(b.startTime));
-    final intervals = <String>[];
-    for (final slot in sorted) {
-      final interval = slot.formattedInterval;
-      if (!intervals.contains(interval)) {
-        intervals.add(interval);
+    return slots.map((slot) => slot.formattedInterval).toList();
+  }
+
+  List<String> weeklySchedule(String Function(int weekday) dayName) {
+    final lines = <String>[];
+    var day = DateTime.monday;
+    while (day <= DateTime.sunday) {
+      final hours = openingHoursOn(day);
+      if (hours.isEmpty) {
+        day++;
+        continue;
       }
+      var lastDay = day;
+      while (lastDay < DateTime.sunday &&
+          openingHoursOn(lastDay + 1).join() == hours.join()) {
+        lastDay++;
+      }
+      final days = lastDay == day
+          ? dayName(day)
+          : '${dayName(day)} - ${dayName(lastDay)}';
+      lines.add('$days: ${hours.join(', ')}');
+      day = lastDay + 1;
     }
-    return intervals;
+    return lines;
   }
 
   static String? _nonEmpty(Object? value) {

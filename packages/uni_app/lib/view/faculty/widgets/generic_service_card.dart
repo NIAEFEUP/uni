@@ -15,6 +15,7 @@ class ServicesCard extends StatelessWidget {
     this.location,
     this.telephone,
     this.email,
+    this.modalSchedule,
   });
 
   final String name;
@@ -22,6 +23,7 @@ class ServicesCard extends StatelessWidget {
   final String? telephone;
   final String? email;
   final String? location;
+  final List<String>? modalSchedule;
 
   void onClick(BuildContext context) {
     popUp(context);
@@ -43,7 +45,7 @@ class ServicesCard extends StatelessWidget {
       builder: (context) {
         return ModalDialog(
           children: [
-            ModalHeader(name: name, durations: openingHours),
+            ModalHeader(name: name, durations: modalSchedule ?? openingHours),
             if (location != null)
               ModalInfoRow(
                 title: S.of(context).location,

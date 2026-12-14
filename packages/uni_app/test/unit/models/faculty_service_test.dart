@@ -44,21 +44,42 @@ void main() {
       expect(service.location, isNull);
       expect(service.phoneNumber, isNull);
       expect(service.schedule, isEmpty);
-      expect(service.openingHours, isEmpty);
+      expect(service.weeklySchedule((day) => '$day'), isEmpty);
     });
 
-    test('groups opening hours into distinct intervals ordered by time', () {
+    test('returns the hours of a given day, ordered by time', () {
       final service = FacultyService.fromJson({
         'name': 'Reprografia',
         'schedule': [
           _slot('Monday', '12:30:00', '18:00:00'),
           _slot('Monday', '09:00:00', '11:30:00'),
-          _slot('Tuesday', '09:00:00', '11:30:00'),
-          _slot('Tuesday', '12:30:00', '18:00:00'),
+          _slot('Friday', '09:00:00', '13:00:00'),
         ],
       });
 
-      expect(service.openingHours, ['9:00h - 11:30h', '12:30h - 18:00h']);
+      expect(service.openingHoursOn(DateTime.monday), [
+        '9:00h - 11:30h',
+        '12:30h - 18:00h',
+      ]);
+      expect(service.openingHoursOn(DateTime.friday), ['9:00h - 13:00h']);
+      expect(service.openingHoursOn(DateTime.sunday), isEmpty);
+    });
+
+    test('groups consecutive days with the same hours', () {
+      const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      final service = FacultyService.fromJson({
+        'name': 'Biblioteca',
+        'schedule': [
+          for (final day in ['Monday', 'Tuesday', 'Wednesday', 'Thursday'])
+            _slot(day, '09:00:00', '17:00:00'),
+          _slot('Friday', '09:00:00', '13:00:00'),
+        ],
+      });
+
+      expect(service.weeklySchedule((day) => names[day - 1]), [
+        'Mon - Thu: 9:00h - 17:00h',
+        'Fri: 9:00h - 13:00h',
+      ]);
     });
   });
 }

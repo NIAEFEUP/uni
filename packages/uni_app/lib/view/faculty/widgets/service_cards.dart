@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:uni/controller/local_storage/preferences_controller.dart';
 import 'package:uni/generated/l10n.dart';
 import 'package:uni/model/providers/riverpod/faculty_services_provider.dart';
 import 'package:uni/view/faculty/widgets/generic_service_card.dart';
+import 'package:uni/view/locale_notifier.dart';
 import 'package:uni_ui/icons.dart';
 
 class AllServiceCards extends ConsumerStatefulWidget {
@@ -40,6 +42,14 @@ class AllServiceCardsState extends ConsumerState<AllServiceCards> {
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
 
+    final languageCode = ref.watch(localeProvider).localeCode.languageCode;
+    String dayName(int weekday) {
+      final name = DateFormat.E(
+        languageCode,
+      ).format(DateTime(2024, 1, weekday));
+      return name[0].toUpperCase() + name.substring(1);
+    }
+
     final niddleServices = ref
         .watch(facultyServicesProvider(ServicesQuery.feup))
         .value;
@@ -48,7 +58,11 @@ class AllServiceCardsState extends ConsumerState<AllServiceCards> {
               .map(
                 (service) => ServicesCard(
                   name: service.name,
-                  openingHours: service.openingHours,
+                  openingHours: service
+                      .openingHoursOn(DateTime.now().weekday)
+                      .take(2)
+                      .toList(),
+                  modalSchedule: service.weeklySchedule(dayName),
                   location: service.location,
                   telephone: service.phoneNumber,
                   email: service.email,

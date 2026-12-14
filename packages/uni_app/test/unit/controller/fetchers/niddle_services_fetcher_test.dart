@@ -55,7 +55,7 @@ void main() {
 
     expect(services, hasLength(1));
     expect(services.first.name, 'Biblioteca');
-    expect(services.first.openingHours, ['8:30h - 19:30h']);
+    expect(services.first.openingHoursOn(DateTime.monday), ['8:30h - 19:30h']);
 
     final servicesRequest = requests.last;
     expect(servicesRequest.path, '/api/services');
