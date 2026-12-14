@@ -89,6 +89,9 @@ class ExamMonthTimeline extends ConsumerWidget {
                 );
               },
               onLongPress: () {
+                if (exam.rooms.isEmpty) {
+                  return;
+                }
                 Clipboard.setData(ClipboardData(text: exam.rooms.join(', ')));
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(

@@ -313,6 +313,9 @@ class HomePageViewState extends ConsumerState<HomePageView> {
                           }
                         },
                         onLongPress: () {
+                          if (lectures[0].room.isEmpty) {
+                            return;
+                          }
                           Clipboard.setData(
                             ClipboardData(text: lectures[0].room),
                           );

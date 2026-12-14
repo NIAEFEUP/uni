@@ -125,6 +125,9 @@ class CourseUnitSheetView extends ConsumerWidget {
                           ),
                           showIcon: false,
                           onLongPress: () {
+                            if (exams[index - 1].rooms.isEmpty) {
+                              return;
+                            }
                             Clipboard.setData(
                               ClipboardData(
                                 text: exams[index - 1].rooms.join(', '),
