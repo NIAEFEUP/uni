@@ -53,7 +53,7 @@ class OtherPeopleSchedulePage extends ConsumerWidget {
                 child: EmptyStateWidget(
                   imagePath: 'assets/images/school.png',
                   title: S.of(context).no_classes,
-                  subtitle: S.of(context).no_classes_this_week,
+                  subtitle: S.of(context).no_classes_other,
                 ),
               ),
             ),

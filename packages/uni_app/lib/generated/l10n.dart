@@ -788,6 +788,16 @@ class S {
     );
   }
 
+  /// `This person do not have classes to display`
+  String get no_classes_other {
+    return Intl.message(
+      'This person do not have classes to display',
+      name: 'no_classes_other',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `You have no classes this week`
   String get no_classes_this_week {
     return Intl.message(

@@ -348,6 +348,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "no_classes_on_weekend": MessageLookupByLibrary.simpleMessage(
       "Não possui aulas ao",
     ),
+    "no_classes_other": MessageLookupByLibrary.simpleMessage(
+      "Esta pessoa não tem aulas para apresentar",
+    ),
     "no_classes_this_week": MessageLookupByLibrary.simpleMessage(
       "Não tens aulas esta semana",
     ),
