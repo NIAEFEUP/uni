@@ -54,7 +54,7 @@ class ServicesCard extends StatelessWidget {
               GestureDetector(
                 onTap: () => launchUrlWithToast(
                   context,
-                  'tel:${telephone?.substring(5)}',
+                  'tel:${telephone!.replaceAll(' ', '')}',
                 ),
                 child: ModalInfoRow(
                   title: S.of(context).telephone,
