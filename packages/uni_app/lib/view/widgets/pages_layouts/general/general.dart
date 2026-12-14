@@ -6,10 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logger/logger.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:uni/generated/l10n.dart';
-import 'package:uni/view/widgets/expanded_image_label.dart';
 import 'package:uni/view/widgets/pages_layouts/general/widgets/bottom_navigation_bar.dart';
 import 'package:uni/view/widgets/pages_layouts/general/widgets/refresh_state.dart';
 import 'package:uni/view/widgets/pages_layouts/general/widgets/top_navigation_bar.dart';
+import 'package:uni_ui/common_widgets/expanded_image_label.dart';
 
 abstract class GeneralPageViewState<T extends ConsumerStatefulWidget>
     extends ConsumerState<T> {
@@ -46,6 +46,11 @@ abstract class GeneralPageViewState<T extends ConsumerStatefulWidget>
 
   // The content of the page
   Widget getBody(BuildContext context);
+
+  // Floating action button
+  Widget? getFloatingActionButton(BuildContext context) {
+    return null;
+  }
 
   //
   bool getResizeToAvoidBottomInset() => true;
@@ -124,6 +129,7 @@ abstract class GeneralPageViewState<T extends ConsumerStatefulWidget>
           header: getHeader(context),
           body: body,
         ),
+        floatingActionButton: getFloatingActionButton(context),
         resizeToAvoidBottomInset: getResizeToAvoidBottomInset(),
       ),
     );

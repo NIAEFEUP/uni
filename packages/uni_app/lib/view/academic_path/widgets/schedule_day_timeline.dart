@@ -8,6 +8,7 @@ import 'package:uni/generated/l10n.dart';
 import 'package:uni/model/entities/lecture.dart';
 import 'package:uni/model/providers/riverpod/profile_provider.dart';
 import 'package:uni/model/providers/riverpod/session_provider.dart';
+import 'package:uni/utils/navigation_items.dart';
 import 'package:uni_ui/cards/schedule_card.dart';
 import 'package:uni_ui/cards/timeline_card.dart';
 
@@ -94,6 +95,11 @@ class ScheduleDayTimeline extends ConsumerWidget {
                             onLectureTap!(lecture);
                           }
                         : null,
+                    onRoomTap: () => Navigator.pushNamed(
+                      context,
+                      '/${NavigationItem.navMap.route}',
+                      arguments: lecture.room,
+                    ),
                     onLongPress: () async {
                       if (lecture.room.isEmpty) {
                         return;
