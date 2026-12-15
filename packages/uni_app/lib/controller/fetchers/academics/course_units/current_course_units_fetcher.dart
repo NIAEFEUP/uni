@@ -1,6 +1,6 @@
 import 'dart:convert';
-
 import 'package:uni/controller/fetchers/core/session_dependent_fetcher.dart';
+import 'package:uni/controller/local_storage/preferences_controller.dart';
 import 'package:uni/controller/networking/network_router.dart';
 import 'package:uni/model/entities/course_units/course_unit.dart';
 import 'package:uni/session/flows/base/session.dart';
@@ -33,9 +33,14 @@ class CurrentCourseUnitsFetcher implements SessionDependentFetcher {
       final castedCourse = course as Map<String, dynamic>;
       final festId = castedCourse['fest_id'] as int?;
       final enrollments = castedCourse['inscricoes'] as List<dynamic>;
+      final isEnglish = PreferencesController.getLocale().localeCode.languageCode == 'en';
       for (final uc in enrollments) {
-        final courseUnit = CourseUnit.fromJson(uc as Map<String, dynamic>)
-          ..festId = festId;
+        final json = uc as Map<String, dynamic>;
+        final courseUnit = CourseUnit.fromJson(json)..festId = festId;
+        final englishName = json['ucurr_name'] as String?;
+        if (isEnglish && englishName != null && englishName.isNotEmpty) {
+          courseUnit.name = englishName;
+        }
         ucs.add(courseUnit);
       }
     }
