@@ -1,15 +1,16 @@
 #!/bin/sh
-mkdir -p .git/hooks #it seems that are some cases where git will not create a hook directory if someone removed the hook templates
-tee .git/hooks/pre-commit << EOF
+set -e
+mkdir -p .git/hooks
+cat > .git/hooks/pre-commit <<'EOF'
 #!/bin/sh
+set -e
 
-FILES="\$(git diff --diff-filter=d --name-only --cached | grep .*\.dart | grep -v .*\.g\.dart | grep -v .*\.mocks\.dart)"
-
-[ -z "\$FILES" ] && exit 0
-
-
-echo "\$FILES" | xargs dart format
-echo "\$FILES" | xargs git add 
+git diff --cached --name-only --diff-filter=ACMR -z -- '*.dart' ':!*.g.dart' ':!*.mocks.dart' |
+  xargs -0 sh -ec '
+    [ "$#" -gt 0 ] || exit 0
+    fvm dart format -- "$@"
+    git add -- "$@"
+  ' sh
 EOF
 
 chmod +x .git/hooks/pre-commit
