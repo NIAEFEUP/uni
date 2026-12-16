@@ -16,6 +16,7 @@ import 'package:uni/model/providers/riverpod/pedagogical_surveys_provider.dart';
 import 'package:uni/model/providers/riverpod/profile_provider.dart';
 import 'package:uni/model/providers/riverpod/restaurant_provider.dart';
 import 'package:uni/model/providers/riverpod/session_provider.dart';
+import 'package:uni/model/providers/riverpod/translated_lecture_provider.dart';
 import 'package:uni/model/utils/time/week.dart';
 import 'package:uni/utils/favorite_widget_type.dart';
 import 'package:uni/utils/navigation_items.dart';
@@ -222,7 +223,7 @@ class HomePageViewState extends ConsumerState<HomePageView> {
 
     final now = DateTime.now();
     final week = Week(start: now);
-    final lectureState = ref.watch(lectureProvider);
+    final lectureState = ref.watch(translatedLectureProvider);
 
     final double appBarHeight = lectureState.when(
       data: (lectures) =>
@@ -284,7 +285,7 @@ class HomePageViewState extends ConsumerState<HomePageView> {
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 25),
                   child: DefaultConsumer<List<Lecture>>(
-                    provider: lectureProvider,
+                    provider: translatedLectureProvider,
                     errorWidget: GeneralErrorView(
                       textColor: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
