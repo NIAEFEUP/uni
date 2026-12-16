@@ -22,10 +22,10 @@ class CourseUnitFilesView extends ConsumerWidget {
 
     return sessionAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Center(child: Text('Error: $e')),
+      error: (e, _) => Center(child: Text(S.of(context).load_error)),
       data: (session) {
         if (session == null) {
-          return const Center(child: Text('No session available.'));
+          return Center(child: Text(S.of(context).load_error));
         }
 
         final cards = files
