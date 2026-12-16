@@ -492,6 +492,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Tipo de ocorrência",
     ),
     "of_month": MessageLookupByLibrary.simpleMessage("de"),
+    "ok": MessageLookupByLibrary.simpleMessage("OK"),
     "open_error": MessageLookupByLibrary.simpleMessage(
       "Erro ao abrir o ficheiro",
     ),

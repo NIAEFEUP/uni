@@ -8,6 +8,7 @@ import 'package:uni/model/entities/restaurant.dart';
 import 'package:uni/model/providers/riverpod/default_consumer.dart';
 import 'package:uni/model/providers/riverpod/restaurant_provider.dart';
 import 'package:uni/model/utils/day_of_week.dart';
+import 'package:uni/utils/constants.dart';
 import 'package:uni/utils/favorite_widget_type.dart';
 import 'package:uni/utils/navigation_items.dart';
 import 'package:uni/view/locale_notifier.dart';
@@ -85,9 +86,9 @@ class _RestaurantPageViewState
   Widget? getRightContent(BuildContext context) {
     final campus = <String>[
       S.of(context).all,
-      'Baixa da Cidade',
-      'Asprela',
-      'Campo Alegre',
+      Campus.baixa.label,
+      Campus.asprela.label,
+      Campus.campoAlegre.label,
     ];
 
     return Align(
