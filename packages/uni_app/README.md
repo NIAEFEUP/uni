@@ -2,7 +2,7 @@
 
 ### Main requirements
 
-This is a Flutter project, totally compatible with Android and iOS. To run it, you need to have Flutter installed on your machine. If you don't, you can follow the instructions on https://flutter.dev/docs/get-started/install.
+This is a Flutter project, totally compatible with Android and iOS. Use [FVM](https://fvm.app/documentation/getting-started/overview) to run the Flutter version pinned in the repository's `.fvmrc`. Install FVM on your machine, then run `fvm install` from the repository root. The commands below use the repository's SDK through `fvm flutter` or `fvm dart`.
 
 ### Generated files
 
@@ -11,14 +11,14 @@ You should **always commit** the generated `.dart` files into the repository.
 
 **JsonSerializable**, **ObjectBox** and **Mockito** use `build_runner` to generate code:
 
-You can generate the files once by running:
+From `packages/uni_app`, you can generate the files once by running:
 ```sh
-flutter pub run build_runner build
+fvm flutter pub run build_runner build
 ```
 
 You can also watch for changes in `.dart` files and automatically run the `build_runner` on those file changes (useful if you find yourself in need to generate code very frequently):
 ```sh
-flutter pub run build_runner watch
+fvm flutter pub run build_runner watch
 ```
 
 #### JsonSerializable
@@ -75,10 +75,10 @@ Example:
 Note:
 [ARB Editor VS Code extension](https://marketplace.visualstudio.com/items?itemName=Google.arb-editor) it's useful to edit `.arb` files.
 
-2. Generate the `.dart` files by running:
+2. From `packages/uni_app`, generate the `.dart` files by running:
 ```sh
-dart pub global activate intl_utils 2.1.0
-dart pub global run intl_utils:generate
+fvm dart pub global activate intl_utils 2.1.0
+fvm dart pub global run intl_utils:generate
 ```
 
 #### How to use translations
@@ -107,7 +107,7 @@ adb forward tcp:8090 tcp:8090
 ### Auto Format Hook (Optional)
 
 The project follows formatting rules and so, you must commit formatted files.
-You can manually format files using `dart format` or by enabling _formatting on save_ using your IDE ([VSCode or IntelliJ](https://docs.flutter.dev/tools/formatting)).
+You can manually format files using `fvm dart format` or by enabling _formatting on save_ using your IDE ([VSCode or IntelliJ](https://docs.flutter.dev/tools/formatting)).
 Alternatively, you can install the git pre-commit hook that formats your changed files when you make a commit.
 Install the hook by writing the following command at the **root directory of the repository**:
 
