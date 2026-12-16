@@ -12,6 +12,18 @@ import 'package:up_menus/up_menus.dart';
 
 /// Class for fetching the menu
 class RestaurantFetcher {
+  // keeping it as list, if some day other faculties add useful information to their Sigarra menu page
+  static final _sigarraMenuEndpoints = <String>[
+    '${NetworkRouter.getBaseUrl(Faculty.feup.name)}CANTINA.EMENTASHOW', // for 'Restaurante do INEGI' and 'Ementa Bar INESC TEC' (the remaining restaurants come from UP Menus API and Multirest)
+  ];
+
+  // PT names of restaurants that come only from Sigarra endpoints
+  // (multirest and sasup don't have these restaurants)
+  static const _sigarraOnlyRestaurants = {
+    'Restaurante do INEGI',
+    'Ementa Bar INESC TEC',
+  };
+
   Restaurant convertToRestaurant(
     Establishment establishment,
     Iterable<DayMenu> dayMenus,
@@ -85,14 +97,10 @@ class RestaurantFetcher {
     return restaurants;
   }
 
-  final sigarraMenuEndpoints = <String>[
-    '${NetworkRouter.getBaseUrl(Faculty.feup.name)}CANTINA.EMENTASHOW', // for Restaurante do INEGI and Bar INESC TEC (the remaining restaurants come from UP Menus API and Multirest)
-  ];
-
   Future<List<Restaurant>> fetchSigarraRestaurants(Session session) async {
     final restaurants = <Restaurant>[];
 
-    final responses = sigarraMenuEndpoints.map(
+    final responses = _sigarraMenuEndpoints.map(
       (url) => NetworkRouter.getWithCookies(url, {}, session),
     );
 
@@ -101,9 +109,7 @@ class RestaurantFetcher {
         final sigarraRestaurants = getRestaurantsFromHtml(response);
         restaurants.addAll(
           sigarraRestaurants.where(
-            (r) =>
-                r.namePt !=
-                'Cafetaria - Restaurante FEUP', // this restaurant is covered by fetchMultirestRestaurants
+            (restaurant) => _sigarraOnlyRestaurants.contains(restaurant.namePt),
           ),
         );
       }
