@@ -17,22 +17,16 @@ class LocationMarker extends Marker {
          height: 20,
          width: 20,
          point: latlng,
-         child: Builder(
-           builder: (context) {
-             final markerColor = lightTheme.colorScheme.onSecondary;
-
-             return DecoratedBox(
-               decoration: BoxDecoration(
-                 color: markerColor,
-                 border: Border.all(color: markerColor),
-                 borderRadius: const BorderRadius.all(Radius.circular(20)),
-               ),
-               child: MarkerIcon(
-                 location: locationGroup.getLocationForFloor(selectedFloor),
-                 additionalCount: additionalCount,
-               ),
-             );
-           },
+         child: DecoratedBox(
+           decoration: BoxDecoration(
+             color: lightTheme.colorScheme.onSecondary,
+             border: Border.all(color: lightTheme.colorScheme.onSecondary),
+             borderRadius: const BorderRadius.all(Radius.circular(20)),
+           ),
+           child: MarkerIcon(
+             location: locationGroup.getLocationForFloor(selectedFloor),
+             additionalCount: additionalCount,
+           ),
          ),
        );
   final LocationGroup locationGroup;
@@ -52,7 +46,7 @@ class MarkerIcon extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    final markerIcon = _buildLocationIcon(context);
+    final markerIcon = _buildLocationIcon();
     if (additionalCount <= 0) {
       return markerIcon;
     }
@@ -71,7 +65,7 @@ class MarkerIcon extends StatelessWidget {
     );
   }
 
-  Widget _buildLocationIcon(BuildContext context) {
+  Widget _buildLocationIcon() {
     const opacity = 0.3;
 
     if (location?.icon != null) {
