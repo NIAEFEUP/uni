@@ -45,6 +45,8 @@ class LectureNotifier extends CachedAsyncNotifier<List<Lecture>> {
 
   // TODO: delete fallback fetcher code.
   Future<List<Lecture>> _getLectures(Session session) {
-    return ScheduleFetcherNewApi().getLectures(session);
+    return ScheduleFetcherNewApiStudent(
+      studentNumber: session.username,
+    ).getLectures(session);
   }
 }

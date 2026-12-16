@@ -204,6 +204,8 @@
   "@no_classes_this_week": {},
   "no_classes": "Não existem aulas para apresentar",
   "@no_classes": {},
+  "no_classes_other": "Esta pessoa não tem aulas para apresentar",
+  "@no_classes_other": {},
   "no_news": "Não há notícias para apresentar",
   "@no_news": {},
   "no_classes_on": "Não possui aulas à",

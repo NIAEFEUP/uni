@@ -192,6 +192,8 @@
   "@news": {},
   "no_class": "There are no classes to display",
   "@no_class": {},
+  "no_classes_other": "This person do not have classes to display",
+  "@no_classes_other": {},
   "no_classes_this_week": "You have no classes this week",
   "@no_classes_this_week": {},
   "no_classes": "No classes to present",
