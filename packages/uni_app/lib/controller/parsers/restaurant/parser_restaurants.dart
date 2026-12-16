@@ -4,8 +4,11 @@ import 'package:intl/intl.dart';
 import 'package:uni/model/entities/meal.dart';
 import 'package:uni/model/entities/restaurant.dart';
 import 'package:uni/model/utils/day_of_week.dart';
+import 'package:uni/utils/constants.dart';
 
-/// Reads restaurants's menu from /feup/pt/CANTINA.EMENTASHOW
+/// Reads restaurants's menu from /feup/pt/CANTINA.EMENTASHOW.
+/// This parsing function currently doesn't work for other faculties'
+/// Sigarra menu pages because their HTML is structured differently.
 List<Restaurant> getRestaurantsFromHtml(Response response) {
   final document = parse(response.body);
 
@@ -30,7 +33,11 @@ List<Restaurant> getRestaurantsFromHtml(Response response) {
     final format = DateFormat('d-M-y');
     while (next != null && next.attributes['name'] == null) {
       next = next.nextElementSibling;
-      if (next!.classes.contains('dados')) {
+      if (next == null) {
+        break;
+      }
+
+      if (next.classes.contains('dados')) {
         // It's the menu table
         final rows = next.querySelectorAll('tr');
         // Check if is empty
@@ -79,9 +86,9 @@ List<Restaurant> getRestaurantsFromHtml(Response response) {
       null,
       restaurantTuple.$2,
       restaurantTuple.$2,
-      restaurantTuple.$1,
-      2, // Hardcoded to Asprela Campus
       '',
+      Faculty.feup.campus.id,
+      restaurantTuple.$1,
       [],
       '',
       meals: meals,

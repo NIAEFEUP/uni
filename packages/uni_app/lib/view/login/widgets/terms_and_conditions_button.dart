@@ -55,7 +55,7 @@ class TermsAndConditionsButton extends StatelessWidget {
           actions: <Widget>[
             SimpleDialogOption(
               onPressed: () => Navigator.pop(context),
-              child: const Text('OK'),
+              child: Text(S.of(context).ok),
             ),
           ],
         );
