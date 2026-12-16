@@ -20,11 +20,11 @@ class CoursesPage extends ConsumerStatefulWidget {
 }
 
 class CoursesPageState extends ConsumerState<CoursesPage> {
-  var _courseUnitIndex = 0;
+  int? _selectedCourseFestId;
 
-  void _onCourseUnitSelected(int index) {
+  void _onCourseSelected(Course course) {
     setState(() {
-      _courseUnitIndex = index;
+      _selectedCourseFestId = course.festId;
     });
   }
 
@@ -61,9 +61,7 @@ class CoursesPageState extends ConsumerState<CoursesPage> {
     }
 
     final state = course.state!;
-    final bool isAttending =
-        state.toLowerCase().contains('frequent') ||
-        state.toLowerCase().contains('attend');
+    final bool isAttending = course.isAttending;
     final bool isConcluded = state.toLowerCase().contains('concl');
 
     if (!isAttending && !isConcluded) {
@@ -84,8 +82,7 @@ class CoursesPageState extends ConsumerState<CoursesPage> {
     }
 
     final state = course.state!;
-    if (state.toLowerCase().contains('frequent') ||
-        state.toLowerCase().contains('attend')) {
+    if (course.isAttending) {
       return null;
     }
 
@@ -121,7 +118,11 @@ class CoursesPageState extends ConsumerState<CoursesPage> {
       provider: profileProvider,
       builder: (context, ref, profile) {
         final courses = profile.courses;
-        final course = courses[_courseUnitIndex];
+        final selectedCourseIndex = courses.indexWhere(
+          (course) => course.festId == _selectedCourseFestId,
+        );
+        final courseIndex = selectedCourseIndex == -1 ? 0 : selectedCourseIndex;
+        final course = courses[courseIndex];
 
         return ListView(
           padding: const EdgeInsets.only(
@@ -140,8 +141,8 @@ class CoursesPageState extends ConsumerState<CoursesPage> {
                     conclusionYear: _getConclusionYear(course),
                   );
                 }).toList(),
-                onSelected: _onCourseUnitSelected,
-                selected: _courseUnitIndex,
+                onSelected: (index) => _onCourseSelected(courses[index]),
+                selected: courseIndex,
                 nowText: S.of(context).now,
               ),
             ),

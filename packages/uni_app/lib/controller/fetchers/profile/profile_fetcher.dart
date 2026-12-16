@@ -46,9 +46,9 @@ class ProfileFetcher implements SessionDependentFetcher {
       profile.courses.add(course);
     }
 
-    profile.answeredPedagogicalSurveys = parsePedagogicalSurveys(
-      coursesResponses,
-    );
+    profile
+      ..sortCoursesByAttendance()
+      ..answeredPedagogicalSurveys = parsePedagogicalSurveys(coursesResponses);
 
     return profile;
   }
