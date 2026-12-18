@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:uni/generated/l10n.dart';
@@ -233,6 +234,35 @@ class ScheduleHomeCard extends GenericHomecard {
                     arguments: element
                         .room, // <- usa "element", que é o nome usado aqui
                   ),
+                  onLongPress: () async {
+                    if (element.room.isEmpty) {
+                      return;
+                    }
+                    await Clipboard.setData(ClipboardData(text: element.room));
+                    if (!context.mounted) {
+                      return;
+                    }
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        behavior: SnackBarBehavior.floating,
+                        content: Text(
+                          S.of(context).room_copy,
+                          style: const TextStyle(color: Colors.white),
+                        ),
+                        margin: const EdgeInsets.fromLTRB(20, 0, 20, 30),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        backgroundColor: const Color(0xFF331112),
+                      ),
+                      snackBarAnimationStyle: const AnimationStyle(
+                        duration: Duration(milliseconds: 600),
+                        curve: Curves.easeOut,
+                        reverseDuration: Duration(milliseconds: 800),
+                        reverseCurve: Curves.easeIn,
+                      ),
+                    );
+                  },
                 );
               },
             ),

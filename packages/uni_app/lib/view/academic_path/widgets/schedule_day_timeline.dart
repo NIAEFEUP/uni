@@ -1,8 +1,10 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:uni/generated/l10n.dart';
 import 'package:uni/model/entities/lecture.dart';
 import 'package:uni/model/providers/riverpod/profile_provider.dart';
 import 'package:uni/model/providers/riverpod/session_provider.dart';
@@ -89,13 +91,46 @@ class ScheduleDayTimeline extends ConsumerWidget {
                         ? Image(image: FileImage(snapshot.data!))
                         : Image.asset('assets/images/profile_placeholder.png'),
                     onTap: onLectureTap != null
-                        ? () => onLectureTap!(lecture)
+                        ? () {
+                            onLectureTap!(lecture);
+                          }
                         : null,
                     onRoomTap: () => Navigator.pushNamed(
                       context,
                       '/${NavigationItem.navMap.route}',
                       arguments: lecture.room,
                     ),
+                    onLongPress: () async {
+                      if (lecture.room.isEmpty) {
+                        return;
+                      }
+                      await Clipboard.setData(
+                        ClipboardData(text: lecture.room),
+                      );
+                      if (!context.mounted) {
+                        return;
+                      }
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          behavior: SnackBarBehavior.floating,
+                          content: Text(
+                            S.of(context).room_copy,
+                            style: const TextStyle(color: Colors.white),
+                          ),
+                          margin: const EdgeInsets.fromLTRB(20, 0, 20, 30),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          backgroundColor: const Color(0xFF331112),
+                        ),
+                        snackBarAnimationStyle: const AnimationStyle(
+                          duration: Duration(milliseconds: 600),
+                          curve: Curves.easeOut,
+                          reverseDuration: Duration(milliseconds: 800),
+                          reverseCurve: Curves.easeIn,
+                        ),
+                      );
+                    },
                   );
                 },
               ),

@@ -2481,6 +2481,16 @@ class S {
     );
   }
 
+  /// `Room copied to the clipboard!`
+  String get room_copy {
+    return Intl.message(
+      'Room copied to the clipboard!',
+      name: 'room_copy',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Session expired`
   String get session_expired {
     return Intl.message(

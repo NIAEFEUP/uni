@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:uni/controller/local_storage/preferences_controller.dart';
@@ -48,7 +49,12 @@ class ExamHomeCard extends GenericHomecard {
               allExams,
               hiddenExams,
             ).take(2).toList();
-            final items = buildTimelineItems(ref, visibleExams, appLocale);
+            final items = buildTimelineItems(
+              context,
+              ref,
+              visibleExams,
+              appLocale,
+            );
 
             return CardTimeline(items: items.toList());
           },
@@ -80,6 +86,7 @@ class ExamHomeCard extends GenericHomecard {
   }
 
   List<TimelineItem> buildTimelineItems(
+    BuildContext context,
     WidgetRef ref,
     List<Exam> exams,
     AppLocale appLocale,
@@ -104,6 +111,37 @@ class ExamHomeCard extends GenericHomecard {
               rooms: exam.rooms,
               type: exam.examType,
               startTime: exam.startTime,
+              onLongPress: () async {
+                if (exam.rooms.isEmpty) {
+                  return;
+                }
+                await Clipboard.setData(
+                  ClipboardData(text: exam.rooms.join(', ')),
+                );
+                if (!context.mounted) {
+                  return;
+                }
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    behavior: SnackBarBehavior.floating,
+                    content: Text(
+                      S.of(context).room_copy,
+                      style: const TextStyle(color: Colors.white),
+                    ),
+                    margin: const EdgeInsets.fromLTRB(20, 0, 20, 30),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    backgroundColor: const Color(0xFF331112),
+                  ),
+                  snackBarAnimationStyle: const AnimationStyle(
+                    duration: Duration(milliseconds: 600),
+                    curve: Curves.easeOut,
+                    reverseDuration: Duration(milliseconds: 800),
+                    reverseCurve: Curves.easeIn,
+                  ),
+                );
+              },
             );
           }).toList(),
         ),
