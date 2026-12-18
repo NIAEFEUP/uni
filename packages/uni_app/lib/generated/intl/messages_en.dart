@@ -473,6 +473,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Type of occurrence",
     ),
     "of_month": MessageLookupByLibrary.simpleMessage("of"),
+    "ok": MessageLookupByLibrary.simpleMessage("OK"),
     "open_error": MessageLookupByLibrary.simpleMessage(
       "Error opening the file",
     ),
