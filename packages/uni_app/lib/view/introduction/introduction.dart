@@ -10,6 +10,7 @@ import 'package:uni/view/introduction/widgets/notifications_intro_page.dart';
 import 'package:uni/view/introduction/widgets/restaurants_intro_page.dart';
 import 'package:uni/view/introduction/widgets/schedule_intro_page.dart';
 import 'package:uni/view/introduction/widgets/services_intro_page.dart';
+import 'package:uni/view/splash_and_intro_colours.dart';
 
 class IntroductionScreenView extends StatefulWidget {
   const IntroductionScreenView({super.key});
@@ -97,14 +98,14 @@ class _IntroductionScreenViewState extends State<IntroductionScreenView>
     return Scaffold(
       extendBody: true,
       extendBodyBehindAppBar: true,
-      backgroundColor: const Color(0xFF280709),
+      backgroundColor: backgroundColor,
       body: Stack(
         children: [
           Container(
             decoration: const BoxDecoration(
               gradient: RadialGradient(
                 center: Alignment(-0.95, -1),
-                colors: [Color(0x705F171D), Color(0x02511515)],
+                colors: gradientColors,
                 stops: [0, 1],
               ),
             ),
@@ -114,7 +115,7 @@ class _IntroductionScreenViewState extends State<IntroductionScreenView>
               gradient: RadialGradient(
                 center: Alignment(0.1, 0.95),
                 radius: 0.3,
-                colors: [Color(0x705F171D), Color(0x02511515)],
+                colors: gradientColors,
                 stops: [0, 1],
               ),
             ),
@@ -162,7 +163,7 @@ class _IntroductionScreenViewState extends State<IntroductionScreenView>
                   S.of(context).skip,
                   style: const TextStyle(
                     fontFamily: 'Poppins',
-                    color: Color(0xFFFFF5F3),
+                    color: textAndLogoColor,
                     fontSize: 16,
                   ),
                 ),
@@ -190,7 +191,7 @@ class _IntroductionScreenViewState extends State<IntroductionScreenView>
                 gradient: const LinearGradient(
                   begin: Alignment.bottomRight,
                   end: Alignment(-0.24, -0.31),
-                  colors: [Color(0xFF280709), Color(0xFF461014)],
+                  colors: [backgroundColor, Color(0xFF461014)],
                 ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(100),
@@ -208,7 +209,7 @@ class _IntroductionScreenViewState extends State<IntroductionScreenView>
                   S.of(context).allow,
                   style: const TextStyle(
                     fontFamily: 'Poppins',
-                    color: Color(0xFFFFF5F3),
+                    color: textAndLogoColor,
                     fontSize: 16,
                   ),
                 ),
@@ -228,7 +229,7 @@ class _IntroductionScreenViewState extends State<IntroductionScreenView>
           gradient: const LinearGradient(
             begin: Alignment.bottomRight,
             end: Alignment(-0.24, -0.31),
-            colors: [Color(0xFF280709), Color(0xFF461014)],
+            colors: [backgroundColor, Color(0xFF461014)],
           ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(100),
@@ -244,7 +245,7 @@ class _IntroductionScreenViewState extends State<IntroductionScreenView>
         child: const Center(
           child: Icon(
             Icons.arrow_forward_ios_rounded,
-            color: Color(0xFFFFF5F3),
+            color: textAndLogoColor,
             size: 24,
           ),
         ),

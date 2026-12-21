@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:uni/generated/l10n.dart';
 import 'package:uni/main.dart';
+import 'package:uni/view/splash_and_intro_colours.dart';
 import 'package:uni_ui/theme.dart';
 
 class SplashScreenView extends StatefulWidget {
@@ -39,7 +40,7 @@ class _SplashScreenViewState extends State<SplashScreenView> {
       child: Scaffold(
         extendBody: true,
         extendBodyBehindAppBar: true,
-        backgroundColor: const Color(0xFF280709),
+        backgroundColor: backgroundColor,
         body: Stack(
           children: [
             Center(
@@ -66,7 +67,7 @@ class _SplashScreenViewState extends State<SplashScreenView> {
                             child: SvgPicture.asset(
                               'assets/images/logo_dark.svg',
                               colorFilter: const ColorFilter.mode(
-                                Color(0xFFFFF5F3),
+                                textAndLogoColor,
                                 BlendMode.srcIn,
                               ),
                             ),
@@ -75,7 +76,7 @@ class _SplashScreenViewState extends State<SplashScreenView> {
                     child: SvgPicture.asset(
                       'assets/images/logo_dark.svg',
                       colorFilter: const ColorFilter.mode(
-                        Color(0xFFFFF5F3),
+                        textAndLogoColor,
                         BlendMode.srcIn,
                       ),
                     ),
@@ -84,7 +85,7 @@ class _SplashScreenViewState extends State<SplashScreenView> {
                   Text(
                     S.of(context).splash_credit,
                     style: const TextStyle(
-                      color: Color(0xFFFFF5F3),
+                      color: textAndLogoColor,
                       fontFamily: 'Roboto',
                       fontSize: 20,
                       fontWeight: FontWeight.w400,
@@ -97,7 +98,7 @@ class _SplashScreenViewState extends State<SplashScreenView> {
               decoration: const BoxDecoration(
                 gradient: RadialGradient(
                   center: Alignment(-0.95, -1),
-                  colors: [Color(0x705F171D), Color(0x02511515)],
+                  colors: gradientColors,
                   stops: [0, 1],
                 ),
               ),
@@ -107,7 +108,7 @@ class _SplashScreenViewState extends State<SplashScreenView> {
                 gradient: RadialGradient(
                   center: Alignment(0.1, 0.95),
                   radius: 0.3,
-                  colors: [Color(0x705F171D), Color(0x02511515)],
+                  colors: gradientColors,
                   stops: [0, 1],
                 ),
               ),
