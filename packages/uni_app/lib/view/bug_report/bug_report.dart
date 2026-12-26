@@ -279,23 +279,9 @@ class BugReportPageViewState extends SecondaryPageViewState<BugReportPageView> {
                         ),
                         const SizedBox(width: 25),
                         Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                S.of(context).feedback_github_title_section,
-                                style: Theme.of(context).textTheme.bodyLarge,
-                              ),
-                              Text(
-                                'github.com/NIAEFEUP/uni',
-                                style: Theme.of(context).textTheme.bodyMedium
-                                    ?.copyWith(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.onSecondary,
-                                    ),
-                              ),
-                            ],
+                          child: Text(
+                            S.of(context).feedback_github_title_section,
+                            style: Theme.of(context).textTheme.bodyLarge,
                           ),
                         ),
                         Icon(

@@ -123,8 +123,11 @@ class SEn extends S {
   String get confirm => 'Confirm';
 
   @override
+  String get splash_credit => 'by NIFEUP';
+
+  @override
   String get consent =>
-      'I consent to this information being reviewed by NIAEFEUP and may be deleted at my request.';
+      'I consent to this information being reviewed by NIFEUP and may be deleted at my request.';
 
   @override
   String get contact => 'Contact (optional)';
@@ -750,6 +753,12 @@ class SEn extends S {
   String get goi => 'Psychology and Guidance Service';
 
   @override
+  String get list_view => 'List';
+
+  @override
+  String get calendar_view => 'Calendar';
+
+  @override
   String get map => 'Map';
 
   @override
@@ -1012,10 +1021,16 @@ class SEn extends S {
       'The UNI team welcomes you and wishes you the best of luck on your course!';
 
   @override
+  String get type => 'Type';
+
+  @override
   String settings_app_version(String version) {
     return 'You are using uni $version';
   }
 
   @override
   String get tbd => 'TBD';
+
+  @override
+  String get ok => 'OK';
 }

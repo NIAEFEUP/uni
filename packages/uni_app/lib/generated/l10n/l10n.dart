@@ -319,10 +319,16 @@ abstract class S {
   /// **'Confirm'**
   String get confirm;
 
+  /// No description provided for @splash_credit.
+  ///
+  /// In en, this message translates to:
+  /// **'by NIFEUP'**
+  String get splash_credit;
+
   /// No description provided for @consent.
   ///
   /// In en, this message translates to:
-  /// **'I consent to this information being reviewed by NIAEFEUP and may be deleted at my request.'**
+  /// **'I consent to this information being reviewed by NIFEUP and may be deleted at my request.'**
   String get consent;
 
   /// No description provided for @contact.
@@ -1459,6 +1465,18 @@ abstract class S {
   /// **'Psychology and Guidance Service'**
   String get goi;
 
+  /// No description provided for @list_view.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get list_view;
+
+  /// No description provided for @calendar_view.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get calendar_view;
+
   /// No description provided for @map.
   ///
   /// In en, this message translates to:
@@ -1939,6 +1957,12 @@ abstract class S {
   /// **'The UNI team welcomes you and wishes you the best of luck on your course!'**
   String get welcome_message;
 
+  /// No description provided for @type.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get type;
+
   /// No description provided for @settings_app_version.
   ///
   /// In en, this message translates to:
@@ -1950,6 +1974,12 @@ abstract class S {
   /// In en, this message translates to:
   /// **'TBD'**
   String get tbd;
+
+  /// No description provided for @ok.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get ok;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

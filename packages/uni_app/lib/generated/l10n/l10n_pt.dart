@@ -123,8 +123,11 @@ class SPt extends S {
   String get confirm => 'Confirmar';
 
   @override
+  String get splash_credit => 'por NIFEUP';
+
+  @override
   String get consent =>
-      'Consinto que esta informação seja revista pelo NIAEFEUP, podendo ser eliminada a meu pedido.';
+      'Consinto que esta informação seja revista pelo NIFEUP, podendo ser eliminada a meu pedido.';
 
   @override
   String get contact => 'Contacto (opcional)';
@@ -752,6 +755,12 @@ class SPt extends S {
   String get goi => 'Serviço de Psicologia e Orientação';
 
   @override
+  String get list_view => 'Lista';
+
+  @override
+  String get calendar_view => 'Calendário';
+
+  @override
   String get map => 'Mapa';
 
   @override
@@ -1017,10 +1026,16 @@ class SPt extends S {
       'A equipa da UNI dá-te as boas-vindas e deseja-te muita sorte no curso!';
 
   @override
+  String get type => 'Tipo';
+
+  @override
   String settings_app_version(String version) {
     return 'Estás a usar a uni $version';
   }
 
   @override
   String get tbd => 'A definir';
+
+  @override
+  String get ok => 'OK';
 }
