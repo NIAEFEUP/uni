@@ -20,7 +20,7 @@ class LectureNotifier extends CachedAsyncNotifier<List<Lecture>> {
 
     final upcomingLectures = allLectures.where((lecture) {
       return lecture.endTime.isAfter(now);
-    }).toList();
+    }).toList()..sort((a, b) => a.compare(b));
 
     final lecturesForWidget = upcomingLectures.take(20).toList();
 
@@ -45,8 +45,9 @@ class LectureNotifier extends CachedAsyncNotifier<List<Lecture>> {
   Future<List<Lecture>> loadFromStorage() async {
     final lectures = Database().lectures.toSet().toList();
 
-    // update widget when app starts and loads cached local data
-    _updateWidgetWithNextLectures(lectures);
+    if (lectures.isEmpty) {
+      _updateWidgetWithNextLectures(lectures);
+    }
 
     return lectures;
   }
@@ -63,9 +64,6 @@ class LectureNotifier extends CachedAsyncNotifier<List<Lecture>> {
 
     try {
       await Database().saveLectures(lectures);
-
-      // update widget when new data is downloaded in the bg or pulled manually
-      _updateWidgetWithNextLectures(lectures);
     } catch (err, st) {
       Logger().e(
         'Failed to save lectures to local database',
