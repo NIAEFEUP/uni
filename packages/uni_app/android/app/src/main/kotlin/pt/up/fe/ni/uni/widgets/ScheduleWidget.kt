@@ -35,8 +35,6 @@ import androidx.glance.state.GlanceStateDefinition
 import es.antonborri.home_widget.HomeWidgetGlanceState
 import es.antonborri.home_widget.HomeWidgetGlanceStateDefinition
 import androidx.glance.currentState
-import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
@@ -117,27 +115,7 @@ class ScheduleWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         provideContent {
             val state = currentState<HomeWidgetGlanceState>()
-            val prefs = state.preferences
-            val scheduleDataJson = prefs.getString("schedule_data", null)
-
-            val allLectures = if (scheduleDataJson != null) {
-                try {
-                    val type = object : TypeToken<List<Map<String, Any>>>() {}.type
-                    Gson().fromJson<List<Map<String, Any>>>(scheduleDataJson, type)
-                } catch (e: Exception) {
-                    emptyList()
-                }
-            } else {
-                emptyList()
-            }
-
-            // Filter lectures based on current time
-            val now = LocalDateTime.now()
-            val lectures = allLectures.filter { lecture ->
-                val endTimeStr = lecture["endTime"] as? String
-                val endTime = parseDateTime(endTimeStr)
-                endTime?.isAfter(now) ?: false
-            }
+            val lectures = upcomingLectures(state.preferences)
 
             val size = androidx.glance.LocalSize.current
             if (size.width >= 200.dp) {
