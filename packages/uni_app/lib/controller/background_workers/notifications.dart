@@ -231,18 +231,15 @@ class NotificationManager {
       await WidgetService.initialize();
 
       final lectures = await ScheduleFetcherNewApi().getLectures(session);
-      final now = DateTime.now();
 
-      final upcomingLectures = lectures.where((lecture) {
-        return lecture.endTime.isAfter(now);
-      }).toList();
+      // The fetcher also returns an empty list when it can't read the schedule
+      // page, so keep the data the widget already has.
+      if (lectures.isEmpty) {
+        Logger().w('No lectures fetched, keeping the current widget data');
+        return;
+      }
 
-      final lecturesForWidget = upcomingLectures.take(6).toList();
-
-      // update shared storage and notify WidgetKit
-      await WidgetService.updateScheduleWidget(
-        lecturesForWidget.map((l) => l.toJson()).toList(),
-      );
+      await WidgetService.updateScheduleWidget(lectures);
 
       Logger().d('Schedule widget updated from background worker');
     } catch (e, stackTrace) {

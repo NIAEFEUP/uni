@@ -15,29 +15,13 @@ final lectureProvider = AsyncNotifierProvider<LectureNotifier, List<Lecture>?>(
 );
 
 class LectureNotifier extends CachedAsyncNotifier<List<Lecture>> {
-  void _updateWidgetWithNextLectures(List<Lecture> allLectures) {
-    final now = DateTime.now();
-
-    final upcomingLectures = allLectures.where((lecture) {
-      return lecture.endTime.isAfter(now);
-    }).toList()..sort((a, b) => a.compare(b));
-
-    final lecturesForWidget = upcomingLectures.take(20).toList();
-
-    unawaited(
-      WidgetService.updateScheduleWidget(
-        lecturesForWidget.map((l) => l.toJson()).toList(),
-      ),
-    );
-  }
-
   @override
   Duration? get cacheDuration => const Duration(hours: 6);
 
   @override
   void onStateChanged(List<Lecture>? newState) {
     if (newState != null) {
-      _updateWidgetWithNextLectures(newState);
+      unawaited(WidgetService.updateScheduleWidget(newState));
     }
   }
 
@@ -46,7 +30,7 @@ class LectureNotifier extends CachedAsyncNotifier<List<Lecture>> {
     final lectures = Database().lectures.toSet().toList();
 
     if (lectures.isEmpty) {
-      _updateWidgetWithNextLectures(lectures);
+      unawaited(WidgetService.updateScheduleWidget(lectures));
     }
 
     return lectures;
