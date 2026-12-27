@@ -68,14 +68,17 @@ abstract class CachedAsyncNotifier<T> extends AsyncNotifier<T?> {
     Future<T?> Function() operation, {
     bool updateTimestamp = true,
   }) async {
+    final operationRef = ref;
     try {
       final result = await operation();
-      if (result != null && ref.mounted && !_invalidLocalData(result)) {
+      if (result != null &&
+          operationRef.mounted &&
+          !_invalidLocalData(result)) {
         _updateState(result, updateTimestamp: updateTimestamp);
       }
       return result;
     } catch (err, st) {
-      if (ref.mounted) {
+      if (operationRef.mounted) {
         _updateError(err, st);
       }
       rethrow;
@@ -84,6 +87,7 @@ abstract class CachedAsyncNotifier<T> extends AsyncNotifier<T?> {
 
   @override
   Future<T?> build() async {
+    final buildRef = ref;
     _lastUpdateTime = PreferencesController.getLastDataClassUpdateTime(
       runtimeType.toString(),
     );
@@ -93,6 +97,9 @@ abstract class CachedAsyncNotifier<T> extends AsyncNotifier<T?> {
       loadFromStorage,
       updateTimestamp: false,
     );
+    if (!buildRef.mounted) {
+      return localData;
+    }
 
     if (localData != null) {
       Logger().d('✅ Loaded $runtimeType from storage!');
@@ -109,12 +116,13 @@ abstract class CachedAsyncNotifier<T> extends AsyncNotifier<T?> {
   }
 
   Future<T?> refreshRemote() async {
+    final refreshRef = ref;
     Logger().d('Refreshing $runtimeType from remote...');
     try {
       state = const AsyncLoading();
       final result = await loadFromRemote();
 
-      if (!ref.mounted) {
+      if (!refreshRef.mounted) {
         return result;
       }
 
@@ -128,6 +136,9 @@ abstract class CachedAsyncNotifier<T> extends AsyncNotifier<T?> {
         'Failed to refresh $runtimeType: No valid cache and remote fetch failed',
       );
     } catch (err, st) {
+      if (!refreshRef.mounted) {
+        return null;
+      }
       return _handleRemoteFailure(err, st);
     }
   }
