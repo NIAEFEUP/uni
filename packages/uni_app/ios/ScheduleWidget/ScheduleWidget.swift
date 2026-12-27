@@ -9,6 +9,30 @@ import SwiftUI
 
 var exampleLectures = [LectureData(subject: "Compiladores", acronym: "C", room: "B310", typeClass: "TP", startTime: "08:30", endTime:"10:30"), LectureData(subject: "Computação Gráfica", acronym: "CG", room: "B001", typeClass: "T", startTime: "10:30", endTime:"12:30")]
 
+// reads the dates saved by Flutter, like "2026-04-27 08:30:00.000"
+let dartDateFormatter: DateFormatter = {
+    let formatter = DateFormatter()
+    formatter.dateFormat = "yyyy-MM-dd HH:mm:ss.SSS"
+    formatter.locale = Locale(identifier: "en_US_POSIX")
+    return formatter
+}()
+
+// the day of the lecture, or nil if it is on the same day the widget is showing
+func formatDay(_ rawString: String, from referenceDate: Date) -> String? {
+    guard let date = dartDateFormatter.date(from: rawString) else { return nil }
+    let calendar = Calendar.current
+    let daysAway = calendar.dateComponents(
+        [.day],
+        from: calendar.startOfDay(for: referenceDate),
+        to: calendar.startOfDay(for: date)
+    ).day ?? 0
+    
+    if daysAway <= 0 { return nil }
+    // a week or more away, the weekday alone could be mistaken for this week's
+    if daysAway < 7 { return date.formatted(.dateTime.weekday(.abbreviated)) }
+    return date.formatted(.dateTime.day().month(.abbreviated))
+}
+
 // helper to extract just HH:MM from the Dart date string
 func formatTime(_ rawString: String) -> String {
     // splitting "2026-04-27 08:30:00.000" by spaces
@@ -58,38 +82,30 @@ struct Provider: TimelineProvider {
     func getTimeline(in context: Context, completion: @escaping (Timeline<SimpleEntry>) -> Void) {
         let allLectures = getLecturesFromFlutter()
         
-        let dateFormatter = DateFormatter()
-        
-        dateFormatter.dateFormat = "yyyy-MM-dd HH:mm:ss.SSS"
-        dateFormatter.locale = Locale(identifier: "en_US_POSIX")
-        
+        // redraw now, when each class ends, and at midnight before each class,
+        // when it becomes today's and stops showing the day
         let now = Date()
-        var entries: [SimpleEntry] = []
-        
-        // 1. create the current state entry
-        let currentLectures = allLectures.filter { lecture in
-            if let endDate = dateFormatter.date(from: lecture.endTime) {
-                return endDate > now
-            }
-            return false
-        }
-        entries.append(SimpleEntry(date: now, lectures: Array(currentLectures.prefix(2))))
-        
-        // 2. create future entries for the moment each class ends
+        var dates: Set<Date> = [now]
         for lecture in allLectures {
-            if let endDate = dateFormatter.date(from: lecture.endTime), endDate > now {
-                let futureLectures = allLectures.filter { nextLecture in
-                    if let nextEndDate = dateFormatter.date(from: nextLecture.endTime) {
-                        return nextEndDate > endDate
-                    }
-                    return false
+            if let endDate = dartDateFormatter.date(from: lecture.endTime), endDate > now {
+                dates.insert(endDate)
+            }
+            if let startDate = dartDateFormatter.date(from: lecture.startTime) {
+                let midnight = Calendar.current.startOfDay(for: startDate)
+                if midnight > now {
+                    dates.insert(midnight)
                 }
-                entries.append(SimpleEntry(date: endDate, lectures: Array(futureLectures.prefix(2))))
             }
         }
         
-        // sort entries by date ascending
-        entries.sort { $0.date < $1.date }
+        // each entry shows the classes that haven't ended by then
+        let entries = dates.sorted().map { date in
+            let lectures = allLectures.filter { lecture in
+                guard let endDate = dartDateFormatter.date(from: lecture.endTime) else { return false }
+                return endDate > date
+            }
+            return SimpleEntry(date: date, lectures: Array(lectures.prefix(2)))
+        }
         
         let timeline = Timeline(entries: entries, policy: .atEnd)
         completion(timeline)
@@ -117,11 +133,11 @@ struct ScheduleWidgetEntryView : View {
             } else {
                 switch family {
                 case .systemSmall:
-                    LectureCardView(lecture: entry.lectures.first!, showTime: true)
+                    LectureCardView(lecture: entry.lectures.first!, date: entry.date, showTime: true)
                 case .systemMedium:
                     VStack(spacing: 12) {
                         ForEach(entry.lectures.prefix(2), id: \.self) { lecture in
-                            LectureTimelineRow(lecture: lecture)
+                            LectureTimelineRow(lecture: lecture, date: entry.date)
                                 .frame(maxHeight: .infinity)
                         }
                     }
@@ -138,6 +154,7 @@ struct ScheduleWidgetEntryView : View {
 struct LectureTimelineRow: View {
     @Environment(\.colorScheme) var colorScheme
     let lecture: LectureData
+    let date: Date
     
     var accentColor: Color {
         WidgetPalette.accentColor(for: colorScheme)
@@ -157,6 +174,13 @@ struct LectureTimelineRow: View {
                     .foregroundColor(textColor)
                     .padding(.top, 4)
                 
+                if let day = formatDay(lecture.startTime, from: date) {
+                    Text(day)
+                        .font(.caption2)
+                        .foregroundColor(WidgetPalette.subtleTextColor(for: colorScheme))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
             }
             .frame(width: 40, alignment: .center)
             
@@ -189,6 +213,7 @@ struct LectureCardView: View {
     @Environment(\.widgetRenderingMode) var renderingMode
     
     let lecture: LectureData
+    let date: Date
     var showTime: Bool = true
     
     // Theme Colors
@@ -237,6 +262,13 @@ struct LectureCardView: View {
                     .clipShape(Capsule())
                     .widgetAccentable()
                 
+            }
+            
+            if showTime, let day = formatDay(lecture.startTime, from: date) {
+                Text(day)
+                    .font(.caption2)
+                    .foregroundColor(subtleTextColor)
+                    .lineLimit(1)
             }
             
             Spacer()

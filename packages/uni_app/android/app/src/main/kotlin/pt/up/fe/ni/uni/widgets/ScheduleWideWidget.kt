@@ -137,6 +137,7 @@ class ScheduleWideWidget : GlanceAppWidget() {
                             // Timeline Item for this lecture
                             val startTimeStr = lecture["startTime"] as? String
                             val displayTime = scheduleWidget.formatTime(startTimeStr)
+                            val displayDay = scheduleWidget.formatDay(startTimeStr)
 
                             // Time Text Column
                             Column(
@@ -154,6 +155,17 @@ class ScheduleWideWidget : GlanceAppWidget() {
                                             fontWeight = FontWeight.Bold,
                                             color = WidgetTheme.Accent
                                         )
+                                    )
+                                }
+                                if (displayDay != null) {
+                                    Text(
+                                        text = displayDay,
+                                        style = TextStyle(
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.Medium,
+                                            color = WidgetTheme.SecondaryText
+                                        ),
+                                        maxLines = 1
                                     )
                                 }
                             }

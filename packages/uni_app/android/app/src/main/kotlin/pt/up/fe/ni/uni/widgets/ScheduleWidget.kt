@@ -35,8 +35,11 @@ import androidx.glance.state.GlanceStateDefinition
 import es.antonborri.home_widget.HomeWidgetGlanceState
 import es.antonborri.home_widget.HomeWidgetGlanceStateDefinition
 import androidx.glance.currentState
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
+import java.util.Locale
 
 internal object WidgetTheme {
     val Background = ColorProvider(day = Color(0xFFFFF5F3), night = Color(0xFF2F0A0C))
@@ -145,6 +148,7 @@ class ScheduleWidget : GlanceAppWidget() {
 
         val context = LocalContext.current
         val displayTime = formatTime(startTimeStr)
+        val displayDay = formatDay(startTimeStr)
 
         Box(
             modifier = GlanceModifier
@@ -195,7 +199,20 @@ class ScheduleWidget : GlanceAppWidget() {
                         }
                     }
 
-                    Spacer(modifier = GlanceModifier.height(16.dp))
+                    // The day takes the place of the gap, so nothing below moves
+                    if (displayDay != null) {
+                        Text(
+                            text = displayDay,
+                            style = TextStyle(
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = WidgetTheme.SecondaryText
+                            ),
+                            maxLines = 1
+                        )
+                    } else {
+                        Spacer(modifier = GlanceModifier.height(16.dp))
+                    }
 
                     // Middle Section: Course Acronym and Name
                     Text(
@@ -260,6 +277,17 @@ class ScheduleWidget : GlanceAppWidget() {
         } catch (e: Exception) {
             null
         }
+    }
+
+    /** The day of the lecture, or null if it is today. */
+    internal fun formatDay(startTimeStr: String?): String? {
+        val day = parseDateTime(startTimeStr)?.toLocalDate() ?: return null
+        val daysAway = ChronoUnit.DAYS.between(LocalDate.now(), day)
+        if (daysAway <= 0) return null
+
+        // A week or more away, the weekday alone could be mistaken for this week's
+        val pattern = if (daysAway < 7) "EEE" else "d MMM"
+        return day.format(DateTimeFormatter.ofPattern(pattern, Locale.getDefault()))
     }
 
     internal fun formatTime(startTimeStr: String?): String {

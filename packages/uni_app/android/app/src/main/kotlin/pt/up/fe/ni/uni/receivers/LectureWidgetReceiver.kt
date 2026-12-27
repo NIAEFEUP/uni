@@ -12,17 +12,18 @@ import es.antonborri.home_widget.HomeWidgetPlugin
 import pt.up.fe.ni.uni.widgets.HIDE_BEFORE_END_MINUTES
 import pt.up.fe.ni.uni.widgets.lectureHideTime
 import pt.up.fe.ni.uni.widgets.upcomingLectures
+import java.time.LocalDate
 import java.time.ZoneId
 
 /**
- * Redraws the widget when a lecture is about to end or the device clock changes, so it doesn't
- * keep showing past lectures until the app is opened.
+ * Redraws the widget when a lecture is about to end, the day changes or the device clock
+ * changes, so it doesn't keep showing old information until the app is opened.
  */
 abstract class LectureWidgetReceiver<T : GlanceAppWidget> : HomeWidgetGlanceWidgetReceiver<T>() {
 
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
-            ACTION_LECTURE_ENDING,
+            ACTION_REDRAW,
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED -> {
                 val manager = AppWidgetManager.getInstance(context)
@@ -63,11 +64,14 @@ abstract class LectureWidgetReceiver<T : GlanceAppWidget> : HomeWidgetGlanceWidg
             return
         }
 
+        // At midnight, tomorrow's lectures become today's and stop showing the day
+        val nextRedraw = minOf(nextHide, LocalDate.now().plusDays(1).atStartOfDay())
+
         // Replaces the previous alarm. It is inexact, because exact alarms need a
         // permission from the user, and doesn't wake the device just to redraw.
         alarmManager(context).setWindow(
             AlarmManager.RTC,
-            nextHide.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(),
+            nextRedraw.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(),
             ALARM_WINDOW_MILLIS,
             redrawIntent(context)
         )
@@ -80,12 +84,12 @@ abstract class LectureWidgetReceiver<T : GlanceAppWidget> : HomeWidgetGlanceWidg
         PendingIntent.getBroadcast(
             context,
             0,
-            Intent(context, javaClass).setAction(ACTION_LECTURE_ENDING),
+            Intent(context, javaClass).setAction(ACTION_REDRAW),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
     private companion object {
-        const val ACTION_LECTURE_ENDING = "pt.up.fe.ni.uni.action.LECTURE_ENDING"
+        const val ACTION_REDRAW = "pt.up.fe.ni.uni.action.REDRAW_WIDGET"
 
         // 10 minutes is also the shortest window Android allows for inexact alarms
         const val ALARM_WINDOW_MILLIS = HIDE_BEFORE_END_MINUTES * 60 * 1000L
