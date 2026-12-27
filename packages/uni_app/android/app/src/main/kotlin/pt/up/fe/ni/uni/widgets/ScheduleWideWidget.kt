@@ -257,39 +257,45 @@ class ScheduleWideWidget : GlanceAppWidget() {
                 .fillMaxWidth()
                 .background(WidgetTheme.CardBackground)
                 .cornerRadius(24.dp)
-                .padding(horizontal = 16.dp, vertical = 16.dp)
+                .padding(horizontal = 12.dp, vertical = 12.dp)
         ) {
             Column(modifier = GlanceModifier.fillMaxWidth()) {
                 Row(
                     modifier = GlanceModifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = acronym,
-                        style = TextStyle(
-                            fontSize = 24.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = WidgetTheme.PrimaryText
-                        )
-                    )
-                    Spacer(modifier = GlanceModifier.width(10.dp))
-                    Box(
-                        modifier = GlanceModifier
-                            .background(badgeColor)
-                            .cornerRadius(100.dp)
-                            .padding(horizontal = 10.dp, vertical = 3.dp),
-                        contentAlignment = Alignment.Center
+                    // Weighted, so it only gets the space the location leaves
+                    Row(
+                        modifier = GlanceModifier.defaultWeight(),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = typeClass,
+                            text = acronym,
                             style = TextStyle(
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = ColorProvider(day = Color.White, night = Color.White)
-                            )
+                                fontSize = 24.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = WidgetTheme.PrimaryText
+                            ),
+                            maxLines = 1
                         )
+                        Spacer(modifier = GlanceModifier.width(10.dp))
+                        Box(
+                            modifier = GlanceModifier
+                                .background(badgeColor)
+                                .cornerRadius(100.dp)
+                                .padding(horizontal = 10.dp, vertical = 3.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = typeClass,
+                                style = TextStyle(
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = ColorProvider(day = Color.White, night = Color.White)
+                                )
+                            )
+                        }
                     }
-                    Spacer(modifier = GlanceModifier.defaultWeight())
                     // Location
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(
@@ -312,7 +318,8 @@ class ScheduleWideWidget : GlanceAppWidget() {
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = WidgetTheme.PrimaryText
-                            )
+                            ),
+                            maxLines = 1
                         )
                     }
                 }

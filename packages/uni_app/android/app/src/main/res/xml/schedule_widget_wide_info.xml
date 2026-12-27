@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:minWidth="250dp"
+    android:minWidth="300dp"
     android:minHeight="110dp"
-    android:minResizeWidth="110dp"
+    android:minResizeWidth="300dp"
     android:minResizeHeight="110dp"
-    android:maxResizeWidth="250dp"
     android:maxResizeHeight="110dp"
     android:targetCellHeight="2"
     android:targetCellWidth="4"
