@@ -2,7 +2,7 @@
 
 Want to make life easier for students at the University of Porto? Amazing!
 
-**uni** is primarily developed and maintained by **[NIAEFEUP](https://niaefeup.pt/)**. However, we believe that the best tools are built by the community, and outside contributions are always welcome!
+**uni** is primarily developed and maintained by **[NIFEUP](https://nifeup.com/)**. However, we believe that the best tools are built by the community, and outside contributions are always welcome!
 
 ### Important: University Account Required
 Please note that to contribute effectively and explore all of the app's features (such as schedules, grades, and private student data), **you must have a valid University of Porto (Sigarra) account**. Most of the app's core functionality relies on authenticated requests to university systems.
@@ -110,4 +110,4 @@ Besides passing the [Useful Commands](#useful-commands) checks (update the exist
 ## Community & Support
 
 Need help?
-* Reach out via our [socials](https://linktr.ee/niaefeup) or our [website](https://niaefeup.pt).
+* Reach out through the [NIFEUP contact page](https://nifeup.com/contacts).

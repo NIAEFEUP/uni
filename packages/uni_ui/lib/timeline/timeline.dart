@@ -36,7 +36,10 @@ class _TimelineState extends State<Timeline> {
   @override
   void initState() {
     super.initState();
-    _currentIndex = widget.initialTab;
+    _currentIndex = widget.initialTab.clamp(
+      0,
+      widget.tabs.isEmpty ? 0 : widget.tabs.length - 1,
+    );
 
     _tabKeys.addAll(List.generate(widget.tabs.length, (index) => GlobalKey()));
 
@@ -88,6 +91,19 @@ class _TimelineState extends State<Timeline> {
 
       _didInitialScroll = true;
     });
+  }
+
+  @override
+  void didUpdateWidget(covariant Timeline oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.tabs.length > _tabKeys.length) {
+      _tabKeys.addAll(
+        List.generate(widget.tabs.length - _tabKeys.length, (_) => GlobalKey()),
+      );
+    }
+    if (widget.tabs.isNotEmpty && _currentIndex >= widget.tabs.length) {
+      _currentIndex = widget.tabs.length - 1;
+    }
   }
 
   @override
