@@ -6,7 +6,7 @@ import 'package:uni/session/flows/base/session.dart';
 /// Class for fetching the user's schedule.
 abstract class ScheduleFetcher extends SessionDependentFetcher {
   // Returns the user's lectures.
-  Future<List<Lecture>> getLectures(Session session, {int? lectiveYear});
+  Future<ScheduleResult> getLectures(Session session, {int? lectiveYear});
 
   List<Week> getWeeks(DateTime now) {
     final week = Week(start: now);
@@ -35,6 +35,15 @@ abstract class ScheduleFetcher extends SessionDependentFetcher {
 
     return weeks.map((week) => Dates(week, lectiveYear)).toList();
   }
+}
+
+/// The lectures that were fetched and whether any faculty is missing from them.
+class ScheduleResult {
+  ScheduleResult(this.lectures, {this.isIncomplete = false});
+  final List<Lecture> lectures;
+
+  /// True when at least one faculty failed, so [lectures] may be missing some.
+  final bool isIncomplete;
 }
 
 /// Stores the start and end dates of the week and the current lective year.

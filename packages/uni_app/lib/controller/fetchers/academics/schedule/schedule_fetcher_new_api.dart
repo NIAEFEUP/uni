@@ -1,3 +1,5 @@
+import 'package:http/http.dart' as http;
+import 'package:logger/logger.dart';
 import 'package:uni/controller/fetchers/academics/schedule/schedule_fetcher.dart';
 import 'package:uni/controller/networking/network_router.dart';
 import 'package:uni/controller/parsers/schedule/new_api/parser.dart';
@@ -20,18 +22,42 @@ abstract class ScheduleFetcherNewApiBase extends ScheduleFetcher {
 
   /// Fetches the lectures from the schedule's HTML page of every faculty in the
   /// session, merged and sorted by start time.
+  ///
+  /// If only some faculties fail, returns the lectures of the others, marked as
+  /// incomplete. If all of them fail, throws the first error.
   @override
-  Future<List<Lecture>> getLectures(Session session, {int? lectiveYear}) async {
+  Future<ScheduleResult> getLectures(
+    Session session, {
+    int? lectiveYear,
+  }) async {
     final year = lectiveYear ?? getLectiveYear(DateTime.now());
 
-    final lecturesPerFaculty = await Future.wait(
-      getEndpoints(
-        session,
-      ).map((url) => _getLecturesFromUrl(url, session, year)),
+    final lectures = <Lecture>[];
+    final errors = <(Object, StackTrace)>[];
+    final urls = getEndpoints(session);
+
+    await Future.wait(
+      urls.map((url) async {
+        try {
+          lectures.addAll(await _getLecturesFromUrl(url, session, year));
+        } catch (err, st) {
+          Logger().e(
+            'Failed to fetch schedule from $url',
+            error: err,
+            stackTrace: st,
+          );
+          errors.add((err, st));
+        }
+      }),
     );
 
-    return lecturesPerFaculty.expand((lectures) => lectures).toList()
-      ..sort((l1, l2) => l1.compare(l2));
+    if (errors.isNotEmpty && errors.length == urls.length) {
+      final (error, stackTrace) = errors.first;
+      Error.throwWithStackTrace(error, stackTrace);
+    }
+
+    lectures.sort((l1, l2) => l1.compare(l2));
+    return ScheduleResult(lectures, isIncomplete: errors.isNotEmpty);
   }
 
   /// Fetches the lectures from the schedule's HTML page of a single faculty.
@@ -45,6 +71,7 @@ abstract class ScheduleFetcherNewApiBase extends ScheduleFetcher {
       'pv_ano_lectivo': year.toString(),
       'pv_periodos': '1',
     }, session);
+    _checkStatus(scheduleResponse);
 
     final scheduleApiUrl = getScheduleApiUrlFromHtml(scheduleResponse);
 
@@ -57,8 +84,20 @@ abstract class ScheduleFetcherNewApiBase extends ScheduleFetcher {
       {},
       session,
     );
+    _checkStatus(scheduleApiResponse);
 
     return getLecturesFromApiResponse(scheduleApiResponse);
+  }
+
+  /// Throws on an error response, which would otherwise look like a faculty
+  /// without a schedule.
+  void _checkStatus(http.Response response) {
+    if (response.statusCode != 200) {
+      throw http.ClientException(
+        'Schedule request failed with status ${response.statusCode}',
+        response.request?.url,
+      );
+    }
   }
 }
 

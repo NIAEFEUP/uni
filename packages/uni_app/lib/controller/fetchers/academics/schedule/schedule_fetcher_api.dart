@@ -2,7 +2,6 @@ import 'package:http/http.dart' as http;
 import 'package:uni/controller/fetchers/academics/schedule/schedule_fetcher.dart';
 import 'package:uni/controller/networking/network_router.dart';
 import 'package:uni/controller/parsers/schedule/api/parser.dart';
-import 'package:uni/model/entities/lecture.dart';
 import 'package:uni/model/utils/time/week.dart';
 import 'package:uni/session/flows/base/session.dart';
 
@@ -18,7 +17,10 @@ class ScheduleFetcherApi extends ScheduleFetcher {
 
   /// Fetches the user's lectures from the faculties' API.
   @override
-  Future<List<Lecture>> getLectures(Session session, {int? lectiveYear}) async {
+  Future<ScheduleResult> getLectures(
+    Session session, {
+    int? lectiveYear,
+  }) async {
     final dates = getDates();
 
     final urls = getEndpoints(session);
@@ -35,6 +37,6 @@ class ScheduleFetcherApi extends ScheduleFetcher {
       responses.addAll(await Future.wait(futures));
     }
 
-    return parseScheduleMultipleRequests(responses);
+    return ScheduleResult(await parseScheduleMultipleRequests(responses));
   }
 }
