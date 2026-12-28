@@ -18,12 +18,28 @@ abstract class ScheduleFetcherNewApiBase extends ScheduleFetcher {
     return urls;
   }
 
-  /// Fetches the user's lectures from the schedule's HTML page.
+  /// Fetches the lectures from the schedule's HTML page of every faculty in the
+  /// session, merged and sorted by start time.
   @override
   Future<List<Lecture>> getLectures(Session session, {int? lectiveYear}) async {
-    final url = getEndpoints(session)[0];
     final year = lectiveYear ?? getLectiveYear(DateTime.now());
 
+    final lecturesPerFaculty = await Future.wait(
+      getEndpoints(
+        session,
+      ).map((url) => _getLecturesFromUrl(url, session, year)),
+    );
+
+    return lecturesPerFaculty.expand((lectures) => lectures).toList()
+      ..sort((l1, l2) => l1.compare(l2));
+  }
+
+  /// Fetches the lectures from the schedule's HTML page of a single faculty.
+  Future<List<Lecture>> _getLecturesFromUrl(
+    String url,
+    Session session,
+    int year,
+  ) async {
     final scheduleResponse = await NetworkRouter.getWithCookies(url, {
       ...getQueryParams(session),
       'pv_ano_lectivo': year.toString(),
@@ -42,12 +58,7 @@ abstract class ScheduleFetcherNewApiBase extends ScheduleFetcher {
       session,
     );
 
-    final results = getLecturesFromApiResponse(scheduleApiResponse);
-
-    // TODO(limwa,#1281): Check if handling of lectures in both faculties is correct.
-    final lectures = results..sort((l1, l2) => l1.compare(l2));
-
-    return lectures;
+    return getLecturesFromApiResponse(scheduleApiResponse);
   }
 }
 
