@@ -69,7 +69,17 @@ class Exam {
   Map<String, dynamic> toJson() => _$ExamToJson(this);
 
   /// Returns whether or not this exam has already ended.
-  bool hasEnded() => DateTime.now().compareTo(finish) >= 0;
+  ///
+  /// An exam finishing at 00:00 has no known time yet, so it only ends when its
+  /// day is over.
+  bool hasEnded() {
+    final hasNoTime = finish.hour == 0 && finish.minute == 0;
+    final end = hasNoTime
+        ? DateTime(finish.year, finish.month, finish.day + 1)
+        : finish;
+
+    return !DateTime.now().isBefore(end);
+  }
 
   String weekDay(AppLocale locale) {
     return DateFormat.EEEE(
