@@ -9,6 +9,12 @@ abstract class CachedAsyncNotifier<T> extends AsyncNotifier<T?> {
 
   Future<T?> loadFromRemote();
 
+  /// Whether the last [loadFromRemote] got everything it asked for.
+  ///
+  /// When false, its result is shown but doesn't count as an update, so the
+  /// cache isn't considered fresh because of it.
+  bool get isRemoteDataComplete => true;
+
   DateTime? _lastUpdateTime;
 
   bool get _isCacheValid {
@@ -124,7 +130,7 @@ abstract class CachedAsyncNotifier<T> extends AsyncNotifier<T?> {
       }
 
       if (result != null) {
-        _updateState(result);
+        _updateState(result, updateTimestamp: isRemoteDataComplete);
         Logger().d('✅ Refreshed $runtimeType from remote!');
         return result;
       }

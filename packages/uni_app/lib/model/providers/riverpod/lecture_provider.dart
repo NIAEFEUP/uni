@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logger/logger.dart';
+import 'package:uni/controller/fetchers/academics/schedule/schedule_fetcher.dart';
 import 'package:uni/controller/fetchers/academics/schedule/schedule_fetcher_new_api.dart';
 import 'package:uni/controller/local_storage/database/database.dart';
 import 'package:uni/model/entities/lecture.dart';
@@ -15,6 +16,11 @@ class LectureNotifier extends CachedAsyncNotifier<List<Lecture>> {
   @override
   Duration? get cacheDuration => const Duration(hours: 6);
 
+  bool _isRemoteDataComplete = true;
+
+  @override
+  bool get isRemoteDataComplete => _isRemoteDataComplete;
+
   @override
   Future<List<Lecture>> loadFromStorage() async {
     return Database().lectures.toSet().toList();
@@ -28,7 +34,17 @@ class LectureNotifier extends CachedAsyncNotifier<List<Lecture>> {
       return null;
     }
 
-    final lectures = (await _getLectures(session)).toSet().toList();
+    final result = await _getLectures(session);
+    final lectures = result.lectures.toSet().toList();
+    _isRemoteDataComplete = !result.isIncomplete;
+
+    if (result.isIncomplete) {
+      // The stored schedule has all the lectures published so far for the
+      // academic year, so it is preferred over one that is missing a faculty,
+      // unless all of its lectures are over (e.g. when a new semester starts).
+      final storedLectures = await loadFromStorage();
+      return _hasLecturesFromToday(storedLectures) ? storedLectures : lectures;
+    }
 
     try {
       await Database().saveLectures(lectures);
@@ -44,9 +60,13 @@ class LectureNotifier extends CachedAsyncNotifier<List<Lecture>> {
   }
 
   // TODO: delete fallback fetcher code.
-  Future<List<Lecture>> _getLectures(Session session) async {
-    // TODO: handle incomplete results, which must not be cached as complete.
-    final result = await ScheduleFetcherNewApi().getLectures(session);
-    return result.lectures;
+  Future<ScheduleResult> _getLectures(Session session) {
+    return ScheduleFetcherNewApi().getLectures(session);
+  }
+
+  bool _hasLecturesFromToday(List<Lecture> lectures) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    return lectures.any((lecture) => !lecture.startTime.isBefore(today));
   }
 }
