@@ -14,6 +14,7 @@ import 'package:uni/utils/navigation_items.dart';
 import 'package:uni/view/home/widgets/generic_home_card.dart';
 import 'package:uni/view/home/widgets/schedule/missing_lectures_warning.dart';
 import 'package:uni/view/home/widgets/schedule/timeline_shimmer.dart';
+import 'package:uni/view/widgets/general_error_view.dart';
 import 'package:uni/view/widgets/icon_label.dart';
 import 'package:uni_ui/cards/schedule_card.dart';
 import 'package:uni_ui/cards/timeline_card.dart';
@@ -33,165 +34,127 @@ class ScheduleHomeCard extends GenericHomecard {
 
   @override
   Widget buildCardContent(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const MissingLecturesWarning(),
-        DefaultConsumer<List<Lecture>>(
-          provider: lectureProvider,
-          builder: (context, ref, lectures) {
-            final now = DateTime.now();
-            final today = DateTime(now.year, now.month, now.day);
-            final startOfNextWeek = today.add(Duration(days: 8 - now.weekday));
-            final upcomingLectures =
-                lectures
-                    .where((lecture) => lecture.endTime.isAfter(now))
-                    .toList()
-                  ..sort((a, b) => a.startTime.compareTo(b.startTime));
+    return DefaultConsumer<List<Lecture>>(
+      provider: lectureProvider,
+      builder: (context, ref, lectures) {
+        final now = DateTime.now();
+        final today = DateTime(now.year, now.month, now.day);
+        final startOfNextWeek = today.add(Duration(days: 8 - now.weekday));
+        final upcomingLectures =
+            lectures.where((lecture) => lecture.endTime.isAfter(now)).toList()
+              ..sort((a, b) => a.startTime.compareTo(b.startTime));
 
-            if (upcomingLectures.isEmpty) {
-              return Center(
-                child: IconLabel(
-                  icon: UniIcon(
-                    size: 45,
-                    UniIcons.beer,
-                    color: Theme.of(context).colorScheme.onSecondary,
-                  ),
-                  label: S.of(context).no_classes,
-                  labelTextStyle: TextStyle(
-                    fontSize: 14,
-                    color: Theme.of(context).colorScheme.onSecondary,
-                  ),
-                ),
-              );
-            }
+        if (upcomingLectures.isEmpty) {
+          return _NoLectures(label: S.of(context).no_classes);
+        }
 
-            final lecturesThisWeek = upcomingLectures
-                .where((lecture) => lecture.startTime.isBefore(startOfNextWeek))
-                .toList();
+        final lecturesThisWeek = upcomingLectures
+            .where((lecture) => lecture.startTime.isBefore(startOfNextWeek))
+            .toList();
 
-            if (lecturesThisWeek.isEmpty) {
-              return Center(
-                child: IconLabel(
-                  icon: UniIcon(
-                    size: 45,
-                    UniIcons.beer,
-                    color: Theme.of(context).colorScheme.onSecondary,
-                  ),
-                  label: S.of(context).no_classes_this_week,
-                  labelTextStyle: TextStyle(
-                    fontSize: 14,
-                    color: Theme.of(context).colorScheme.onSecondary,
-                  ),
-                ),
-              );
-            }
+        if (lecturesThisWeek.isEmpty) {
+          return _NoLectures(label: S.of(context).no_classes_this_week);
+        }
 
-            final lecturesToday = _lecturesForDay(lecturesThisWeek, today);
-            if (lecturesToday.isNotEmpty) {
-              return CardTimeline(
-                items: buildTimelineItems(lecturesToday, ref),
-              );
-            }
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const MissingLecturesWarning(),
+            _buildNextLectures(context, ref, lecturesThisWeek, today),
+          ],
+        );
+      },
+      hasContent: (lectures) => lectures.isNotEmpty,
+      nullContentWidget: _NoLectures(label: S.of(context).no_classes),
+      mapper: (lectures) => lectures
+          .where((lecture) => lecture.endTime.isAfter(DateTime.now()))
+          .toList(),
+      loadingWidget: const ShimmerCardTimeline(),
+    );
+  }
 
-            final tomorrow = today.add(const Duration(days: 1));
-            final lecturesTomorrow = _lecturesForDay(
-              lecturesThisWeek,
-              tomorrow,
-            );
-            if (lecturesTomorrow.isNotEmpty) {
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      UniIcon(
-                        size: 45,
-                        UniIcons.beer,
-                        color: Theme.of(context).colorScheme.onSecondary,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        '${S.of(context).no_classes_today}\n${S.of(context).nextclasses}${S.of(context).tomorrow}',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Theme.of(context).colorScheme.onSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 18),
-                  CardTimeline(
-                    items: buildTimelineItems(lecturesTomorrow, ref),
-                  ),
-                ],
-              );
-            }
+  Widget _buildNextLectures(
+    BuildContext context,
+    WidgetRef ref,
+    List<Lecture> lecturesThisWeek,
+    DateTime today,
+  ) {
+    final lecturesToday = _lecturesForDay(lecturesThisWeek, today);
+    if (lecturesToday.isNotEmpty) {
+      return CardTimeline(items: buildTimelineItems(lecturesToday, ref));
+    }
 
-            final nextLecture = lecturesThisWeek.first;
-            final nextLectureDay = DateTime(
-              nextLecture.startTime.year,
-              nextLecture.startTime.month,
-              nextLecture.startTime.day,
-            );
-            final nextLectureDayLectures = _lecturesForDay(
-              lecturesThisWeek,
-              nextLectureDay,
-            );
-            final dateText = DateFormat(
-              'EEEE',
-              Localizations.localeOf(context).toString(),
-            ).format(nextLecture.startTime);
-
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    UniIcon(
-                      size: 45,
-                      UniIcons.beer,
-                      color: Theme.of(context).colorScheme.onSecondary,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      '${S.of(context).no_classes_today}\n${S.of(context).nextclasses}$dateText:',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Theme.of(context).colorScheme.onSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 18),
-                CardTimeline(
-                  items: buildTimelineItems(nextLectureDayLectures, ref),
-                ),
-              ],
-            );
-          },
-          hasContent: (lectures) => lectures.isNotEmpty,
-          nullContentWidget: Center(
-            child: IconLabel(
-              icon: UniIcon(
+    final tomorrow = today.add(const Duration(days: 1));
+    final lecturesTomorrow = _lecturesForDay(lecturesThisWeek, tomorrow);
+    if (lecturesTomorrow.isNotEmpty) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              UniIcon(
                 size: 45,
                 UniIcons.beer,
                 color: Theme.of(context).colorScheme.onSecondary,
               ),
-              label: S.of(context).no_classes,
-              labelTextStyle: Theme.of(context).textTheme.bodyMedium,
-            ),
+              const SizedBox(height: 8),
+              Text(
+                '${S.of(context).no_classes_today}\n${S.of(context).nextclasses}${S.of(context).tomorrow}',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Theme.of(context).colorScheme.onSecondary,
+                ),
+              ),
+            ],
           ),
-          mapper: (lectures) => lectures
-              .where((lecture) => lecture.endTime.isAfter(DateTime.now()))
-              .toList(),
-          loadingWidget: const ShimmerCardTimeline(),
+          const SizedBox(height: 18),
+          CardTimeline(items: buildTimelineItems(lecturesTomorrow, ref)),
+        ],
+      );
+    }
+
+    final nextLecture = lecturesThisWeek.first;
+    final nextLectureDay = DateTime(
+      nextLecture.startTime.year,
+      nextLecture.startTime.month,
+      nextLecture.startTime.day,
+    );
+    final nextLectureDayLectures = _lecturesForDay(
+      lecturesThisWeek,
+      nextLectureDay,
+    );
+    final dateText = DateFormat(
+      'EEEE',
+      Localizations.localeOf(context).toString(),
+    ).format(nextLecture.startTime);
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            UniIcon(
+              size: 45,
+              UniIcons.beer,
+              color: Theme.of(context).colorScheme.onSecondary,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '${S.of(context).no_classes_today}\n${S.of(context).nextclasses}$dateText:',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 14,
+                color: Theme.of(context).colorScheme.onSecondary,
+              ),
+            ),
+          ],
         ),
+        const SizedBox(height: 18),
+        CardTimeline(items: buildTimelineItems(nextLectureDayLectures, ref)),
       ],
     );
   }
@@ -272,5 +235,35 @@ class ScheduleHomeCard extends GenericHomecard {
         )
         .toList()
       ..sort((a, b) => a.startTime.compareTo(b.startTime));
+  }
+}
+
+class _NoLectures extends ConsumerWidget {
+  const _NoLectures({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    // The missing lectures could be the next ones, so we can't say that there
+    // are no classes.
+    if (ref.watch(scheduleStatusProvider) == ScheduleStatus.missingLectures) {
+      return const GeneralErrorView();
+    }
+
+    return Center(
+      child: IconLabel(
+        icon: UniIcon(
+          size: 45,
+          UniIcons.beer,
+          color: Theme.of(context).colorScheme.onSecondary,
+        ),
+        label: label,
+        labelTextStyle: TextStyle(
+          fontSize: 14,
+          color: Theme.of(context).colorScheme.onSecondary,
+        ),
+      ),
+    );
   }
 }

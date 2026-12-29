@@ -8,6 +8,7 @@ import 'package:uni/model/providers/riverpod/schedule_view_mode_provider.dart';
 import 'package:uni/view/academic_path/widgets/schedule_page_shimmer.dart';
 import 'package:uni/view/academic_path/widgets/schedule_page_view.dart';
 import 'package:uni/view/academic_path/widgets/schedule_status_banner.dart';
+import 'package:uni/view/widgets/general_error_view.dart';
 import 'package:uni_ui/common_widgets/empty_state_widget.dart';
 
 class SchedulePage extends ConsumerWidget {
@@ -22,55 +23,40 @@ class SchedulePage extends ConsumerWidget {
     return MediaQuery.removePadding(
       context: context,
       removeBottom: true,
-      child: Column(
-        children: [
-          const ScheduleStatusBanner(),
-          Expanded(
-            child: DefaultConsumer<List<Lecture>>(
-              provider: lectureProvider,
-              builder: (context, ref, lectures) {
-                final startOfWeek = _getStartOfWeek(now, lectures);
+      child: DefaultConsumer<List<Lecture>>(
+        provider: lectureProvider,
+        builder: (context, ref, lectures) {
+          final startOfWeek = _getStartOfWeek(now, lectures);
 
-                return SchedulePageView(
+          return Column(
+            children: [
+              const ScheduleStatusBanner(),
+              Expanded(
+                child: SchedulePageView(
                   lectures,
                   startOfWeek: startOfWeek,
                   now: now,
                   viewMode: viewMode,
-                );
-              },
-              nullContentWidget: LayoutBuilder(
-                builder: (context, constraints) => SingleChildScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  child: Container(
-                    height: constraints.maxHeight,
-                    padding: const EdgeInsets.only(bottom: 120),
-                    child: Center(
-                      child: EmptyStateWidget(
-                        imagePath: 'assets/images/school.png',
-                        title: S.of(context).no_classes,
-                        subtitle: S.of(context).no_classes_this_week,
-                      ),
-                    ),
-                  ),
                 ),
               ),
-              hasContent: (lectures) => lectures.isNotEmpty,
-              mapper: (lectures) {
-                final startOfWeek = _getStartOfWeek(now, lectures);
-                final endOfNextWeek = startOfWeek.add(const Duration(days: 14));
+            ],
+          );
+        },
+        nullContentWidget: const _EmptySchedule(),
+        hasContent: (lectures) => lectures.isNotEmpty,
+        mapper: (lectures) {
+          final startOfWeek = _getStartOfWeek(now, lectures);
+          final endOfNextWeek = startOfWeek.add(const Duration(days: 14));
 
-                return lectures
-                    .where(
-                      (lecture) =>
-                          lecture.startTime.isAfter(startOfWeek) &&
-                          lecture.startTime.isBefore(endOfNextWeek),
-                    )
-                    .toList();
-              },
-              loadingWidget: ShimmerSchedulePage(viewMode: viewMode),
-            ),
-          ),
-        ],
+          return lectures
+              .where(
+                (lecture) =>
+                    lecture.startTime.isAfter(startOfWeek) &&
+                    lecture.startTime.isBefore(endOfNextWeek),
+              )
+              .toList();
+        },
+        loadingWidget: ShimmerSchedulePage(viewMode: viewMode),
       ),
     );
   }
@@ -86,5 +72,42 @@ class SchedulePage extends ConsumerWidget {
     );
 
     return !hasLecturesThisWeek ? secondSunday : initialSunday;
+  }
+}
+
+class _EmptySchedule extends ConsumerWidget {
+  const _EmptySchedule();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    // The missing lectures could be in these weeks, so we can't say that there
+    // are no classes.
+    if (ref.watch(scheduleStatusProvider) == ScheduleStatus.missingLectures) {
+      return const GeneralErrorView();
+    }
+
+    return Column(
+      children: [
+        const ScheduleStatusBanner(),
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              child: Container(
+                height: constraints.maxHeight,
+                padding: const EdgeInsets.only(bottom: 120),
+                child: Center(
+                  child: EmptyStateWidget(
+                    imagePath: 'assets/images/school.png',
+                    title: S.of(context).no_classes,
+                    subtitle: S.of(context).no_classes_this_week,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }

@@ -19,7 +19,9 @@ enum ScheduleStatus {
   /// The schedule couldn't be updated, so the stored one is being shown.
   outdated,
 
-  /// At least one faculty failed and there was no stored schedule to show.
+  /// At least one faculty failed and there was no stored schedule with lectures
+  /// from today onwards, so having no lectures to show doesn't mean that there
+  /// are none.
   missingLectures,
 }
 
@@ -53,8 +55,13 @@ class LectureNotifier extends CachedAsyncNotifier<List<Lecture>> {
 
   @override
   Future<List<Lecture>?> loadFromRemote() async {
-    // If this fails, the stored schedule (if any) is the one that is shown.
-    _status = ScheduleStatus.outdated;
+    // The status if this fails, in which case the stored schedule (if any) is the
+    // one that is shown. It is only useful if not all of its lectures are over
+    // (e.g. they are when a new semester starts).
+    final storedLectures = await loadFromStorage();
+    _status = _hasLecturesFromToday(storedLectures)
+        ? ScheduleStatus.outdated
+        : ScheduleStatus.missingLectures;
 
     final session = await ref.read(sessionProvider.future);
 
@@ -67,15 +74,9 @@ class LectureNotifier extends CachedAsyncNotifier<List<Lecture>> {
 
     if (result.isIncomplete) {
       // The stored schedule has all the lectures published so far for the
-      // academic year, so it is preferred over one that is missing a faculty,
-      // unless all of its lectures are over (e.g. when a new semester starts).
-      final storedLectures = await loadFromStorage();
-      if (_hasLecturesFromToday(storedLectures)) {
-        return storedLectures;
-      }
-
-      _status = ScheduleStatus.missingLectures;
-      return lectures;
+      // academic year, so if it is still useful it is preferred over one that is
+      // missing a faculty.
+      return _status == ScheduleStatus.outdated ? storedLectures : lectures;
     }
 
     _status = ScheduleStatus.complete;
