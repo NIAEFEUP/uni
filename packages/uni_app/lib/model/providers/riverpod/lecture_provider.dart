@@ -12,14 +12,39 @@ final lectureProvider = AsyncNotifierProvider<LectureNotifier, List<Lecture>?>(
   LectureNotifier.new,
 );
 
+enum ScheduleStatus {
+  /// The schedule has the lectures from all the faculties.
+  complete,
+
+  /// The schedule couldn't be updated, so the stored one is being shown.
+  outdated,
+
+  /// At least one faculty failed and there was no stored schedule to show.
+  missingLectures,
+}
+
+/// The status of the schedule being shown, or null if there is none (e.g. while
+/// it is loading).
+final scheduleStatusProvider = Provider<ScheduleStatus?>((ref) {
+  final lectures = ref.watch(lectureProvider);
+  if (lectures.isLoading || lectures.hasError || lectures.value == null) {
+    return null;
+  }
+  return ref.read(lectureProvider.notifier).status;
+});
+
 class LectureNotifier extends CachedAsyncNotifier<List<Lecture>> {
   @override
   Duration? get cacheDuration => const Duration(hours: 6);
 
-  bool _isRemoteDataComplete = true;
+  ScheduleStatus _status = ScheduleStatus.complete;
+
+  /// Only meaningful when there is a schedule being shown, so widgets should use
+  /// [scheduleStatusProvider] instead.
+  ScheduleStatus get status => _status;
 
   @override
-  bool get isRemoteDataComplete => _isRemoteDataComplete;
+  bool get isRemoteDataComplete => _status == ScheduleStatus.complete;
 
   @override
   Future<List<Lecture>> loadFromStorage() async {
@@ -28,6 +53,9 @@ class LectureNotifier extends CachedAsyncNotifier<List<Lecture>> {
 
   @override
   Future<List<Lecture>?> loadFromRemote() async {
+    // If this fails, the stored schedule (if any) is the one that is shown.
+    _status = ScheduleStatus.outdated;
+
     final session = await ref.read(sessionProvider.future);
 
     if (session == null) {
@@ -36,15 +64,21 @@ class LectureNotifier extends CachedAsyncNotifier<List<Lecture>> {
 
     final result = await _getLectures(session);
     final lectures = result.lectures.toSet().toList();
-    _isRemoteDataComplete = !result.isIncomplete;
 
     if (result.isIncomplete) {
       // The stored schedule has all the lectures published so far for the
       // academic year, so it is preferred over one that is missing a faculty,
       // unless all of its lectures are over (e.g. when a new semester starts).
       final storedLectures = await loadFromStorage();
-      return _hasLecturesFromToday(storedLectures) ? storedLectures : lectures;
+      if (_hasLecturesFromToday(storedLectures)) {
+        return storedLectures;
+      }
+
+      _status = ScheduleStatus.missingLectures;
+      return lectures;
     }
+
+    _status = ScheduleStatus.complete;
 
     try {
       await Database().saveLectures(lectures);

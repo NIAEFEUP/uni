@@ -7,6 +7,7 @@ import 'package:uni/model/providers/riverpod/lecture_provider.dart';
 import 'package:uni/model/providers/riverpod/schedule_view_mode_provider.dart';
 import 'package:uni/view/academic_path/widgets/schedule_page_shimmer.dart';
 import 'package:uni/view/academic_path/widgets/schedule_page_view.dart';
+import 'package:uni/view/academic_path/widgets/schedule_status_banner.dart';
 import 'package:uni_ui/common_widgets/empty_state_widget.dart';
 
 class SchedulePage extends ConsumerWidget {
@@ -21,48 +22,55 @@ class SchedulePage extends ConsumerWidget {
     return MediaQuery.removePadding(
       context: context,
       removeBottom: true,
-      child: DefaultConsumer<List<Lecture>>(
-        provider: lectureProvider,
-        builder: (context, ref, lectures) {
-          final startOfWeek = _getStartOfWeek(now, lectures);
+      child: Column(
+        children: [
+          const ScheduleStatusBanner(),
+          Expanded(
+            child: DefaultConsumer<List<Lecture>>(
+              provider: lectureProvider,
+              builder: (context, ref, lectures) {
+                final startOfWeek = _getStartOfWeek(now, lectures);
 
-          return SchedulePageView(
-            lectures,
-            startOfWeek: startOfWeek,
-            now: now,
-            viewMode: viewMode,
-          );
-        },
-        nullContentWidget: LayoutBuilder(
-          builder: (context, constraints) => SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            child: Container(
-              height: constraints.maxHeight,
-              padding: const EdgeInsets.only(bottom: 120),
-              child: Center(
-                child: EmptyStateWidget(
-                  imagePath: 'assets/images/school.png',
-                  title: S.of(context).no_classes,
-                  subtitle: S.of(context).no_classes_this_week,
+                return SchedulePageView(
+                  lectures,
+                  startOfWeek: startOfWeek,
+                  now: now,
+                  viewMode: viewMode,
+                );
+              },
+              nullContentWidget: LayoutBuilder(
+                builder: (context, constraints) => SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  child: Container(
+                    height: constraints.maxHeight,
+                    padding: const EdgeInsets.only(bottom: 120),
+                    child: Center(
+                      child: EmptyStateWidget(
+                        imagePath: 'assets/images/school.png',
+                        title: S.of(context).no_classes,
+                        subtitle: S.of(context).no_classes_this_week,
+                      ),
+                    ),
+                  ),
                 ),
               ),
+              hasContent: (lectures) => lectures.isNotEmpty,
+              mapper: (lectures) {
+                final startOfWeek = _getStartOfWeek(now, lectures);
+                final endOfNextWeek = startOfWeek.add(const Duration(days: 14));
+
+                return lectures
+                    .where(
+                      (lecture) =>
+                          lecture.startTime.isAfter(startOfWeek) &&
+                          lecture.startTime.isBefore(endOfNextWeek),
+                    )
+                    .toList();
+              },
+              loadingWidget: ShimmerSchedulePage(viewMode: viewMode),
             ),
           ),
-        ),
-        hasContent: (lectures) => lectures.isNotEmpty,
-        mapper: (lectures) {
-          final startOfWeek = _getStartOfWeek(now, lectures);
-          final endOfNextWeek = startOfWeek.add(const Duration(days: 14));
-
-          return lectures
-              .where(
-                (lecture) =>
-                    lecture.startTime.isAfter(startOfWeek) &&
-                    lecture.startTime.isBefore(endOfNextWeek),
-              )
-              .toList();
-        },
-        loadingWidget: ShimmerSchedulePage(viewMode: viewMode),
+        ],
       ),
     );
   }
