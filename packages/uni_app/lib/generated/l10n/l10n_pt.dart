@@ -596,6 +596,10 @@ class SPt extends S {
       'Verifique sua conexão com a internet';
 
   @override
+  String get sigarra_maintenance_exception =>
+      'Não é possível usar a app porque o SIGARRA está em manutenção';
+
+  @override
   String get bug_description_visual_detail => 'Detalhe Visual';
 
   @override

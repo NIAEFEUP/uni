@@ -1189,6 +1189,12 @@ abstract class S {
   /// **'Check your internet connection'**
   String get internet_status_exception;
 
+  /// No description provided for @sigarra_maintenance_exception.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to use the app because SIGARRA is under maintenance'**
+  String get sigarra_maintenance_exception;
+
   /// No description provided for @bug_description_visual_detail.
   ///
   /// In en, this message translates to:

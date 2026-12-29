@@ -14,6 +14,7 @@ import 'package:uni/model/providers/riverpod/session_provider.dart';
 import 'package:uni/session/exception.dart';
 import 'package:uni/session/flows/credentials/initiator.dart';
 import 'package:uni/session/flows/federated/initiator.dart';
+import 'package:uni/sigarra/exception.dart';
 import 'package:uni/utils/constants.dart';
 import 'package:uni/utils/navigation_items.dart';
 import 'package:uni/view/home/widgets/exit_app_dialog.dart';
@@ -70,6 +71,19 @@ class LoginPageViewState extends ConsumerState<LoginPageView>
     WidgetsBinding.instance.removeObserver(this);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     super.dispose();
+  }
+
+  void _handleSigarraMaintenance() {
+    if (!mounted) {
+      return;
+    }
+
+    setState(() {
+      _loggingIn = false;
+    });
+    unawaited(
+      ToastMessage.error(context, S.of(context).sigarra_maintenance_exception),
+    );
   }
 
   Future<void> _login() async {
@@ -142,6 +156,8 @@ class LoginPageViewState extends ConsumerState<LoginPageView>
           Logger().e(err, stackTrace: st);
           unawaited(Sentry.captureException(err, stackTrace: st));
         }
+      } on SigarraMaintenanceException {
+        _handleSigarraMaintenance();
       }
       // Handles other unexpected exceptions
       catch (err, st) {
@@ -222,6 +238,9 @@ class LoginPageViewState extends ConsumerState<LoginPageView>
           _intercepting = false;
         });
       }
+    } on SigarraMaintenanceException {
+      await closeInAppWebView();
+      _handleSigarraMaintenance();
     } catch (err, st) {
       await Sentry.captureException(err, stackTrace: st);
       await closeInAppWebView();

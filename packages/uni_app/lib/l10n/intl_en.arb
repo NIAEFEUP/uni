@@ -372,6 +372,8 @@
   "@wrong_credentials_exception": {},
   "internet_status_exception": "Check your internet connection",
   "@internet_status_exception": {},
+  "sigarra_maintenance_exception": "Unable to use the app because SIGARRA is under maintenance",
+  "@sigarra_maintenance_exception": {},
   "bug_description_visual_detail": "Visual Detail",
   "@bug_description_visual_detail": {},
   "bug_description_error": "Error",
