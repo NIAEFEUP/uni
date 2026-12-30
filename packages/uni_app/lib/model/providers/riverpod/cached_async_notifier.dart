@@ -61,6 +61,25 @@ abstract class CachedAsyncNotifier<T> extends AsyncNotifier<T?> {
     );
   }
 
+  // Logs the time taken to fetch information from storage/remote
+  Future<T?> _timed(String operation, Future<T?> Function() fn) async {
+    final stopwatch = Stopwatch()..start();
+    Object? error;
+    try {
+      return await fn();
+    } catch (e) {
+      error = e;
+      rethrow;
+    } finally {
+      stopwatch.stop();
+      Logger().d(
+        '[perf] $runtimeType.$operation: '
+        '${stopwatch.elapsedMilliseconds} ms'
+        '${error != null ? ' (failed)' : ''}',
+      );
+    }
+  }
+
   Future<T?> _safeExecute(
     Future<T?> Function() operation, {
     bool updateTimestamp = true,
@@ -91,7 +110,7 @@ abstract class CachedAsyncNotifier<T> extends AsyncNotifier<T?> {
 
     Logger().d('Loading $runtimeType from storage...');
     final localData = await _safeExecute(
-      loadFromStorage,
+      () => _timed('loadFromStorage', loadFromStorage),
       updateTimestamp: false,
     );
     if (!buildRef.mounted) {
@@ -117,7 +136,7 @@ abstract class CachedAsyncNotifier<T> extends AsyncNotifier<T?> {
     Logger().d('Refreshing $runtimeType from remote...');
     try {
       state = const AsyncLoading();
-      final result = await loadFromRemote();
+      final result = await _timed('loadFromRemote', loadFromRemote);
 
       if (!refreshRef.mounted) {
         return result;
