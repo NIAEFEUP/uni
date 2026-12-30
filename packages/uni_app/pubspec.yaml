@@ -3,7 +3,7 @@ description: A UP no teu bolso.
 
 # The app version is automatically bumped by CI.
 # Do not change it manually.
-version: 2.7.1+555
+version: 2.7.1+560
 
 publish_to: "none" # We do not publish to pub.dev
 resolution: workspace
@@ -47,6 +47,7 @@ dependencies:
   flutter_secure_storage: ^11.0.0
   flutter_svg: ^2.2.1
   flutter_widget_from_html_core: ^0.17.0
+  home_widget: ^0.9.1
   html: ^0.15.6
   http: ^1.5.0
   image: ^4.5.4
@@ -173,8 +174,6 @@ flutter:
           weight: 100
           style: italic
 
-flutter_intl:
-  enabled: true
 
 flutter_launcher_icons:
   image_path: "assets/icon/icon.png"

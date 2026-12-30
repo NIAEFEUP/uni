@@ -6,7 +6,7 @@ import 'package:uni/http/client/authenticated.dart';
 import 'package:uni/http/client/timeout.dart';
 import 'package:uni/session/authentication_controller.dart';
 import 'package:uni/session/flows/base/session.dart';
-import 'package:uni/utils/constants.dart' as constants;
+import 'package:uni/utils/constants.dart';
 import 'package:uni/utils/uri.dart';
 
 extension UriString on String {
@@ -26,16 +26,14 @@ class NetworkRouter {
   /// The timeout for Sigarra login requests.
   static const _requestTimeout = Duration(seconds: 30);
 
-  /// Returns the base URL for x Faculty. If Faculty does not exists then shows main faculty
+  /// Returns the base URL for x Faculty. If faculty is not specified, then show main faculty
   static String getBaseUrlFromFaculty(
     Session session,
-    String? faculty, {
+    Faculty? faculty, {
     bool languageSensitive = false,
   }) {
     return getBaseUrl(
-      faculty != null && constants.faculties.contains(faculty)
-          ? faculty
-          : session.mainFaculty,
+      faculty?.name ?? session.mainFaculty,
       languageSensitive: languageSensitive,
     );
   }

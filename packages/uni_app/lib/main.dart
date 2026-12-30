@@ -16,7 +16,7 @@ import 'package:uni/controller/cleanup.dart';
 import 'package:uni/controller/fetchers/core/terms_and_conditions_fetcher.dart';
 import 'package:uni/controller/local_storage/migrations/migration_controller.dart';
 import 'package:uni/controller/local_storage/preferences_controller.dart';
-import 'package:uni/generated/l10n.dart';
+import 'package:uni/generated/l10n/l10n.dart';
 import 'package:uni/model/entities/course_units/course_unit.dart';
 import 'package:uni/model/entities/course_units/sheet.dart';
 import 'package:uni/model/providers/mocks/mock_exam_provider.dart';
@@ -26,6 +26,7 @@ import 'package:uni/model/providers/riverpod/exam_provider.dart';
 import 'package:uni/model/providers/riverpod/lecture_provider.dart';
 import 'package:uni/model/providers/riverpod/profile_provider.dart';
 import 'package:uni/model/providers/riverpod/theme_provider.dart';
+import 'package:uni/model/services/widget_service.dart';
 import 'package:uni/utils/navigation_items.dart';
 import 'package:uni/view/about/about.dart';
 import 'package:uni/view/academic_path/academic_path.dart';
@@ -69,6 +70,7 @@ Future<String> firstRoute() async {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await WidgetService.initialize();
 
   PreferencesController.prefs = await SharedPreferences.getInstance();
 
@@ -170,6 +172,15 @@ class ApplicationState extends ConsumerState<Application> {
     final themeMode = ref.watch<ThemeMode>(themeProvider);
     final locale = ref.watch(localeProvider);
 
+    // Every time the provider's state changes, the callback function is called with the previous and current state values
+    ref.listen(localeProvider, (prevLocale, nextLocale) async {
+      if (prevLocale == nextLocale) {
+        return;
+      }
+      await ref.read(profileProvider.notifier).refreshRemote();
+      await ref.read(examProvider.notifier).refreshRemote();
+    });
+
     return UpgradeAlert(
       navigatorKey: Application.navigatorKey,
       showIgnore: false,
@@ -191,7 +202,7 @@ class ApplicationState extends ConsumerState<Application> {
               GlobalWidgetsLocalizations.delegate,
               GlobalCupertinoLocalizations.delegate,
             ],
-            supportedLocales: S.delegate.supportedLocales,
+            supportedLocales: S.supportedLocales,
             initialRoute: widget.initialRoute,
             navigatorObservers: navigatorObservers,
             onGenerateRoute: (settings) {
