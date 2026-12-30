@@ -7,6 +7,8 @@ import 'package:uni/model/providers/riverpod/lecture_provider.dart';
 import 'package:uni/model/providers/riverpod/schedule_view_mode_provider.dart';
 import 'package:uni/view/academic_path/widgets/schedule_page_shimmer.dart';
 import 'package:uni/view/academic_path/widgets/schedule_page_view.dart';
+import 'package:uni/view/academic_path/widgets/schedule_status_banner.dart';
+import 'package:uni/view/widgets/general_error_view.dart';
 import 'package:uni_ui/common_widgets/empty_state_widget.dart';
 
 class SchedulePage extends ConsumerWidget {
@@ -26,29 +28,21 @@ class SchedulePage extends ConsumerWidget {
         builder: (context, ref, lectures) {
           final startOfWeek = _getStartOfWeek(now, lectures);
 
-          return SchedulePageView(
-            lectures,
-            startOfWeek: startOfWeek,
-            now: now,
-            viewMode: viewMode,
-          );
-        },
-        nullContentWidget: LayoutBuilder(
-          builder: (context, constraints) => SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            child: Container(
-              height: constraints.maxHeight,
-              padding: const EdgeInsets.only(bottom: 120),
-              child: Center(
-                child: EmptyStateWidget(
-                  imagePath: 'assets/images/school.png',
-                  title: S.of(context).no_classes,
-                  subtitle: S.of(context).no_classes_this_week,
+          return Column(
+            children: [
+              const ScheduleStatusBanner(),
+              Expanded(
+                child: SchedulePageView(
+                  lectures,
+                  startOfWeek: startOfWeek,
+                  now: now,
+                  viewMode: viewMode,
                 ),
               ),
-            ),
-          ),
-        ),
+            ],
+          );
+        },
+        nullContentWidget: const _EmptySchedule(),
         hasContent: (lectures) => lectures.isNotEmpty,
         mapper: (lectures) {
           final startOfWeek = _getStartOfWeek(now, lectures);
@@ -78,5 +72,42 @@ class SchedulePage extends ConsumerWidget {
     );
 
     return !hasLecturesThisWeek ? secondSunday : initialSunday;
+  }
+}
+
+class _EmptySchedule extends ConsumerWidget {
+  const _EmptySchedule();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    // The missing lectures could be in these weeks, so we can't say that there
+    // are no classes.
+    if (ref.watch(scheduleStatusProvider) == ScheduleStatus.missingLectures) {
+      return const GeneralErrorView();
+    }
+
+    return Column(
+      children: [
+        const ScheduleStatusBanner(),
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              child: Container(
+                height: constraints.maxHeight,
+                padding: const EdgeInsets.only(bottom: 120),
+                child: Center(
+                  child: EmptyStateWidget(
+                    imagePath: 'assets/images/school.png',
+                    title: S.of(context).no_classes,
+                    subtitle: S.of(context).no_classes_this_week,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }

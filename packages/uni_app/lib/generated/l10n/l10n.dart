@@ -1237,6 +1237,24 @@ abstract class S {
   /// **'Schedule'**
   String get schedule;
 
+  /// No description provided for @schedule_outdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t update your schedule. It may be outdated.'**
+  String get schedule_outdated;
+
+  /// No description provided for @schedule_missing_lectures.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the schedule from all your faculties. Some classes may be missing.'**
+  String get schedule_missing_lectures;
+
+  /// No description provided for @schedule_missing_lectures_short.
+  ///
+  /// In en, this message translates to:
+  /// **'Some classes may be missing'**
+  String get schedule_missing_lectures_short;
+
   /// No description provided for @instructors.
   ///
   /// In en, this message translates to:

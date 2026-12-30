@@ -620,6 +620,17 @@ class SPt extends S {
   String get schedule => 'Aulas';
 
   @override
+  String get schedule_outdated =>
+      'Não foi possível atualizar o horário. Pode estar desatualizado.';
+
+  @override
+  String get schedule_missing_lectures =>
+      'Não foi possível carregar o horário de todas as tuas faculdades. Podem faltar aulas.';
+
+  @override
+  String get schedule_missing_lectures_short => 'Podem faltar aulas';
+
+  @override
   String get instructors => 'Docentes';
 
   @override

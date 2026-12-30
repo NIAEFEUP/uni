@@ -618,6 +618,17 @@ class SEn extends S {
   String get schedule => 'Schedule';
 
   @override
+  String get schedule_outdated =>
+      'Couldn\'t update your schedule. It may be outdated.';
+
+  @override
+  String get schedule_missing_lectures =>
+      'Couldn\'t load the schedule from all your faculties. Some classes may be missing.';
+
+  @override
+  String get schedule_missing_lectures_short => 'Some classes may be missing';
+
+  @override
   String get instructors => 'Instructors';
 
   @override

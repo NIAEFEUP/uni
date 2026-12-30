@@ -17,11 +17,11 @@ final professorLecturesProvider = FutureProvider.autoDispose
         return [];
       }
 
-      final lectures = await ScheduleFetcherNewApiProfessor(
+      final result = await ScheduleFetcherNewApiProfessor(
         professorCode: professor.code,
       ).getLectures(session, lectiveYear: lectiveYear);
 
       // Use the same deduplication as lectureProvider: convert to Set and back
       // This relies on Lecture's equality implementation
-      return lectures.toSet().toList();
+      return result.lectures.toSet().toList();
     });
