@@ -85,6 +85,21 @@ class Lecture {
     return startTime.compareTo(other.startTime);
   }
 
+  /// Manually changes subject of the current lecture (schedule translation workaround).
+  Lecture copyWith({String? subject}) => Lecture(
+    acronym,
+    subject ?? this.subject,
+    typeClass,
+    startTime,
+    endTime,
+    room,
+    teacher,
+    teacherName,
+    teacherId,
+    classNumber,
+    occurrId,
+  );
+
   @override
   int get hashCode => Object.hash(
     acronym,
