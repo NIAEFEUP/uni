@@ -3,7 +3,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uni/controller/local_storage/preferences_controller.dart';
 import 'package:uni/controller/networking/network_router.dart';
 import 'package:uni/session/flows/credentials/session.dart';
-import 'package:uni/utils/constants.dart';
 
 CredentialsSession _sessionWith(List<String> faculties) => CredentialsSession(
   username: 'up202000000',
@@ -19,7 +18,7 @@ void main() {
 
       test('returns the URL of the requested faculty', () {
         expect(
-          NetworkRouter.getBaseUrlFromFaculty(session, Faculty.feup),
+          NetworkRouter.getBaseUrlFromFaculty(session, 'feup'),
           'https://sigarra.up.pt/feup/pt/',
         );
       });
@@ -30,14 +29,14 @@ void main() {
 
       test('returns the first faculty when it is requested', () {
         expect(
-          NetworkRouter.getBaseUrlFromFaculty(session, Faculty.feup),
+          NetworkRouter.getBaseUrlFromFaculty(session, 'feup'),
           'https://sigarra.up.pt/feup/pt/',
         );
       });
 
       test('returns a faculty other than the first when it is requested', () {
         expect(
-          NetworkRouter.getBaseUrlFromFaculty(session, Faculty.flup),
+          NetworkRouter.getBaseUrlFromFaculty(session, 'flup'),
           'https://sigarra.up.pt/flup/pt/',
         );
       });
@@ -46,28 +45,41 @@ void main() {
     group('faculty not in the session', () {
       final session = _sessionWith(['feup']);
 
-      test('returns the requested faculty (e.g. a free elective)', () {
+      test('trusts a known UP faculty (e.g. a free elective)', () {
         expect(
-          NetworkRouter.getBaseUrlFromFaculty(session, Faculty.fcup),
+          NetworkRouter.getBaseUrlFromFaculty(session, 'fcup'),
           'https://sigarra.up.pt/fcup/pt/',
         );
       });
     });
 
-    group('null faculty falls back to the main faculty', () {
-      test('single-faculty student', () {
+    group('unknown faculty falls back to the main faculty', () {
+      final session = _sessionWith(['flup', 'feup']);
+
+      test('when the faculty is null', () {
         expect(
-          NetworkRouter.getBaseUrlFromFaculty(_sessionWith(['feup']), null),
-          'https://sigarra.up.pt/feup/pt/',
+          NetworkRouter.getBaseUrlFromFaculty(session, null),
+          'https://sigarra.up.pt/flup/pt/',
         );
       });
 
-      test('multi-faculty student uses the first faculty', () {
+      test('when the faculty is the string "null"', () {
         expect(
-          NetworkRouter.getBaseUrlFromFaculty(
-            _sessionWith(['flup', 'feup']),
-            null,
-          ),
+          NetworkRouter.getBaseUrlFromFaculty(session, 'null'),
+          'https://sigarra.up.pt/flup/pt/',
+        );
+      });
+
+      test('when the faculty is not a UP faculty', () {
+        expect(
+          NetworkRouter.getBaseUrlFromFaculty(session, 'xpto'),
+          'https://sigarra.up.pt/flup/pt/',
+        );
+      });
+
+      test('when the faculty is an empty string', () {
+        expect(
+          NetworkRouter.getBaseUrlFromFaculty(session, ''),
           'https://sigarra.up.pt/flup/pt/',
         );
       });
@@ -87,7 +99,7 @@ void main() {
         expect(
           NetworkRouter.getBaseUrlFromFaculty(
             session,
-            Faculty.flup,
+            'flup',
             languageSensitive: true,
           ),
           'https://sigarra.up.pt/flup/en/',
@@ -111,7 +123,7 @@ void main() {
         await setAppLocale('en');
 
         expect(
-          NetworkRouter.getBaseUrlFromFaculty(session, Faculty.flup),
+          NetworkRouter.getBaseUrlFromFaculty(session, 'flup'),
           'https://sigarra.up.pt/flup/pt/',
         );
       });

@@ -596,6 +596,8 @@
   "@pay": {},
   "no_records_for_filter": "No records for this filter.",
   "@no_records_for_filter": {},
+  "room_copy": "Room copied to the clipboard!",
+  "@room_copy": {},
   "session_expired": "Session expired",
   "@session_expired": {},
   "skip": "Skip",
@@ -631,9 +633,5 @@
   "type": "Type",
   "@type": {},
   "settings_app_version": "You are using uni {version}",
-  "@settings_app_version": {"placeholders" : {"version" : { "type"  : "String"}}},
-  "tbd": "TBD",
-  "@tbd": {},
-  "ok": "OK",
-  "@ok": {}
+  "@settings_app_version": {"placeholders" : {"version" : { "type"  : "String"}}}
 }

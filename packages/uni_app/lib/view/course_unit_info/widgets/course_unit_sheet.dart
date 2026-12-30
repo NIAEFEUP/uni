@@ -1,11 +1,12 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:uni/controller/fetchers/campus/book_thumbnail_fetcher.dart';
 import 'package:uni/controller/local_storage/preferences_controller.dart';
-import 'package:uni/generated/l10n/l10n.dart';
+import 'package:uni/generated/l10n.dart';
 import 'package:uni/model/entities/course_units/course_unit_statistics.dart';
 import 'package:uni/model/entities/course_units/sheet.dart';
 import 'package:uni/model/entities/exam.dart';
@@ -131,6 +132,44 @@ class CourseUnitSheetView extends ConsumerWidget {
                             PreferencesController.getLocale(),
                           ),
                           showIcon: false,
+                          onLongPress: () async {
+                            if (exams[index - 1].rooms.isEmpty) {
+                              return;
+                            }
+                            await Clipboard.setData(
+                              ClipboardData(
+                                text: exams[index - 1].rooms.join(', '),
+                              ),
+                            );
+                            if (!context.mounted) {
+                              return;
+                            }
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                behavior: SnackBarBehavior.floating,
+                                content: Text(
+                                  S.of(context).room_copy,
+                                  style: const TextStyle(color: Colors.white),
+                                ),
+                                margin: const EdgeInsets.fromLTRB(
+                                  20,
+                                  0,
+                                  20,
+                                  30,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                backgroundColor: const Color(0xFF331112),
+                              ),
+                              snackBarAnimationStyle: const AnimationStyle(
+                                duration: Duration(milliseconds: 600),
+                                curve: Curves.easeOut,
+                                reverseDuration: Duration(milliseconds: 800),
+                                reverseCurve: Curves.easeIn,
+                              ),
+                            );
+                          },
                         ),
                       );
                     },

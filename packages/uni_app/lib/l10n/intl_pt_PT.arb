@@ -1,5 +1,5 @@
 {
-  "@@locale": "pt",
+  "@@locale": "pt_PT",
   "settings": "Definições",
   "@settings": {},
   "exit_confirm": "Tem a certeza de que pretende sair?",
@@ -598,6 +598,8 @@
   "@pay": {},
   "no_records_for_filter": "Sem registos para este filtro.",
   "@no_records_for_filter": {},
+  "room_copy": "Sala copiada!",
+  "@room_copy": {},
   "session_expired": "Sessão expirada",
   "@session_expired": {},
   "skip": "Ignorar",
@@ -633,9 +635,5 @@
   "type": "Tipo",
   "@type": {},
   "settings_app_version": "Estás a usar a uni {version}",
-  "@settings_app_version": {"placeholders" : {"version" : { "type"  : "String"}}},
-  "tbd": "A definir",
-  "@tbd": {},
-  "ok": "OK",
-  "@ok": {}
+  "@settings_app_version": {"placeholders" : {"version" : { "type"  : "String"}}}
 }
