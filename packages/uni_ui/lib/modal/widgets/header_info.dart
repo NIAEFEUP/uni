@@ -28,13 +28,16 @@ class ModalHeader extends StatelessWidget {
                   color: Theme.of(context).colorScheme.onSecondary,
                 ),
                 Padding(padding: EdgeInsets.all(2)),
-                Column(
-                  children: durations!.map((duration) {
-                    return Text(
-                      duration,
-                      style: Theme.of(context).textTheme.bodyMedium!,
-                    );
-                  }).toList(),
+                Flexible(
+                  child: Column(
+                    children: durations!.map((duration) {
+                      return Text(
+                        duration,
+                        style: Theme.of(context).textTheme.bodyMedium!,
+                        textAlign: TextAlign.center,
+                      );
+                    }).toList(),
+                  ),
                 ),
               ],
             ),
