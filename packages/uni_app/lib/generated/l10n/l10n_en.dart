@@ -1021,6 +1021,18 @@ class SEn extends S {
       'The UNI team welcomes you and wishes you the best of luck on your course!';
 
   @override
+  String get hide_sensitive_data => 'Hide academic data';
+
+  @override
+  String get hidden_value => 'Hidden';
+
+  @override
+  String get tap_to_show => 'Tap to show';
+
+  @override
+  String get tap_to_hide => 'Tap to hide';
+
+  @override
   String get type => 'Type';
 
   @override

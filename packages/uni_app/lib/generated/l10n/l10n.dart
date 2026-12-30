@@ -1957,6 +1957,30 @@ abstract class S {
   /// **'The UNI team welcomes you and wishes you the best of luck on your course!'**
   String get welcome_message;
 
+  /// No description provided for @hide_sensitive_data.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide academic data'**
+  String get hide_sensitive_data;
+
+  /// No description provided for @hidden_value.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get hidden_value;
+
+  /// No description provided for @tap_to_show.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to show'**
+  String get tap_to_show;
+
+  /// No description provided for @tap_to_hide.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to hide'**
+  String get tap_to_hide;
+
   /// No description provided for @type.
   ///
   /// In en, this message translates to:

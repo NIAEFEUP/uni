@@ -1026,6 +1026,18 @@ class SPt extends S {
       'A equipa da UNI dá-te as boas-vindas e deseja-te muita sorte no curso!';
 
   @override
+  String get hide_sensitive_data => 'Ocultar dados académicos';
+
+  @override
+  String get hidden_value => 'Oculto';
+
+  @override
+  String get tap_to_show => 'Toca para mostrar';
+
+  @override
+  String get tap_to_hide => 'Toca para ocultar';
+
+  @override
   String get type => 'Tipo';
 
   @override
