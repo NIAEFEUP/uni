@@ -119,7 +119,6 @@ class CoursesPageState extends ConsumerState<CoursesPage> {
   @override
   Widget build(BuildContext context) {
     final hideSensitiveData = ref.watch(hideSensitiveDataProvider);
-    final isCurrentRoute = ModalRoute.isCurrentOf(context);
 
     return DefaultConsumer<Profile>(
       provider: profileProvider,
@@ -160,12 +159,8 @@ class CoursesPageState extends ConsumerState<CoursesPage> {
             Padding(
               padding: const EdgeInsets.only(top: 40, bottom: 8),
               child: AverageBar(
-                // Reapply the preference when returning to the page or changing courses
-                key: ValueKey((
-                  course.festId,
-                  _courseUnitIndex,
-                  isCurrentRoute,
-                )),
+                // Replay the reveal animation when changing courses
+                key: ValueKey((course.festId, _courseUnitIndex)),
                 hideSensitiveData: hideSensitiveData,
                 onToggleVisibility: () => ref
                     .read(hideSensitiveDataProvider.notifier)
