@@ -26,6 +26,8 @@ class CourseGradeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hasGrade = grade != null && grade!.isNotEmpty;
+    final numericGrade = double.tryParse(grade ?? '');
+    final isFailed = numericGrade != null && numericGrade < 10;
 
     return GenericCard(
       shadowColor: Theme.of(context).colorScheme.shadow.withAlpha(0x25),
@@ -34,11 +36,9 @@ class CourseGradeCard extends StatelessWidget {
       tooltip: tooltip,
       onClick: onTap,
       margin: EdgeInsets.zero,
-      color: hideGrade || !hasGrade
-          ? null
-          : ((double.tryParse(grade!) ?? 0) >= 10
-                ? null
-                : Theme.of(context).colorScheme.secondary.withAlpha(120)),
+      color: !hideGrade && isFailed
+          ? Theme.of(context).colorScheme.secondary.withAlpha(120)
+          : null,
       child: SizedBox(
         height: 75,
         child: Column(

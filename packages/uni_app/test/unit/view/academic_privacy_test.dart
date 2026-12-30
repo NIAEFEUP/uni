@@ -179,4 +179,22 @@ void main() {
       expect(find.byType(UniIcon), findsNothing);
     }
   });
+
+  testWidgets('non-numeric grade does not use the failed colour', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CourseGradeCard(
+          courseName: 'Internship',
+          ects: 6,
+          grade: 'AP',
+          tooltip: 'Internship',
+          onTap: () {},
+        ),
+      ),
+    );
+    expect(tester.widget<GenericCard>(find.byType(GenericCard)).color, null);
+    expect(find.text('AP'), findsOneWidget);
+  });
 }
