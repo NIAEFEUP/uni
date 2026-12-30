@@ -197,4 +197,31 @@ void main() {
     expect(tester.widget<GenericCard>(find.byType(GenericCard)).color, null);
     expect(find.text('AP'), findsOneWidget);
   });
+
+  testWidgets('progress is empty when there are no credits', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AverageBar(
+            average: 0,
+            completedCredits: 0,
+            totalCredits: 0,
+            statusText: 'Attending',
+            averageText: 'Average',
+            hiddenValueText: 'Hidden',
+            showValueHint: 'Show',
+            hideValueHint: 'Hide',
+            onToggleVisibility: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator))
+          .value,
+      0,
+    );
+  });
 }

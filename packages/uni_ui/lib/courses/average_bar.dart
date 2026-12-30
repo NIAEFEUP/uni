@@ -43,7 +43,7 @@ class AverageBar extends StatelessWidget {
         '${_displayNumber(completedCredits)}/${_displayNumber(totalCredits)}';
     final progress = totalCredits != 0
         ? (completedCredits / totalCredits).clamp(0.0, 1.0)
-        : 1.0;
+        : 0.0;
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 350);
