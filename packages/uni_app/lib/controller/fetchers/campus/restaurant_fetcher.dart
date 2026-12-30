@@ -7,23 +7,10 @@ import 'package:uni/model/entities/meal.dart';
 import 'package:uni/model/entities/restaurant.dart';
 import 'package:uni/model/utils/day_of_week.dart';
 import 'package:uni/session/flows/base/session.dart';
-import 'package:uni/utils/constants.dart';
 import 'package:up_menus/up_menus.dart';
 
 /// Class for fetching the menu
 class RestaurantFetcher {
-  // keeping it as list, if some day other faculties add useful information to their Sigarra menu page
-  static final _sigarraMenuEndpoints = <String>[
-    '${NetworkRouter.getBaseUrl(Faculty.feup.name)}CANTINA.EMENTASHOW', // for 'Restaurante do INEGI' and 'Ementa Bar INESC TEC' (the remaining restaurants come from UP Menus API and Multirest)
-  ];
-
-  // PT names of restaurants that come only from Sigarra endpoints
-  // (multirest and sasup don't have these restaurants)
-  static const _sigarraOnlyRestaurants = {
-    'Restaurante do INEGI',
-    'Ementa Bar INESC TEC',
-  };
-
   Restaurant convertToRestaurant(
     Establishment establishment,
     Iterable<DayMenu> dayMenus,
@@ -97,21 +84,21 @@ class RestaurantFetcher {
     return restaurants;
   }
 
+  final sigarraMenuEndpoints = <String>[
+    '${NetworkRouter.getBaseUrl('feup')}CANTINA.EMENTASHOW',
+  ];
+
   Future<List<Restaurant>> fetchSigarraRestaurants(Session session) async {
     final restaurants = <Restaurant>[];
 
-    final responses = _sigarraMenuEndpoints.map(
+    final responses = sigarraMenuEndpoints.map(
       (url) => NetworkRouter.getWithCookies(url, {}, session),
     );
 
     await Future.wait(responses).then((value) {
       for (final response in value) {
         final sigarraRestaurants = getRestaurantsFromHtml(response);
-        restaurants.addAll(
-          sigarraRestaurants.where(
-            (restaurant) => _sigarraOnlyRestaurants.contains(restaurant.namePt),
-          ),
-        );
+        restaurants.addAll(sigarraRestaurants.where((r) => r.period != '4'));
       }
     });
 
@@ -136,14 +123,14 @@ class RestaurantFetcher {
       }
     }
 
-    const multirestInstitutions = {
-      '1': Faculty.fcup,
-      '2': Faculty.fep,
-      '3': Faculty.feup,
-      '7': Faculty.fpceup,
-      '8': Faculty.fdup,
-      '9': Faculty.fmdup,
-      '10': Faculty.fmup,
+    final campusMapping = {
+      '1': 3, // FCUP -> Campo Alegre
+      '2': 2, // FEP -> Asprela
+      '3': 2, // FEUP -> Asprela
+      '7': 2, // FPCEUP -> Asprela
+      '8': 1, // FDUP -> Baixa
+      '9': 2, // FMDUP -> Asprela
+      '10': 2, // FMUP -> Asprela
     };
 
     final List<Restaurant> restaurants = [];
@@ -151,7 +138,7 @@ class RestaurantFetcher {
       final resp = await http.get(
         Uri.parse('http://multirest.eu/meals.php?institution=$id'),
       );
-      final campusId = multirestInstitutions[id]?.campus.id ?? 0;
+      final campusId = campusMapping[id] ?? 0;
       final dayRestaurants = parseMultirestHtml(
         resp.body,
         'Institution $id',
@@ -185,15 +172,13 @@ class RestaurantFetcher {
       'FERIADO',
       'Unidade de Alimentação Encerrada Temporariamente',
     ];
-
-    for (final restaurant in restaurants) {
-      restaurant.meals.removeWhere(
-        (meal) => closedLabels.contains(meal.namePt),
-      );
-    }
-    restaurants.removeWhere((restaurant) => restaurant.meals.isEmpty);
-
-    return restaurants;
+    return restaurants
+        .where(
+          (restaurant) => restaurant.meals.every(
+            (meal) => !closedLabels.contains(meal.namePt),
+          ),
+        )
+        .toList();
   }
 
   Future<List<Restaurant>> getRestaurants(Session session) async {

@@ -1,5 +1,5 @@
 {
-  "@@locale": "pt",
+  "@@locale": "pt_PT",
   "settings": "Definições",
   "@settings": {},
   "exit_confirm": "Tem a certeza de que pretende sair?",
@@ -635,9 +635,5 @@
   "type": "Tipo",
   "@type": {},
   "settings_app_version": "Estás a usar a uni {version}",
-  "@settings_app_version": {"placeholders" : {"version" : { "type"  : "String"}}},
-  "tbd": "A definir",
-  "@tbd": {},
-  "ok": "OK",
-  "@ok": {}
+  "@settings_app_version": {"placeholders" : {"version" : { "type"  : "String"}}}
 }
