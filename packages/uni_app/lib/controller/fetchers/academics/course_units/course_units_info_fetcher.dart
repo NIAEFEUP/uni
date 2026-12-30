@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:html/parser.dart';
 import 'package:http/http.dart';
 import 'package:uni/controller/fetchers/core/session_dependent_fetcher.dart';
@@ -10,6 +13,7 @@ import 'package:uni/model/entities/course_units/course_unit_statistics.dart';
 import 'package:uni/model/entities/course_units/sheet.dart';
 import 'package:uni/model/entities/lecture.dart';
 import 'package:uni/session/flows/base/session.dart';
+import 'package:uni/utils/constants.dart';
 
 class CourseUnitsInfoFetcher implements SessionDependentFetcher {
   @override
@@ -18,6 +22,47 @@ class CourseUnitsInfoFetcher implements SessionDependentFetcher {
       session,
       languageSensitive: true,
     ).toList();
+  }
+
+  /// The owner lookups by course unit occurrence, kept while the app is open.
+  ///
+  /// It stores the request instead of its result, so that simultaneous calls
+  /// share it. It is static because a new fetcher is created for each call.
+  static final Map<int, Future<Faculty?>> _ownerByOccurrence = {};
+
+  @visibleForTesting
+  static void clearOwnerCache() => _ownerByOccurrence.clear();
+
+  /// Returns the faculty that owns the course unit, the only one that has all
+  /// of its information. Returns null if the request fails.
+  Future<Faculty?> fetchOwnerFaculty(Session session, int occurId) {
+    return _ownerByOccurrence[occurId] ??= _requestOwnerFaculty(
+      session,
+      occurId,
+    );
+  }
+
+  Future<Faculty?> _requestOwnerFaculty(Session session, int occurId) async {
+    try {
+      final baseUrl = NetworkRouter.getBaseUrlFromFaculty(session, null);
+      final response = await NetworkRouter.getWithCookies(
+        '${baseUrl}ucurr_geral.ficha_uc_view',
+        {'pv_ocorrencia_id': occurId.toString()},
+        session,
+      );
+
+      if (response.statusCode == 200) {
+        // Without a redirect, the faculty we asked is the owner.
+        return parseOwnerFaculty(response) ??
+            Faculty.values.asNameMap()[session.mainFaculty];
+      }
+    } catch (_) {
+      // Handled below, like any other failed request.
+    }
+
+    // Forget the failed request, so that the next call tries again.
+    unawaited(_ownerByOccurrence.remove(occurId));
+    return null;
   }
 
   Future<Sheet> fetchSheet(Session session, int occurId) async {
