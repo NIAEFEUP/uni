@@ -4,6 +4,7 @@ import 'package:uni/controller/fetchers/core/terms_and_conditions_fetcher.dart';
 import 'package:uni/controller/local_storage/preferences_controller.dart';
 import 'package:uni/controller/networking/network_router.dart';
 import 'package:uni/model/providers/riverpod/cached_async_notifier.dart';
+import 'package:uni/model/providers/riverpod/profile_provider.dart';
 import 'package:uni/session/authentication_controller.dart';
 import 'package:uni/session/flows/base/initiator.dart';
 import 'package:uni/session/flows/base/session.dart';
@@ -88,6 +89,10 @@ class SessionNotifier extends CachedAsyncNotifier<Session?> {
     if (persistentSession) {
       await PreferencesController.saveSession(session);
     }
+
+    // The profile was first requested before there was a session. The session
+    // must be saved by now, or the database will not store the profile.
+    ref.invalidate(profileProvider);
 
     Future.delayed(
       const Duration(seconds: 20),

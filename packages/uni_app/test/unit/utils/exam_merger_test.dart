@@ -75,6 +75,19 @@ void main() {
     expect(exams.single.subjectAcronym, 'Bases de Dados');
   });
 
+  test('shows the name when the UC only has a code', () {
+    final exams = mergeExams(examsFrom([examRow()]), [
+      CourseUnit(
+        abbreviation: 'L.EIC012',
+        code: 'L.EIC012',
+        name: 'Bases de Dados',
+        occurrId: 101,
+      ),
+    ]);
+
+    expect(exams.single.subjectAcronym, 'Bases de Dados');
+  });
+
   test('sorts by start', () {
     final exams = mergeExams(
       examsFrom([
@@ -86,5 +99,50 @@ void main() {
     );
 
     expect(exams.map((e) => e.start.day), [13, 15, 20]);
+  });
+
+  test('uses an acronym that is already known', () {
+    final exams = mergeExams(
+      examsFrom([examRow()]),
+      [],
+      acronyms: {'101': 'BD'},
+    );
+
+    expect(exams.single.subjectAcronym, 'BD');
+  });
+
+  test('keeps the acronym an exam already has', () {
+    final named = mergeExams(
+      examsFrom([examRow()]),
+      [],
+      acronyms: {'101': 'BD'},
+    );
+
+    expect(mergeExams(named, []).single.subjectAcronym, 'BD');
+  });
+
+  test('does not repeat an exam saved with an old ID', () {
+    final exam = examsFrom([examRow()]).single;
+    final old = Exam(
+      '48123',
+      exam.start,
+      exam.finish,
+      'BD',
+      exam.subject,
+      exam.rooms,
+      exam.examType,
+      exam.occurrId,
+    );
+
+    expect(mergeExams([old, exam], []).single.id, exam.id);
+  });
+
+  test('keeps the last one of a repeated exam', () {
+    final exams = mergeExams(
+      examsFrom([examRow(rooms: 'B104'), examRow(rooms: 'B208')]),
+      [],
+    );
+
+    expect(exams.single.rooms, ['B208']);
   });
 }

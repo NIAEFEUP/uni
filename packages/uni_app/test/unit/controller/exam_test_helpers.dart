@@ -24,6 +24,12 @@ String examRow({
 String examsPage(List<String> rows) =>
     '<table class="dadossz"><tr><th>Ano Letivo</th></tr>${rows.join()}</table>';
 
+String courseUnitPage(String acronym) =>
+    '<h1>Bases de Dados</h1><table class="formulario"><tr>'
+    '<td class="formulario-legenda">Código:</td><td>L.EIC012</td>'
+    '<td class="formulario-legenda">Sigla:</td><td>$acronym</td>'
+    '</tr></table><table><tr><th>Sigla</th></tr></table>';
+
 http.Response htmlResponse(String body) => http.Response(
   body,
   200,
