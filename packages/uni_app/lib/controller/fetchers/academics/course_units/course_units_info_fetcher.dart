@@ -123,48 +123,54 @@ class CourseUnitsInfoFetcher implements SessionDependentFetcher {
     Session session,
     int occurrId,
   ) async {
-    var courseUnitClasses = <CourseUnitClass>[];
-
-    for (final endpoint in getEndpoints(session)) {
-      // Crawl classes from all courses that the course unit is offered in
-      final courseChoiceUrl =
-          '$endpoint'
-          'it_listagem.lista_cursos_disciplina?pv_ocorrencia_id=$occurrId';
-      final courseChoiceResponse = await NetworkRouter.getWithCookies(
-        courseChoiceUrl,
-        {},
+    final classesByFaculty = await Future.wait(
+      getEndpoints(
         session,
-      );
-      final courseChoiceDocument = parse(courseChoiceResponse.body);
-      final urls = courseChoiceDocument
-          .querySelectorAll('a')
-          .where(
-            (element) =>
-                element.attributes['href'] != null &&
-                element.attributes['href']!.contains(
-                  'it_listagem.lista_turma_disciplina',
-                ),
-          )
-          .map((e) {
-            var url = e.attributes['href']!;
-            if (!url.contains('sigarra.up.pt')) {
-              url = endpoint + url;
-            }
-            return url;
-          })
-          .toList();
+      ).map((endpoint) => _fetchFacultyClasses(session, endpoint, occurrId)),
+    );
 
-      for (final url in urls) {
-        try {
-          final response = await NetworkRouter.getWithCookies(url, {}, session);
-          courseUnitClasses += parseCourseUnitClasses(response, endpoint);
-        } catch (_) {
-          continue;
-        }
-      }
+    return classesByFaculty.expand((classes) => classes).toList();
+  }
+
+  Future<List<CourseUnitClass>> _fetchFacultyClasses(
+    Session session,
+    String endpoint,
+    int occurrId,
+  ) async {
+    // Crawl classes from all courses that the course unit is offered in
+    final courseChoiceUrl =
+        '$endpoint'
+        'it_listagem.lista_cursos_disciplina?pv_ocorrencia_id=$occurrId';
+    final courseChoiceResponse = await NetworkRouter.getWithCookies(
+      courseChoiceUrl,
+      {},
+      session,
+    );
+    final urls = parse(courseChoiceResponse.body)
+        .querySelectorAll('a')
+        .map((element) => element.attributes['href'])
+        .whereType<String>()
+        .where((href) => href.contains('it_listagem.lista_turma_disciplina'))
+        .map((href) => href.contains('sigarra.up.pt') ? href : endpoint + href);
+
+    final classesByPage = await Future.wait(
+      urls.map((url) => _fetchClassPage(session, endpoint, url)),
+    );
+
+    return classesByPage.expand((classes) => classes).toList();
+  }
+
+  Future<List<CourseUnitClass>> _fetchClassPage(
+    Session session,
+    String endpoint,
+    String url,
+  ) async {
+    try {
+      final response = await NetworkRouter.getWithCookies(url, {}, session);
+      return parseCourseUnitClasses(response, endpoint);
+    } catch (_) {
+      return [];
     }
-
-    return courseUnitClasses;
   }
 
   Future<Map<String, int>> fetchCourseUnitOccurences(
