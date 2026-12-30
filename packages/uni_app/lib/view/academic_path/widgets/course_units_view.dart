@@ -151,6 +151,7 @@ class _CourseUnitsViewState extends ConsumerState<CourseUnitsView> {
       ects: unit.ects ?? 0,
       grade: unit.grade,
       hideGrade: hideGrade,
+      hiddenGradeLabel: S.of(context).hidden_value,
       tooltip: unit.name,
       onTap: () => _toCourseGradeCardOnTap(unit, context),
     );

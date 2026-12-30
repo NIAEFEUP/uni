@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:uni_ui/cards/generic_card.dart';
 import 'package:uni_ui/common_widgets/fade_in.dart';
+import 'package:uni_ui/icons.dart';
 
 class CourseGradeCard extends StatelessWidget {
   const CourseGradeCard({
@@ -10,6 +11,7 @@ class CourseGradeCard extends StatelessWidget {
     required this.tooltip,
     required this.onTap,
     this.hideGrade = false,
+    this.hiddenGradeLabel,
     super.key,
   });
 
@@ -17,11 +19,14 @@ class CourseGradeCard extends StatelessWidget {
   final double ects;
   final String? grade;
   final bool hideGrade;
+  final String? hiddenGradeLabel;
   final String tooltip;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final hasGrade = grade != null && grade!.isNotEmpty;
+
     return GenericCard(
       shadowColor: Theme.of(context).colorScheme.shadow.withAlpha(0x25),
       blurRadius: 1,
@@ -29,7 +34,7 @@ class CourseGradeCard extends StatelessWidget {
       tooltip: tooltip,
       onClick: onTap,
       margin: EdgeInsets.zero,
-      color: hideGrade || grade == null || grade == ''
+      color: hideGrade || !hasGrade
           ? null
           : ((double.tryParse(grade!) ?? 0) >= 10
                 ? null
@@ -52,13 +57,22 @@ class CourseGradeCard extends StatelessWidget {
                   '${ects == ects.toInt() ? ects.toInt() : ects} ECTS',
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
-                if (!hideGrade)
-                  FadeIn(
-                    child: Text(
-                      '${grade ?? ""}',
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                  ),
+                if (hasGrade)
+                  hideGrade
+                      ? Semantics(
+                          label: hiddenGradeLabel,
+                          child: UniIcon(
+                            UniIcons.eyeHidden,
+                            size: 18,
+                            color: Theme.of(context).colorScheme.onSecondary,
+                          ),
+                        )
+                      : FadeIn(
+                          child: Text(
+                            grade!,
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
+                        ),
               ],
             ),
           ],

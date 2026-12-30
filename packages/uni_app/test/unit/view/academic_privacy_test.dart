@@ -67,7 +67,7 @@ void main() {
       expect(find.text('60/180'), hidden ? findsNothing : findsOneWidget);
       expect(find.text('9'), hidden ? findsNothing : findsOneWidget);
       expect(find.text('6 ECTS'), findsOneWidget);
-      expect(find.byType(UniIcon), hidden ? findsOneWidget : findsNothing);
+      expect(find.byType(UniIcon), hidden ? findsNWidgets(2) : findsNothing);
       expect(tester.widget<Switch>(find.byType(Switch)).value, hidden);
       expect(
         tester
@@ -150,5 +150,33 @@ void main() {
       ),
     );
     expect(tester.widget<Opacity>(find.byType(Opacity)).opacity, 1);
+  });
+
+  testWidgets('hidden grade shows an icon only when there is a grade', (
+    tester,
+  ) async {
+    Future<void> pumpCard(String? grade) => tester.pumpWidget(
+      MaterialApp(
+        home: CourseGradeCard(
+          courseName: 'Algorithms',
+          ects: 6,
+          grade: grade,
+          tooltip: 'Algorithms',
+          hideGrade: true,
+          hiddenGradeLabel: 'Hidden',
+          onTap: () {},
+        ),
+      ),
+    );
+
+    await pumpCard('15');
+    expect(find.byType(UniIcon), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Hidden')), findsOneWidget);
+    expect(find.text('15'), findsNothing);
+
+    for (final grade in [null, '']) {
+      await pumpCard(grade);
+      expect(find.byType(UniIcon), findsNothing);
+    }
   });
 }
