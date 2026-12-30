@@ -229,21 +229,29 @@ jobs:
           flutter-version-file: .fvmrc
           cache: true
 
-      - name: Install Apple Certificate and Provisioning Profile
+      - name: Install Apple Certificate and Provisioning Profiles
         env:
           BUILD_CERTIFICATE_BASE64: ${{ secrets.IOS_BUILD_CERTIFICATE_BASE64 }}
           P12_PASSWORD: ${{ secrets.IOS_P12_PASSWORD }}
           BUILD_PROVISION_PROFILE_BASE64: ${{ secrets.IOS_PROVISION_PROFILE_BASE64 }}
+          WIDGET_PROVISION_PROFILE_BASE64: ${{ secrets.IOS_WIDGET_PROVISION_PROFILE_BASE64 }}
           KEYCHAIN_PASSWORD: ${{ secrets.IOS_KEYCHAIN_PASSWORD }}
         run: |
+          if [ -z "$WIDGET_PROVISION_PROFILE_BASE64" ]; then
+            echo "::error::Secret IOS_WIDGET_PROVISION_PROFILE_BASE64 is not set"
+            exit 1
+          fi
+
           # Create variables
           CERTIFICATE_PATH=$RUNNER_TEMP/build_certificate.p12
           PP_PATH=$RUNNER_TEMP/build_pp.mobileprovision
+          WIDGET_PP_PATH=$RUNNER_TEMP/widget_pp.mobileprovision
           KEYCHAIN_PATH=$RUNNER_TEMP/app-signing.keychain-db
 
-          # Import certificate and provisioning profile from secrets
+          # Import certificate and provisioning profiles from secrets
           echo -n "$BUILD_CERTIFICATE_BASE64" | base64 --decode -o $CERTIFICATE_PATH
           echo -n "$BUILD_PROVISION_PROFILE_BASE64" | base64 --decode -o $PP_PATH
+          echo -n "$WIDGET_PROVISION_PROFILE_BASE64" | base64 --decode -o $WIDGET_PP_PATH
 
           # Create temporary keychain
           security create-keychain -p "$KEYCHAIN_PASSWORD" $KEYCHAIN_PATH
@@ -255,17 +263,21 @@ jobs:
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" $KEYCHAIN_PATH
           security list-keychains -d user -s $KEYCHAIN_PATH $(security list-keychains -d user | tr -d '"')
 
-          # Extract UUID, Name, and Team ID from the provisioning profile
+          # Extract UUID, Name, and Team ID from the provisioning profiles
           PROFILE_UUID=$(/usr/libexec/PlistBuddy -c "Print UUID" /dev/stdin <<< $(security cms -D -i $PP_PATH))
           PROFILE_NAME=$(/usr/libexec/PlistBuddy -c "Print Name" /dev/stdin <<< $(security cms -D -i $PP_PATH))
           TEAM_ID=$(/usr/libexec/PlistBuddy -c "Print TeamIdentifier:0" /dev/stdin <<< $(security cms -D -i $PP_PATH))
+          WIDGET_PROFILE_UUID=$(/usr/libexec/PlistBuddy -c "Print UUID" /dev/stdin <<< $(security cms -D -i $WIDGET_PP_PATH))
+          WIDGET_PROFILE_NAME=$(/usr/libexec/PlistBuddy -c "Print Name" /dev/stdin <<< $(security cms -D -i $WIDGET_PP_PATH))
           
-          # Apply provisioning profile with the correct UUID filename required by Xcode
+          # Apply provisioning profiles with the correct UUID filename required by Xcode
           mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
           cp $PP_PATH ~/Library/MobileDevice/Provisioning\ Profiles/$PROFILE_UUID.mobileprovision
+          cp $WIDGET_PP_PATH ~/Library/MobileDevice/Provisioning\ Profiles/$WIDGET_PROFILE_UUID.mobileprovision
           
-          # Save PROFILE_NAME and TEAM_ID to environment for the build step
+          # Save profile names and TEAM_ID to environment for the build step
           echo "PROFILE_NAME=$PROFILE_NAME" >> $GITHUB_ENV
+          echo "WIDGET_PROFILE_NAME=$WIDGET_PROFILE_NAME" >> $GITHUB_ENV
           echo "TEAM_ID=$TEAM_ID" >> $GITHUB_ENV
           
       - name: Prepare Env
@@ -282,7 +294,11 @@ jobs:
           # Disable Automatic Code Signing and force explicit manual signing with Distribution certificates
           sed -i '' 's/CODE_SIGN_STYLE = Automatic;/CODE_SIGN_STYLE = Manual;/g' ios/Runner.xcodeproj/project.pbxproj
           sed -i '' 's/"CODE_SIGN_IDENTITY\[sdk=iphoneos\*\]" = "iPhone Developer";/"CODE_SIGN_IDENTITY\[sdk=iphoneos\*\]" = "Apple Distribution";/g' ios/Runner.xcodeproj/project.pbxproj
-          sed -i '' "s/DEVELOPMENT_TEAM = [A-Z0-9]*;/DEVELOPMENT_TEAM = $TEAM_ID; PROVISIONING_PROFILE_SPECIFIER = \"$PROFILE_NAME\";/g" ios/Runner.xcodeproj/project.pbxproj
+          sed -i '' "s/DEVELOPMENT_TEAM = [A-Z0-9]*;/DEVELOPMENT_TEAM = $TEAM_ID;/g" ios/Runner.xcodeproj/project.pbxproj
+
+          # Each target needs the profile that matches its bundle ID
+          sed -i '' "s/PRODUCT_BUNDLE_IDENTIFIER = pt\.up\.fe\.ni\.uni;/& PROVISIONING_PROFILE_SPECIFIER = \"$PROFILE_NAME\";/g" ios/Runner.xcodeproj/project.pbxproj
+          sed -i '' "s/PRODUCT_BUNDLE_IDENTIFIER = pt\.up\.fe\.ni\.uni\.ScheduleHomeScreenWidget;/& PROVISIONING_PROFILE_SPECIFIER = \"$WIDGET_PROFILE_NAME\";/g" ios/Runner.xcodeproj/project.pbxproj
           
           # ExportOptions.plist with explicit manual signing mapping
           cat <<EOF > ios/ExportOptions.plist
@@ -300,6 +316,8 @@ jobs:
               <dict>
                   <key>pt.up.fe.ni.uni</key>
                   <string>$PROFILE_NAME</string>
+                  <key>pt.up.fe.ni.uni.ScheduleHomeScreenWidget</key>
+                  <string>$WIDGET_PROFILE_NAME</string>
               </dict>
           </dict>
           </plist>
