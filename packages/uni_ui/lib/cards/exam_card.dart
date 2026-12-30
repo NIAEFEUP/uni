@@ -57,10 +57,14 @@ class ExamCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Text(
-                        acronym,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleLarge!,
+                      Flexible(
+                        child: Text(
+                          acronym,
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.fade,
+                          style: Theme.of(context).textTheme.titleLarge!,
+                        ),
                       ),
                       const SizedBox(width: 8),
                       Badge(
