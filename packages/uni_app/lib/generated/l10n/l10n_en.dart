@@ -594,6 +594,10 @@ class SEn extends S {
   String get internet_status_exception => 'Check your internet connection';
 
   @override
+  String get sigarra_maintenance_exception =>
+      'Unable to use the app because SIGARRA is under maintenance';
+
+  @override
   String get bug_description_visual_detail => 'Visual Detail';
 
   @override

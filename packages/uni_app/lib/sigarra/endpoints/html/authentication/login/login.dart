@@ -7,6 +7,7 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:uni/http/utils.dart';
 import 'package:uni/sigarra/endpoint.dart';
 import 'package:uni/sigarra/endpoints/html/authentication/login/response.dart';
+import 'package:uni/sigarra/exception.dart';
 import 'package:uni/sigarra/options.dart';
 
 class Login extends Endpoint<LoginResponse> {
@@ -26,6 +27,8 @@ class Login extends Endpoint<LoginResponse> {
       loginUrl,
       body: {'p_user': username, 'p_pass': password},
     );
+
+    checkSigarraMaintenance(response);
 
     return _parse(response);
   }

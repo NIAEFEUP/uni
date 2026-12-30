@@ -2,6 +2,7 @@ import 'package:html/parser.dart';
 import 'package:http/http.dart' as http;
 import 'package:uni/http/client/cookie.dart';
 import 'package:uni/session/flows/base/session.dart';
+import 'package:uni/sigarra/exception.dart';
 
 Future<List<String>> getStudentFaculties(
   Session session,
@@ -14,6 +15,8 @@ Future<List<String>> getStudentFaculties(
       'https://sigarra.up.pt/up/pt/vld_entidades_geral.entidade_pagina',
     ).replace(queryParameters: {'pct_codigo': session.username}),
   );
+
+  checkSigarraMaintenance(response);
 
   final document = parse(response.body);
 
