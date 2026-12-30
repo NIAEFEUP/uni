@@ -33,40 +33,6 @@ class _CalendarItemDate extends StatelessWidget {
       );
     }
   }
-
-  /* TODO: move this to uni_app later
-  static String monthToString(int month) {
-    // TODO: Support Portuguese
-    const strMonths = [
-      "Jan",
-      "Feb",
-      "Mar",
-      "Apr",
-      "May",
-      "Jun",
-      "Jul",
-      "Aug",
-      "Sep",
-      "Oct",
-      "Nov",
-      "Dec"
-    ];
-    return strMonths[month - 1];
-  }
-
-  static String parsePeriod(DateTimeRange period) {
-    final start = period.start, end = period.end;
-
-    if (start.month == end.month) {
-      return start.day == end.day
-          ? "${start.day} ${monthToString(start.month)}"
-          : "${start.day} - ${end.day} ${monthToString(start.month)}";
-    } else {
-      return "${start.day} ${monthToString(start.month)} - ${end.day} ${monthToString(end.month)}";
-    }
-  }
-
-  */
 }
 
 class CalendarItem extends StatelessWidget {
