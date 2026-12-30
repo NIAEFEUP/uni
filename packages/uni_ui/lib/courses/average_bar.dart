@@ -124,7 +124,8 @@ class AverageBar extends StatelessWidget {
                         child: Row(
                           children: [
                             const Tooltip(
-                              message: 'European Credit System',
+                              message:
+                                  'European Credit Transfer and Accumulation System',
                               child: Text('ECTS'),
                             ),
                             if (!hideSensitiveData) ...[

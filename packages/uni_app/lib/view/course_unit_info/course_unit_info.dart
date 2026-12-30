@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uni/controller/fetchers/academics/course_units/course_units_info_fetcher.dart';
-import 'package:uni/generated/l10n.dart';
+import 'package:uni/generated/l10n/l10n.dart';
 import 'package:uni/model/entities/course_units/course_unit.dart';
 import 'package:uni/model/entities/exam.dart';
 import 'package:uni/model/providers/riverpod/course_units_info_provider.dart';
@@ -83,6 +83,12 @@ class CourseUnitDetailPageViewState
         courseUnitsProvider.courseUnitsFiles[widget.courseUnit];
     if (courseUnitFiles == null || force) {
       await courseUnitsProvider.fetchCourseUnitFiles(widget.courseUnit);
+    }
+
+    final courseUnitStatistics =
+        courseUnitsProvider.courseUnitsStatistics[widget.courseUnit];
+    if (courseUnitStatistics == null || force) {
+      await courseUnitsProvider.fetchCourseUnitStatistics(widget.courseUnit);
     }
   }
 
@@ -166,6 +172,10 @@ class CourseUnitDetailPageViewState
             .watch(courseUnitsInfoProvider.notifier)
             .courseUnitsSheets[widget.courseUnit];
 
+        final statistics = ref
+            .watch(courseUnitsInfoProvider.notifier)
+            .courseUnitsStatistics[widget.courseUnit];
+
         final exams = ref.watch(examProvider);
 
         final courseExams = exams.maybeWhen(
@@ -208,7 +218,7 @@ class CourseUnitDetailPageViewState
           );
         }
 
-        return CourseUnitSheetView(sheet, courseExams);
+        return CourseUnitSheetView(sheet, courseExams, statistics);
       },
     );
   }

@@ -101,6 +101,7 @@ class CourseUnitLecturesView extends ConsumerWidget {
             )
             .toList(),
         initialTab: initialTab,
+        todayIndex: todayIndex == -1 ? null : todayIndex,
         tabEnabled: days
             .map((date) => _lecturesOfDay(date).isNotEmpty)
             .toList(),

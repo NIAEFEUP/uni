@@ -31,8 +31,10 @@ jobs:
 
       - name: Calculate & Bump Version
         id: bump
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
         run: |
           cd packages/uni_app
           # We need to find the absolute highest build number across the repo.
@@ -54,7 +56,12 @@ jobs:
             HIGHEST_BUILD_NUMBER=$CURRENT_BUILD_NUMBER
           fi
 
-          BASE_VERSION=$(echo "$CURRENT_VERSION" | cut -d'+' -f1)
+          # Release labels apply to master before the merge, not the upcoming develop version.
+          VERSION_BASE="$CURRENT_VERSION"
+          if [[ "$GITHUB_REF" == "refs/heads/master" && "$GITHUB_EVENT_NAME" == "push" ]]; then
+            VERSION_BASE=$(git show "${PUSH_BEFORE_SHA}:packages/uni_app/pubspec.yaml" | grep '^version: ' | awk '{print $2}')
+          fi
+          BASE_VERSION=$(echo "$VERSION_BASE" | cut -d'+' -f1)
           # Clean any trailing -beta.X suffixes that might still exist
           BASE_VERSION_CLEAN=$(echo "$BASE_VERSION" | cut -d'-' -f1)
 
@@ -109,16 +116,30 @@ jobs:
         with:
           commit_message: "Bump app version to ${{ steps.bump.outputs.new_version }} [no ci]"
 
-      - name: Sync version back to develop
+      - name: Prepare next development version
         if: github.ref == 'refs/heads/master'
+        env:
+          RELEASE_VERSION: ${{ steps.bump.outputs.new_version }}
         run: |
           git fetch origin develop
           git checkout develop
-          git checkout master -- packages/uni_app/pubspec.yaml
+          DEVELOP_VERSION=$(grep '^version: ' packages/uni_app/pubspec.yaml | awk '{print $2}')
+          DEVELOP_BUILD_NUMBER=$(echo "$DEVELOP_VERSION" | cut -s -d'+' -f2)
+          if [ -z "$DEVELOP_BUILD_NUMBER" ]; then DEVELOP_BUILD_NUMBER=0; fi
+
+          # Keep the later app version; the next develop run increments the highest build number.
+          IFS='.' read -r major minor patch <<< "${RELEASE_VERSION%%+*}"
+          NEXT_DEV_APP_VERSION=$(printf '%s\n' "${major}.${minor}.$((patch + 1))" "${DEVELOP_VERSION%%+*}" | sort -V | tail -n1)
+          HIGHEST_BUILD_NUMBER=${RELEASE_VERSION##*+}
+          if [ "$DEVELOP_BUILD_NUMBER" -gt "$HIGHEST_BUILD_NUMBER" ]; then
+            HIGHEST_BUILD_NUMBER=$DEVELOP_BUILD_NUMBER
+          fi
+          NEXT_DEV_VERSION="${NEXT_DEV_APP_VERSION}+${HIGHEST_BUILD_NUMBER}"
+          sed -i -e "s/^version: .*/version: $NEXT_DEV_VERSION/" packages/uni_app/pubspec.yaml
           git add packages/uni_app/pubspec.yaml
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git commit -m "Sync version from master [no ci]" || echo "No changes to sync"
+          git commit -m "chore: prepare next development version $NEXT_DEV_VERSION [no ci]" || echo "No changes to sync"
           git push origin develop
 
   release_android:
@@ -190,7 +211,7 @@ jobs:
   release_ios:
     name: Build & Deploy iOS
     needs: version_bump
-    runs-on: macos-latest
+    runs-on: xcode-27
     environment: ${{ github.ref_name }}
     defaults:
       run:
@@ -208,21 +229,29 @@ jobs:
           flutter-version-file: .fvmrc
           cache: true
 
-      - name: Install Apple Certificate and Provisioning Profile
+      - name: Install Apple Certificate and Provisioning Profiles
         env:
           BUILD_CERTIFICATE_BASE64: ${{ secrets.IOS_BUILD_CERTIFICATE_BASE64 }}
           P12_PASSWORD: ${{ secrets.IOS_P12_PASSWORD }}
           BUILD_PROVISION_PROFILE_BASE64: ${{ secrets.IOS_PROVISION_PROFILE_BASE64 }}
+          WIDGET_PROVISION_PROFILE_BASE64: ${{ secrets.IOS_WIDGET_PROVISION_PROFILE_BASE64 }}
           KEYCHAIN_PASSWORD: ${{ secrets.IOS_KEYCHAIN_PASSWORD }}
         run: |
+          if [ -z "$WIDGET_PROVISION_PROFILE_BASE64" ]; then
+            echo "::error::Secret IOS_WIDGET_PROVISION_PROFILE_BASE64 is not set"
+            exit 1
+          fi
+
           # Create variables
           CERTIFICATE_PATH=$RUNNER_TEMP/build_certificate.p12
           PP_PATH=$RUNNER_TEMP/build_pp.mobileprovision
+          WIDGET_PP_PATH=$RUNNER_TEMP/widget_pp.mobileprovision
           KEYCHAIN_PATH=$RUNNER_TEMP/app-signing.keychain-db
 
-          # Import certificate and provisioning profile from secrets
+          # Import certificate and provisioning profiles from secrets
           echo -n "$BUILD_CERTIFICATE_BASE64" | base64 --decode -o $CERTIFICATE_PATH
           echo -n "$BUILD_PROVISION_PROFILE_BASE64" | base64 --decode -o $PP_PATH
+          echo -n "$WIDGET_PROVISION_PROFILE_BASE64" | base64 --decode -o $WIDGET_PP_PATH
 
           # Create temporary keychain
           security create-keychain -p "$KEYCHAIN_PASSWORD" $KEYCHAIN_PATH
@@ -234,17 +263,21 @@ jobs:
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" $KEYCHAIN_PATH
           security list-keychains -d user -s $KEYCHAIN_PATH $(security list-keychains -d user | tr -d '"')
 
-          # Extract UUID, Name, and Team ID from the provisioning profile
+          # Extract UUID, Name, and Team ID from the provisioning profiles
           PROFILE_UUID=$(/usr/libexec/PlistBuddy -c "Print UUID" /dev/stdin <<< $(security cms -D -i $PP_PATH))
           PROFILE_NAME=$(/usr/libexec/PlistBuddy -c "Print Name" /dev/stdin <<< $(security cms -D -i $PP_PATH))
           TEAM_ID=$(/usr/libexec/PlistBuddy -c "Print TeamIdentifier:0" /dev/stdin <<< $(security cms -D -i $PP_PATH))
+          WIDGET_PROFILE_UUID=$(/usr/libexec/PlistBuddy -c "Print UUID" /dev/stdin <<< $(security cms -D -i $WIDGET_PP_PATH))
+          WIDGET_PROFILE_NAME=$(/usr/libexec/PlistBuddy -c "Print Name" /dev/stdin <<< $(security cms -D -i $WIDGET_PP_PATH))
           
-          # Apply provisioning profile with the correct UUID filename required by Xcode
+          # Apply provisioning profiles with the correct UUID filename required by Xcode
           mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
           cp $PP_PATH ~/Library/MobileDevice/Provisioning\ Profiles/$PROFILE_UUID.mobileprovision
+          cp $WIDGET_PP_PATH ~/Library/MobileDevice/Provisioning\ Profiles/$WIDGET_PROFILE_UUID.mobileprovision
           
-          # Save PROFILE_NAME and TEAM_ID to environment for the build step
+          # Save profile names and TEAM_ID to environment for the build step
           echo "PROFILE_NAME=$PROFILE_NAME" >> $GITHUB_ENV
+          echo "WIDGET_PROFILE_NAME=$WIDGET_PROFILE_NAME" >> $GITHUB_ENV
           echo "TEAM_ID=$TEAM_ID" >> $GITHUB_ENV
           
       - name: Prepare Env
@@ -261,7 +294,11 @@ jobs:
           # Disable Automatic Code Signing and force explicit manual signing with Distribution certificates
           sed -i '' 's/CODE_SIGN_STYLE = Automatic;/CODE_SIGN_STYLE = Manual;/g' ios/Runner.xcodeproj/project.pbxproj
           sed -i '' 's/"CODE_SIGN_IDENTITY\[sdk=iphoneos\*\]" = "iPhone Developer";/"CODE_SIGN_IDENTITY\[sdk=iphoneos\*\]" = "Apple Distribution";/g' ios/Runner.xcodeproj/project.pbxproj
-          sed -i '' "s/DEVELOPMENT_TEAM = [A-Z0-9]*;/DEVELOPMENT_TEAM = $TEAM_ID; PROVISIONING_PROFILE_SPECIFIER = \"$PROFILE_NAME\";/g" ios/Runner.xcodeproj/project.pbxproj
+          sed -i '' "s/DEVELOPMENT_TEAM = [A-Z0-9]*;/DEVELOPMENT_TEAM = $TEAM_ID;/g" ios/Runner.xcodeproj/project.pbxproj
+
+          # Each target needs the profile that matches its bundle ID
+          sed -i '' "s/PRODUCT_BUNDLE_IDENTIFIER = pt\.up\.fe\.ni\.uni;/& PROVISIONING_PROFILE_SPECIFIER = \"$PROFILE_NAME\";/g" ios/Runner.xcodeproj/project.pbxproj
+          sed -i '' "s/PRODUCT_BUNDLE_IDENTIFIER = pt\.up\.fe\.ni\.uni\.ScheduleHomeScreenWidget;/& PROVISIONING_PROFILE_SPECIFIER = \"$WIDGET_PROFILE_NAME\";/g" ios/Runner.xcodeproj/project.pbxproj
           
           # ExportOptions.plist with explicit manual signing mapping
           cat <<EOF > ios/ExportOptions.plist
@@ -279,6 +316,8 @@ jobs:
               <dict>
                   <key>pt.up.fe.ni.uni</key>
                   <string>$PROFILE_NAME</string>
+                  <key>pt.up.fe.ni.uni.ScheduleHomeScreenWidget</key>
+                  <string>$WIDGET_PROFILE_NAME</string>
               </dict>
           </dict>
           </plist>
