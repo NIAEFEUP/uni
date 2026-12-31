@@ -126,6 +126,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "class_registration": MessageLookupByLibrary.simpleMessage(
       "Inscrição de Turmas",
     ),
+    "clear_search": MessageLookupByLibrary.simpleMessage("Limpar pesquisa"),
     "close": MessageLookupByLibrary.simpleMessage("Fechar"),
     "coffee_machine": MessageLookupByLibrary.simpleMessage("Máquina de café"),
     "collect_usage_stats": MessageLookupByLibrary.simpleMessage(
@@ -478,6 +479,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "not_evaluated": MessageLookupByLibrary.simpleMessage("Não avaliados"),
     "notifications": MessageLookupByLibrary.simpleMessage("Notificações"),
+    "notifications_exact_alarms_unavailable": MessageLookupByLibrary.simpleMessage(
+      "Os alarmes exatos não estão disponíveis. Lembretes curtos podem não chegar a horas.",
+    ),
     "notifications_intro_message": MessageLookupByLibrary.simpleMessage(
       "Queres receber alertas de eventos e informações importantes?",
     ),
@@ -558,7 +562,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "schedule_intro_message": MessageLookupByLibrary.simpleMessage(
       "Mantém o controlo das tuas aulas e atividades diárias",
     ),
-    "clear_search": MessageLookupByLibrary.simpleMessage("Limpar pesquisa"),
     "school_calendar": MessageLookupByLibrary.simpleMessage(
       "Calendário Escolar",
     ),

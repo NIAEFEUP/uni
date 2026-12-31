@@ -628,4 +628,6 @@
   "@welcome_message": {},
   "settings_app_version": "You are using uni {version}",
   "@settings_app_version": {"placeholders" : {"version" : { "type"  : "String"}}}
+,
+  "notifications_exact_alarms_unavailable": "Precise alarms are unavailable. Short reminders may not arrive on time."
 }

@@ -2615,6 +2615,16 @@ class S {
       args: [version],
     );
   }
+
+  /// `Precise alarms are unavailable. Short reminders may not arrive on time.`
+  String get notifications_exact_alarms_unavailable {
+    return Intl.message(
+      'Precise alarms are unavailable. Short reminders may not arrive on time.',
+      name: 'notifications_exact_alarms_unavailable',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

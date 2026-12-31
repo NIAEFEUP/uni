@@ -27,6 +27,8 @@ class PreferencesController {
   static const _pedagogicalSurveysShowDialogKey =
       'pedagogical_surveys_show_dialog';
   static const _notificationsToggleKey = 'notifications_enabled';
+  static const _notificationsSuspendedKey = 'notifications_suspended';
+  static const _notificationsEpochKey = 'notifications_epoch';
   static const _usageStatsToggleKey = 'usage_stats_toogle';
   static const _themeMode = 'theme_mode';
   static const _isDataCollectionBannerViewedKey = 'data_collection_banner';
@@ -327,6 +329,27 @@ class PreferencesController {
 
   static Future<void> setNotificationsToggle({required bool value}) async {
     await prefs.setBool(_notificationsToggleKey, value);
+  }
+
+  /// Cross-isolate suspension flag for notification work (set during and after
+  /// logout until the next login/session restore).
+  static bool getNotificationsSuspended() {
+    return prefs.getBool(_notificationsSuspendedKey) ?? false;
+  }
+
+  static Future<void> setNotificationsSuspended({required bool value}) async {
+    await prefs.setBool(_notificationsSuspendedKey, value);
+  }
+
+  /// Cross-isolate epoch token identifying the active notification session.
+  /// Rotated on logout and login so in-flight runs from a previous session can
+  /// detect staleness even from another isolate (e.g. Workmanager).
+  static String getNotificationsEpoch() {
+    return prefs.getString(_notificationsEpochKey) ?? '0';
+  }
+
+  static Future<void> setNotificationsEpoch(String value) async {
+    await prefs.setString(_notificationsEpochKey, value);
   }
 
   static bool getUsageStatsToggle() {

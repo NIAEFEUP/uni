@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uni/controller/background_workers/notifications.dart';
 import 'package:uni/controller/local_storage/database/database.dart';
+import 'package:uni/controller/local_storage/notification_timeout_storage.dart';
 import 'package:uni/controller/local_storage/preferences_controller.dart';
 import 'package:uni/model/providers/riverpod/calendar_provider.dart';
 import 'package:uni/model/providers/riverpod/course_units_info_provider.dart';
@@ -23,23 +24,38 @@ import 'package:uni/model/providers/riverpod/session_provider.dart';
 Future<void> cleanupStoredData(BuildContext context) async {
   // DEBUG: remove together with the other debug tooling.
   NotificationManager.debugStopPollLoop();
+  // Prevent in-flight checks (in this or the Workmanager isolate) from
+  // scheduling old-account reminders after logout.
+  await NotificationManager.beginLogout();
 
   Database().clear();
   final prefs = await SharedPreferences.getInstance();
   await prefs.clear();
+  await NotificationManager.persistLogoutSuspension();
 
-  // Remove the session before cancelling pending notifications: the worker
-  // bails out when it can't find a session, so nothing new can be queued after
-  // this point.
+  // Remove the session before cancelling pending notifications. Suspension and
+  // epoch checks re-verified before every write keep late in-flight runs from
+  // re-queuing reminders.
   await PreferencesController.removeSavedSession();
 
-  // Then drop whatever was already queued for the old account. Logout must
-  // still succeed even if the notification plugin misbehaves.
+  // Drop queued and already-visible notifications for the old account. Logout
+  // must still succeed even if the notification plugin misbehaves.
   try {
-    await NotificationManager.cancelAllPendingNotifications();
+    await NotificationManager.cancelAllNotifications();
   } catch (err, st) {
     Logger().e(
-      'Failed to cancel pending notifications on logout',
+      'Failed to cancel notifications on logout',
+      error: err,
+      stackTrace: st,
+    );
+  }
+
+  try {
+    final notificationStorage = await NotificationTimeoutStorage.create();
+    await notificationStorage.clearAll();
+  } catch (err, st) {
+    Logger().e(
+      'Failed to clear notification storage on logout',
       error: err,
       stackTrace: st,
     );

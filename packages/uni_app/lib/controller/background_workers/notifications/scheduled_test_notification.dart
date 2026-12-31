@@ -7,14 +7,10 @@ import 'package:uni/session/flows/base/session.dart';
 /// Debug-only notification for testing [ScheduledTrigger].
 ///
 /// It's registered in `notificationMap`, so it runs through the normal worker
-/// and settings. Each instance schedules itself one minute ahead and cancels
-/// once that time has passed. The worker creates a new instance on every poll,
-/// so it gets rescheduled each run.
+/// and settings. Each instance schedules itself one minute ahead.
 // DEBUG: remove before merging this PR.
 class ScheduledTestNotification extends Notification {
   ScheduledTestNotification();
-
-  DateTime? _fireAt;
 
   @override
   String get uniqueID => 'scheduled-test-notification';
@@ -44,14 +40,17 @@ class ScheduledTestNotification extends Notification {
 
   @override
   NotificationTrigger get trigger =>
-      ScheduledTrigger(nextFireTime: _nextFireTime);
+      ScheduledTrigger(nextReminders: _nextReminders);
 
-  Future<DateTime?> _nextFireTime(Session session) async {
-    final fireAt = _fireAt ??= DateTime.now().add(const Duration(minutes: 1));
-    if (fireAt.isBefore(DateTime.now())) {
-      return null;
-    }
-    return fireAt;
+  Future<List<ScheduledReminder>> _nextReminders(Session session) async {
+    final fireAt = DateTime.now().add(const Duration(minutes: 1));
+    return [
+      ScheduledReminder(
+        stableKey: 'debug',
+        fireAt: fireAt,
+        content: await buildContent(session),
+      ),
+    ];
   }
 
   @override

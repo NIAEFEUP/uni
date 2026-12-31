@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:logger/logger.dart';
 import 'package:uni/controller/background_workers/notifications.dart';
 import 'package:uni/controller/fetchers/core/terms_and_conditions_fetcher.dart';
 import 'package:uni/controller/local_storage/preferences_controller.dart';
@@ -27,11 +29,27 @@ class SessionNotifier extends CachedAsyncNotifier<Session?> {
     );
   }
 
+  Future<void> _startNotifications(Session session) async {
+    try {
+      await NotificationManager.endLogout();
+      await NotificationManager().initializeNotifications();
+      await NotificationManager.updateAndTriggerNotifications(session: session);
+    } catch (err, st) {
+      Logger().e(
+        'Failed to initialize and sync notifications',
+        error: err,
+        stackTrace: st,
+      );
+    }
+  }
+
   @override
   Future<Session?> loadFromStorage() async {
     final session = await PreferencesController.getSavedSession();
     if (session != null) {
       _initController(session);
+      // A restored saved login should also refresh notification schedules.
+      unawaited(_startNotifications(session));
     }
 
     return session;
@@ -89,10 +107,9 @@ class SessionNotifier extends CachedAsyncNotifier<Session?> {
       await PreferencesController.saveSession(session);
     }
 
-    Future.delayed(
-      const Duration(seconds: 20),
-      () => {NotificationManager().initializeNotifications()},
-    );
+    // Schedule reminders right away for both persistent and non-persistent
+    // logins instead of waiting up to one Workmanager period.
+    unawaited(_startNotifications(session));
 
     await acceptTermsAndConditions();
   }

@@ -118,6 +118,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "class_registration": MessageLookupByLibrary.simpleMessage(
       "Class Registration",
     ),
+    "clear_search": MessageLookupByLibrary.simpleMessage("Clear search"),
     "close": MessageLookupByLibrary.simpleMessage("Close"),
     "coffee_machine": MessageLookupByLibrary.simpleMessage("Coffee Machine"),
     "collect_usage_stats": MessageLookupByLibrary.simpleMessage(
@@ -464,6 +465,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "not_evaluated": MessageLookupByLibrary.simpleMessage("Not evaluated"),
     "notifications": MessageLookupByLibrary.simpleMessage("Notifications"),
+    "notifications_exact_alarms_unavailable": MessageLookupByLibrary.simpleMessage(
+      "Precise alarms are unavailable. Short reminders may not arrive on time.",
+    ),
     "notifications_intro_message": MessageLookupByLibrary.simpleMessage(
       "Would you like to receive notifications regarding important updates and alerts?",
     ),
@@ -542,7 +546,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "schedule_intro_message": MessageLookupByLibrary.simpleMessage(
       "Keep track of your daily classes and activities",
     ),
-    "clear_search": MessageLookupByLibrary.simpleMessage("Clear search"),
     "school_calendar": MessageLookupByLibrary.simpleMessage("School Calendar"),
     "search_here": MessageLookupByLibrary.simpleMessage("Search here"),
     "see_more": MessageLookupByLibrary.simpleMessage("See more"),

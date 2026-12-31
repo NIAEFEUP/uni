@@ -69,6 +69,36 @@ class NotificationTimeoutStorage {
 
   String _firedAtKey(String uniqueID) => '${uniqueID}_firedAt';
 
+  String _scheduleKey(String uniqueID) => '${uniqueID}_scheduled';
+
+  /// Last known scheduled reminders for [uniqueID], keyed by stable reminder key.
+  Map<String, dynamic> getScheduledReminders(String uniqueID) {
+    final value = _fileContent[_scheduleKey(uniqueID)];
+    if (value is! Map) {
+      return <String, dynamic>{};
+    }
+    return Map<String, dynamic>.from(value);
+  }
+
+  Future<void> setScheduledReminders(
+    String uniqueID,
+    Map<String, dynamic> reminders,
+  ) async {
+    _fileContent[_scheduleKey(uniqueID)] = reminders;
+    await _writeToFile(await _getTimeoutFile());
+  }
+
+  Future<void> clearScheduledReminders(String uniqueID) async {
+    if (_fileContent.remove(_scheduleKey(uniqueID)) != null) {
+      await _writeToFile(await _getTimeoutFile());
+    }
+  }
+
+  Future<void> clearAll() async {
+    _fileContent = <String, dynamic>{};
+    await _writeToFile(await _getTimeoutFile());
+  }
+
   Future<void> _writeToFile(File file) async {
     await file.writeAsString(jsonEncode(_fileContent));
   }

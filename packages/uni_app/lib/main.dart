@@ -12,6 +12,7 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ua_client_hints/ua_client_hints.dart';
 import 'package:uni/controller/background_workers/background_callback.dart';
+import 'package:uni/controller/background_workers/notifications.dart';
 import 'package:uni/controller/cleanup.dart';
 import 'package:uni/controller/fetchers/core/terms_and_conditions_fetcher.dart';
 import 'package:uni/controller/local_storage/migrations/migration_controller.dart';
@@ -25,6 +26,7 @@ import 'package:uni/model/providers/plausible/plausible_provider.dart';
 import 'package:uni/model/providers/riverpod/exam_provider.dart';
 import 'package:uni/model/providers/riverpod/lecture_provider.dart';
 import 'package:uni/model/providers/riverpod/profile_provider.dart';
+import 'package:uni/model/providers/riverpod/session_provider.dart';
 import 'package:uni/model/providers/riverpod/theme_provider.dart';
 import 'package:uni/utils/navigation_items.dart';
 import 'package:uni/view/about/about.dart';
@@ -151,16 +153,48 @@ class Application extends ConsumerStatefulWidget {
 }
 
 /// Manages the app depending on its current state
-class ApplicationState extends ConsumerState<Application> {
+class ApplicationState extends ConsumerState<Application>
+    with WidgetsBindingObserver {
   final navigatorObservers = <NavigatorObserver>[];
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
 
     final plausible = ref.read(plausibleProvider);
     if (plausible != null) {
       navigatorObservers.add(PlausibleNavigatorObserver(plausible));
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      // Re-run notification checks when returning to the app and refresh
+      // permission-dependent schedules.
+      unawaited(_syncNotificationsOnResume());
+    }
+  }
+
+  Future<void> _syncNotificationsOnResume() async {
+    try {
+      await NotificationManager().initializeNotifications();
+      await NotificationManager.updateAndTriggerNotifications(
+        session: ref.read(sessionProvider).value,
+      );
+    } catch (err, st) {
+      Logger().e(
+        'Failed to sync notifications on resume',
+        error: err,
+        stackTrace: st,
+      );
     }
   }
 
