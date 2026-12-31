@@ -159,4 +159,71 @@ void main() {
       );
     });
   });
+
+  group('fetchSheet translation', () {
+    const sheet = '''
+{"ds": [], "responsabilidades": [], "bibliografia": [],
+ "conteudo": "Programa", "for_avaliacao": "Exame", "cond_frequencia": "75%"}''';
+
+    // "Eligibility for exams" is empty, as if it had not been translated.
+    const englishPage = '''
+<div id="conteudoinner">
+<h3>Program</h3><p>Fluid statics</p>
+<h3>Eligibility for exams</h3><p> </p>
+<h3>Calculation formula of final grade</h3><p>Final exam</p>
+<h3>Classification improvement</h3><p>Exam</p>
+</div>''';
+
+    // Like SIGARRA, the sheet is in Portuguese even when asked in English.
+    FakeSigarra fakeSigarra({String? page = englishPage}) => FakeSigarra((url) {
+      if (url.path == '/feup/en/$ownerPage') {
+        return page;
+      }
+      return url.path.endsWith(ownerPage) ? redirectTo('feup') : sheet;
+    });
+
+    test('in English, uses the translated sections', () async {
+      await setAppLocale('en');
+      final sigarra = fakeSigarra();
+
+      final result = await CourseUnitsInfoFetcher().fetchSheet(session, 1);
+
+      expect(result.content, contains('Fluid statics'));
+      expect(result.evaluation, contains('Final exam'));
+      expect(sigarra.pathsOf('perfil'), ['/feup/en/mob_ucurr_geral.perfil']);
+    });
+
+    test(
+      'in English, keeps Portuguese where a translation is missing',
+      () async {
+        await setAppLocale('en');
+        fakeSigarra();
+
+        final result = await CourseUnitsInfoFetcher().fetchSheet(session, 1);
+
+        expect(result.content, contains('Fluid statics'));
+        expect(result.frequency, '75%');
+      },
+    );
+
+    test('in English, shows Portuguese when the page fails', () async {
+      await setAppLocale('en');
+      fakeSigarra(page: null);
+
+      final result = await CourseUnitsInfoFetcher().fetchSheet(session, 1);
+
+      expect(result.content, 'Programa');
+    });
+
+    test('in Portuguese, does not request the extra page', () async {
+      await setAppLocale('pt');
+      final sigarra = fakeSigarra();
+
+      final result = await CourseUnitsInfoFetcher().fetchSheet(session, 1);
+
+      expect(result.content, 'Programa');
+      // Only the request that finds the owner.
+      expect(sigarra.pathsOf(ownerPage), ['/fep/pt/$ownerPage']);
+    });
+  });
 }
