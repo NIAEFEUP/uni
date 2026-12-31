@@ -11,10 +11,25 @@ import 'package:uni/model/entities/course_units/course_unit_sheet.dart';
 import 'package:uni/model/entities/course_units/course_unit_statistics.dart';
 import 'package:uni/model/entities/course_units/sheet.dart';
 import 'package:uni/session/flows/base/session.dart';
+import 'package:uni/utils/constants.dart';
+
+/// Returns the faculty that owns the course unit, read from the redirect page
+/// SIGARRA sends when we ask a faculty that doesn't own it.
+///
+/// Returns null if there is no redirect or if the faculty is unknown.
+Faculty? parseOwnerFaculty(http.Response response) {
+  // The redirect is an HTML meta refresh with status 200, not an HTTP redirect.
+  final match = RegExp(
+    r'url=https?://sigarra\.up\.pt/([a-z]+)/',
+  ).firstMatch(response.body);
+
+  return Faculty.values.asNameMap()[match?.group(1)];
+}
 
 Future<List<CourseUnitFileDirectory>> parseFiles(
   http.Response response,
   Session session,
+  int occurId,
 ) async {
   final json = jsonDecode(response.body) as List<dynamic>;
   final dirs = <CourseUnitFileDirectory>[];
@@ -25,7 +40,10 @@ Future<List<CourseUnitFileDirectory>> parseFiles(
   for (var item in json) {
     item = item as Map<String, dynamic>;
     final files = <CourseUnitFile>[];
-    final downloadUrl = await CourseUnitsInfoFetcher().getDownloadLink(session);
+    final downloadUrl = await CourseUnitsInfoFetcher().getDownloadLink(
+      session,
+      occurId,
+    );
     for (final file in item['ficheiros'] as List<dynamic>) {
       if (file is Map<String, dynamic>) {
         final fileName = file['nome'];

@@ -1,15 +1,20 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:html/parser.dart';
-import 'package:http/http.dart';
 import 'package:uni/controller/fetchers/core/session_dependent_fetcher.dart';
+import 'package:uni/controller/local_storage/preferences_controller.dart';
 import 'package:uni/controller/networking/network_router.dart';
 import 'package:uni/controller/parsers/parser_course_unit_info.dart';
 import 'package:uni/controller/parsers/schedule/new_api/parser.dart';
+import 'package:uni/model/entities/app_locale.dart';
 import 'package:uni/model/entities/course_units/course_unit_class.dart';
 import 'package:uni/model/entities/course_units/course_unit_directory.dart';
 import 'package:uni/model/entities/course_units/course_unit_statistics.dart';
 import 'package:uni/model/entities/course_units/sheet.dart';
 import 'package:uni/model/entities/lecture.dart';
 import 'package:uni/session/flows/base/session.dart';
+import 'package:uni/utils/constants.dart';
 
 class CourseUnitsInfoFetcher implements SessionDependentFetcher {
   @override
@@ -20,39 +25,122 @@ class CourseUnitsInfoFetcher implements SessionDependentFetcher {
     ).toList();
   }
 
-  Future<Sheet> fetchSheet(Session session, int occurId) async {
-    // TODO: Through this link we can't retrieve the sheet of a course unit in english
-    final responses = await Future.wait(
-      getEndpoints(session)
-          .map(
-            (endpoint) =>
-                '$endpoint'
-                'mob_ucurr_geral.perfil',
-          )
-          .map(
-            (url) => NetworkRouter.getWithCookies(url, {
-              'pv_ocorrencia_id': occurId.toString(),
-            }, session).catchError((_) => Response('', 500)),
-          ),
+  /// The owner lookups by course unit occurrence, kept while the app is open.
+  ///
+  /// It stores the request instead of its result, so that simultaneous calls
+  /// share it. It is static because a new fetcher is created for each call.
+  static final Map<int, Future<Faculty?>> _ownerByOccurrence = {};
+
+  @visibleForTesting
+  static void clearOwnerCache() => _ownerByOccurrence.clear();
+
+  /// Returns the faculty that owns the course unit, the only one that has all
+  /// of its information. Returns null if the request fails.
+  Future<Faculty?> fetchOwnerFaculty(Session session, int occurId) {
+    return _ownerByOccurrence[occurId] ??= _requestOwnerFaculty(
+      session,
+      occurId,
     );
+  }
 
-    final bestResponse = responses
-        .where((response) => response.statusCode == 200)
-        .fold<Response?>(
-          null,
-          (best, current) =>
-              current.body.length > (best?.body.length ?? 0) ? current : best,
+  Future<Faculty?> _requestOwnerFaculty(Session session, int occurId) async {
+    try {
+      final baseUrl = NetworkRouter.getBaseUrlFromFaculty(session, null);
+      final response = await NetworkRouter.getWithCookies(
+        '${baseUrl}ucurr_geral.ficha_uc_view',
+        {'pv_ocorrencia_id': occurId.toString()},
+        session,
+      );
+
+      if (response.statusCode == 200) {
+        // Without a redirect, the faculty we asked is the owner.
+        return parseOwnerFaculty(response) ??
+            Faculty.values.asNameMap()[session.mainFaculty];
+      }
+    } catch (_) {
+      // Handled below, like any other failed request.
+    }
+
+    // Forget the failed request, so that the next call tries again.
+    unawaited(_ownerByOccurrence.remove(occurId));
+    return null;
+  }
+
+  /// Returns the base URL of the faculty that owns the course unit, or of the
+  /// main faculty if the owner can't be found.
+  Future<String> _getOwnerBaseUrl(Session session, int occurId) async {
+    final owner = await fetchOwnerFaculty(session, occurId);
+    return NetworkRouter.getBaseUrlFromFaculty(
+      session,
+      owner,
+      languageSensitive: true,
+    );
+  }
+
+  Future<Sheet> fetchSheet(Session session, int occurId) async {
+    final baseUrl = await _getOwnerBaseUrl(session, occurId);
+
+    // The sheet's JSON is always in Portuguese, so the English text comes from
+    // the web page. Both are requested at the same time.
+    final translation = PreferencesController.getLocale() == AppLocale.en
+        ? _fetchEnglishSections(session, baseUrl, occurId)
+        : Future.value(<String, String>{});
+
+    try {
+      final response = await NetworkRouter.getWithCookies(
+        '${baseUrl}mob_ucurr_geral.perfil',
+        {'pv_ocorrencia_id': occurId.toString()},
+        session,
+      );
+
+      if (response.statusCode == 200) {
+        final sheet = await parseSheet(response);
+        final sections = await translation;
+
+        return sheet
+          ..content = sections['Program'] ?? sheet.content
+          ..evaluation =
+              sections['Calculation formula of final grade'] ?? sheet.evaluation
+          ..frequency = sections['Eligibility for exams'] ?? sheet.frequency;
+      }
+    } catch (_) {
+      // Handled below, like any other failed request.
+    }
+
+    return Sheet(
+      professors: [],
+      content: '',
+      evaluation: '',
+      frequency: '',
+      books: [],
+    );
+  }
+
+  /// Returns the text of each section of the course unit's English page, by
+  /// title. Sections without text are left out, and it is empty on failure.
+  Future<Map<String, String>> _fetchEnglishSections(
+    Session session,
+    String baseUrl,
+    int occurId,
+  ) async {
+    try {
+      final response = await NetworkRouter.getWithCookies(
+        '${baseUrl}ucurr_geral.ficha_uc_view',
+        {'pv_ocorrencia_id': occurId.toString()},
+        session,
+      );
+
+      if (response.statusCode == 200) {
+        final sheet = await parseCourseUnitSheet(response);
+        return sheet.sections..removeWhere(
+          (_, html) => (parseFragment(html).text ?? '').trim().isEmpty,
         );
+      }
+    } catch (_) {
+      // Handled below, like any other failed request.
+    }
 
-    return bestResponse != null
-        ? parseSheet(bestResponse)
-        : Sheet(
-            professors: [],
-            content: '',
-            evaluation: '',
-            frequency: '',
-            books: [],
-          );
+    return {};
   }
 
   Future<List<Lecture>> fetchCourseUnitLectures(
@@ -108,15 +196,17 @@ class CourseUnitsInfoFetcher implements SessionDependentFetcher {
     Session session,
     int occurId,
   ) async {
-    final url = '${getEndpoints(session)[0]}mob_ucurr_geral.conteudos';
+    final baseUrl = await _getOwnerBaseUrl(session, occurId);
+    final url = '${baseUrl}mob_ucurr_geral.conteudos';
     final response = await NetworkRouter.getWithCookies(url, {
       'pv_ocorrencia_id': occurId.toString(),
     }, session);
-    return parseFiles(response, session);
+    return parseFiles(response, session, occurId);
   }
 
-  Future<String> getDownloadLink(Session session) async {
-    return '${getEndpoints(session)[0]}conteudos_service.conteudos_cont';
+  Future<String> getDownloadLink(Session session, int occurId) async {
+    final baseUrl = await _getOwnerBaseUrl(session, occurId);
+    return '${baseUrl}conteudos_service.conteudos_cont';
   }
 
   Future<List<CourseUnitClass>> fetchCourseUnitClasses(
