@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:uni/controller/local_storage/preferences_controller.dart';
 import 'package:uni/controller/networking/network_router.dart';
 import 'package:uni/session/flows/credentials/session.dart';
 
@@ -39,3 +41,8 @@ CredentialsSession sessionWith(List<String> faculties) => CredentialsSession(
   cookies: [],
   faculties: faculties,
 );
+
+Future<void> setAppLocale(String locale) async {
+  SharedPreferences.setMockInitialValues({'app_locale': locale});
+  PreferencesController.prefs = await SharedPreferences.getInstance();
+}

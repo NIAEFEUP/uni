@@ -29,6 +29,7 @@ Faculty? parseOwnerFaculty(http.Response response) {
 Future<List<CourseUnitFileDirectory>> parseFiles(
   http.Response response,
   Session session,
+  int occurId,
 ) async {
   final json = jsonDecode(response.body) as List<dynamic>;
   final dirs = <CourseUnitFileDirectory>[];
@@ -39,7 +40,10 @@ Future<List<CourseUnitFileDirectory>> parseFiles(
   for (var item in json) {
     item = item as Map<String, dynamic>;
     final files = <CourseUnitFile>[];
-    final downloadUrl = await CourseUnitsInfoFetcher().getDownloadLink(session);
+    final downloadUrl = await CourseUnitsInfoFetcher().getDownloadLink(
+      session,
+      occurId,
+    );
     for (final file in item['ficheiros'] as List<dynamic>) {
       if (file is Map<String, dynamic>) {
         final fileName = file['nome'];

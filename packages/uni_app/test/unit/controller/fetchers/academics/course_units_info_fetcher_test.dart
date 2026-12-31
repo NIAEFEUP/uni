@@ -66,4 +66,37 @@ void main() {
       );
     });
   });
+
+  group('fetchCourseUnitFiles', () {
+    const files = '''
+[{"nome": "Aulas Teóricas", "ficheiros": [{"codigo": 7, "nome": "Aula 1",
+  "filename": "aula1.pdf", "data_actualizacao": "2024-12-14"}]}]''';
+
+    for (final locale in ['pt', 'en']) {
+      test('gets the files and their link from the owner, in $locale', () async {
+        await setAppLocale(locale);
+        // Like SIGARRA, only the owner returns the files.
+        FakeSigarra((url) {
+          if (url.path.endsWith(ownerPage)) {
+            return redirectTo('feup');
+          }
+          return url.path == '/feup/$locale/mob_ucurr_geral.conteudos'
+              ? files
+              : '[]';
+        });
+
+        final folders = await CourseUnitsInfoFetcher().fetchCourseUnitFiles(
+          session,
+          1,
+        );
+
+        expect(folders, hasLength(1));
+        expect(folders.single.folderName, 'Aulas Teóricas');
+        expect(
+          folders.single.files.single.url,
+          'https://sigarra.up.pt/feup/$locale/conteudos_service.conteudos_cont',
+        );
+      });
+    }
+  });
 }

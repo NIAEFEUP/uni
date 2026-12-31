@@ -65,6 +65,17 @@ class CourseUnitsInfoFetcher implements SessionDependentFetcher {
     return null;
   }
 
+  /// Returns the base URL of the faculty that owns the course unit, or of the
+  /// main faculty if the owner can't be found.
+  Future<String> _getOwnerBaseUrl(Session session, int occurId) async {
+    final owner = await fetchOwnerFaculty(session, occurId);
+    return NetworkRouter.getBaseUrlFromFaculty(
+      session,
+      owner,
+      languageSensitive: true,
+    );
+  }
+
   Future<Sheet> fetchSheet(Session session, int occurId) async {
     // TODO: Through this link we can't retrieve the sheet of a course unit in english
     final responses = await Future.wait(
@@ -153,15 +164,17 @@ class CourseUnitsInfoFetcher implements SessionDependentFetcher {
     Session session,
     int occurId,
   ) async {
-    final url = '${getEndpoints(session)[0]}mob_ucurr_geral.conteudos';
+    final baseUrl = await _getOwnerBaseUrl(session, occurId);
+    final url = '${baseUrl}mob_ucurr_geral.conteudos';
     final response = await NetworkRouter.getWithCookies(url, {
       'pv_ocorrencia_id': occurId.toString(),
     }, session);
-    return parseFiles(response, session);
+    return parseFiles(response, session, occurId);
   }
 
-  Future<String> getDownloadLink(Session session) async {
-    return '${getEndpoints(session)[0]}conteudos_service.conteudos_cont';
+  Future<String> getDownloadLink(Session session, int occurId) async {
+    final baseUrl = await _getOwnerBaseUrl(session, occurId);
+    return '${baseUrl}conteudos_service.conteudos_cont';
   }
 
   Future<List<CourseUnitClass>> fetchCourseUnitClasses(
