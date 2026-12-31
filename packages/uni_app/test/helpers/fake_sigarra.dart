@@ -25,6 +25,12 @@ class FakeSigarra {
   }
 
   final List<Uri> requests = [];
+
+  /// The paths of the requests made to the given endpoint.
+  List<String> pathsOf(String endpoint) => [
+    for (final url in requests)
+      if (url.path.endsWith(endpoint)) url.path,
+  ];
 }
 
 /// The page that redirects to the faculty that owns the course unit.

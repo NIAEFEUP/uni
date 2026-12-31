@@ -99,4 +99,64 @@ void main() {
       });
     }
   });
+
+  group('fetchSheet', () {
+    const sheet = '''
+{"ds": [], "responsabilidades": [], "bibliografia": [],
+ "conteudo": "Programa", "for_avaliacao": "Exame", "cond_frequencia": "75%"}''';
+
+    setUp(() => setAppLocale('pt'));
+
+    test('asks only the owner for the sheet', () async {
+      final sigarra = FakeSigarra(
+        (url) => url.path.endsWith(ownerPage) ? redirectTo('feup') : sheet,
+      );
+
+      final result = await CourseUnitsInfoFetcher().fetchSheet(session, 1);
+
+      expect(result.content, 'Programa');
+      expect(sigarra.pathsOf('perfil'), ['/feup/pt/mob_ucurr_geral.perfil']);
+    });
+
+    test('returns an empty sheet when the request fails', () async {
+      FakeSigarra((_) => null);
+
+      final result = await CourseUnitsInfoFetcher().fetchSheet(session, 1);
+
+      expect(result.content, isEmpty);
+      expect(result.professors, isEmpty);
+    });
+
+    test('returns an empty sheet when the answer is not a sheet', () async {
+      FakeSigarra((_) => '<h1>Serviço indisponível</h1>');
+
+      final result = await CourseUnitsInfoFetcher().fetchSheet(session, 1);
+
+      expect(result.content, isEmpty);
+      expect(result.professors, isEmpty);
+    });
+
+    test('shares the owner request with the files', () async {
+      final sigarra = FakeSigarra((url) {
+        if (url.path.endsWith(ownerPage)) {
+          return redirectTo('feup');
+        }
+        return url.path.endsWith('perfil') ? sheet : '[]';
+      });
+
+      await Future.wait([
+        CourseUnitsInfoFetcher().fetchSheet(session, 1),
+        CourseUnitsInfoFetcher().fetchCourseUnitFiles(session, 1),
+      ]);
+
+      expect(
+        sigarra.requests.map((url) => url.path),
+        unorderedEquals([
+          '/fep/pt/$ownerPage',
+          '/feup/pt/mob_ucurr_geral.perfil',
+          '/feup/pt/mob_ucurr_geral.conteudos',
+        ]),
+      );
+    });
+  });
 }

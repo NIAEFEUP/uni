@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:html/parser.dart';
-import 'package:http/http.dart';
 import 'package:uni/controller/fetchers/core/session_dependent_fetcher.dart';
 import 'package:uni/controller/networking/network_router.dart';
 import 'package:uni/controller/parsers/parser_course_unit_info.dart';
@@ -78,37 +77,29 @@ class CourseUnitsInfoFetcher implements SessionDependentFetcher {
 
   Future<Sheet> fetchSheet(Session session, int occurId) async {
     // TODO: Through this link we can't retrieve the sheet of a course unit in english
-    final responses = await Future.wait(
-      getEndpoints(session)
-          .map(
-            (endpoint) =>
-                '$endpoint'
-                'mob_ucurr_geral.perfil',
-          )
-          .map(
-            (url) => NetworkRouter.getWithCookies(url, {
-              'pv_ocorrencia_id': occurId.toString(),
-            }, session).catchError((_) => Response('', 500)),
-          ),
+    final baseUrl = await _getOwnerBaseUrl(session, occurId);
+
+    try {
+      final response = await NetworkRouter.getWithCookies(
+        '${baseUrl}mob_ucurr_geral.perfil',
+        {'pv_ocorrencia_id': occurId.toString()},
+        session,
+      );
+
+      if (response.statusCode == 200) {
+        return await parseSheet(response);
+      }
+    } catch (_) {
+      // Handled below, like any other failed request.
+    }
+
+    return Sheet(
+      professors: [],
+      content: '',
+      evaluation: '',
+      frequency: '',
+      books: [],
     );
-
-    final bestResponse = responses
-        .where((response) => response.statusCode == 200)
-        .fold<Response?>(
-          null,
-          (best, current) =>
-              current.body.length > (best?.body.length ?? 0) ? current : best,
-        );
-
-    return bestResponse != null
-        ? parseSheet(bestResponse)
-        : Sheet(
-            professors: [],
-            content: '',
-            evaluation: '',
-            frequency: '',
-            books: [],
-          );
   }
 
   Future<List<Lecture>> fetchCourseUnitLectures(
